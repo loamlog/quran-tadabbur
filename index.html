@@ -3,7 +3,7 @@
 <title>สมุดใคร่ครวญอัลกุรอาน</title>
 <meta name="claude:search" content="สมุดจดเรียนภาษาไทยคู่กับหนังสือ القرآن تدبر وعمل ครบ 604 หน้ามุศหัฟ มีคำแปลคำต่อคำ คำแปลเต็มประโยค ศัพท์ ข้อใคร่ครวญ การปฏิบัติ ข้อชี้แนะ ช่องพิมพ์หรือเขียนด้วยปากกา เสียงอ่านพร้อมไฮไลต์คำ ค้นหาและลิงก์อายะฮ์ บัตรคำและแบบทบทวนตามกำหนดวัน หน้ารวมศัพท์และรวมข้อปฏิบัติที่ค้นหาและจัดหมวดได้ โปสการ์ด A4 บันทึกเป็น PDF โทนครีม ชมพูกุหลาบ เขียวมัทฉะ Quran tadabbur notebook, word by word, study journal">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="สมุดใคร่ครวญ"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="สมุดใคร่ครวญ"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#fdfaf5"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Mali:wght@400;500&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap">
 <style>
 @font-face{font-family:QPC;src:url(qpc.woff2) format("woff2");font-display:swap}
@@ -925,6 +925,7 @@ $('bkO').onclick=()=>$('bkF').click();
 $('bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!='quran-tadabbur')throw 0;await bring(j.docs);location.reload()}catch{toast('เปิดไฟล์นี้ไม่ได้ ที่จดเดิมยังอยู่ครบ')}};
 $('bkD').onchange=async e=>{const k=e.target.value;if(!k)return;try{await bring(await idb('bak','readonly',o=>o.get(k)),1);location.reload()}catch{toast('ย้อนไม่สำเร็จ')}};
 /* ---------- start ---------- */
+if(!IN&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async()=>{storeWait=Promise.race([init(),new Promise(r=>setTimeout(r,10000))]);
   try{const [m,t]=await Promise.all(['meta','tr'].map(f=>fetch(`data/${f}.json`).then(r=>r.json())));RM=await fetch('data/stops.json').then(r=>r.json()).catch(()=>({}));M=m;t.forEach(x=>TR[x.p]=x)}
   catch{$('main').innerHTML='<p class="hint" style="padding-top:30px">เปิดสมุดไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดใหม่อีกครั้ง</p>';return}
