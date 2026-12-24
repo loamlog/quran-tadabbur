@@ -1,0 +1,16 @@
+# How to edit this notebook
+One hand-edited `index.html`, no build. The same file runs on GitHub Pages and in the Claude artifact
+(de1f5161-8406-4c4a-8655-406f241771f5); publish changes to both. `IN` (window.claude present) tells them apart.
+
+Clone without the 480 MB of audio: `git clone --filter=blob:none --sparse <url>` (add `data` or `bk` with `git sparse-checkout add`).
+
+## Never break saved notes
+Readers' notes live in their browser: localStorage `td-*` plus IndexedDB `td-notebook` (stores `n`, `bak`).
+- Never rename or clear those keys, the database, its stores, or the ids `n### k### i###[-n] s0-6 links cats marks`.
+- Never change the meaning of existing fields (`t`, `p`, `s`, `l`, `c`, `m`, `u`); only add new ones. New ids must also match `DID`.
+- Keep the site at the same address: another address is another, empty notebook.
+- Never commit a reader's notes or a `tadabbur-notes-*.json` backup: this repository is public.
+- Before pushing: write a note with the old version, open the new one in the same browser profile, check it is still there.
+
+## Files
+`data/` text and word data · `bk/0-60.json` book pages, ten each · `au/SSSAAA.mp3` recitation · `qpc.woff2` mushaf font
