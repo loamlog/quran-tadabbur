@@ -16,4 +16,4 @@ Readers' notes live in their browser: localStorage `td-*` plus IndexedDB `td-not
 `data/` text and word data · `bk/0-60.json` book pages, ten each · `au/SSSAAA.mp3` recitation · `qpc.woff2` mushaf font
 
 ## App install
-`manifest.webmanifest` names the icon (`icons/a..d-*.png`, `icon.png` for iPhone/iPad). `sw.js` is network-first; bump `C` only if its own logic changes.
+`manifest.webmanifest` names the icon (`icons/na..nd-*.png`, `icon.png` for iPhone/iPad). `sw.js` is network-first; bump `C` only if its own logic changes.
