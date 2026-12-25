@@ -1,2 +1,2 @@
 {"id":"./","name":"สมุดใคร่ครวญอัลกุรอาน","short_name":"ใคร่ครวญ","lang":"th","start_url":"./","scope":"./","display":"standalone","background_color":"#fdfaf5","theme_color":"#fdfaf5",
-"icons":[{"src":"icons/i-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icons/i-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icons/i-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+"icons":[{"src":"icons/j-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icons/j-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icons/j-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
