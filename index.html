@@ -246,12 +246,14 @@ nav i{flex:none;width:1px;margin:12px 6px;background:var(--line)}
 <footer><div class="wrap"><button id="prev"><svg class="i" aria-hidden="true"><use href="#i-l"/></svg>หน้าก่อน</button><button id="pno" aria-label="เปิดสารบัญ"></button><button id="next">หน้าถัดไป<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></button></div></footer>
 <dialog id="toc" aria-label="สารบัญ"><div class="dh"><form id="go"><input id="find" placeholder="ค้นอายะฮ์ เช่น 2:255 หรือ อดทน" aria-label="ค้นหา" autocomplete="off"><button class="pill">ไป</button><button type="button" class="ic" id="x" aria-label="ปิด"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></form>
 <p class="hint" id="pick" style="margin:10px 0 0" hidden></p><div class="seg" id="cs" hidden></div><div class="seg" id="tabs"><button data-t="s">ซูเราะฮ์</button><button data-t="j">ญุซอ์</button><button data-t="m">คั่นไว้</button><button data-t="n">จดแล้ว</button></div></div><div class="list" id="list"></div>
-<details class="dh" id="bk" style="margin:0;border-top:1px solid var(--line)"><summary>สำรองและย้ายที่จด</summary><p class="hint" id="bkh"></p><div class="hl"><button class="hbtn" id="bkS">บันทึกไฟล์สำรอง</button><button class="hbtn" id="bkO">เปิดไฟล์สำรอง</button><select id="bkD" aria-label="ย้อนไปวันก่อน" hidden></select></div><input type="file" id="bkF" accept=".json,application/json" hidden></details><details class="dh" style="margin:0;border-top:1px solid var(--line)"><summary>ที่มาของเนื้อหา</summary><p class="hint" style="max-height:26dvh;overflow:auto">ภาพเนื้อหา : หนังสือ القرآن تدبر وعمل ฉบับที่แนบมา · ตัวบทอัลกุรอาน : KFGQPC Hafs (ตัวสะกดแบบง่ายใช้เฉพาะค้นหา) · คำแปลประโยคและเชิงอรรถ : สมาคมนักเรียนเก่าอาหรับ ประเทศไทย / ศูนย์กษัตริย์ฟะฮัดฯ · คำแปลคำต่อคำ รากศัพท์ และตัฟซีรย่อ (المختصر في التفسير จัดทำโดย Tafsir Center for Quranic Studies มีฉบับไทยเผยแพร่ที่ QuranEnc.com) ฉบับไทย : ชุดข้อมูล thai-quran-master-data (CC BY-SA 4.0) ซึ่งผู้จัดทำแจ้งว่าใช้ AI ช่วยตรวจและจัดระเบียบ · ในสมุดนี้ปรับเฉพาะการสะกด “ฮฺ” เป็น “ฮ์” · ข้อใคร่ครวญของหน้าที่ยังไม่แปล จับคู่กับอายะฮ์ด้วยคอมพิวเตอร์จากภาพ เปลี่ยนเองได้ · เสียงอ่าน : เชคอิบรอฮีม อัลอัคฎ็อร จาก EveryAyah.com · จังหวะรายคำ : QuranLab (CC BY 4.0) · คำแปลไทยของศัพท์ ข้อใคร่ครวญ การปฏิบัติ และข้อชี้แนะ แปลโดย Claude จากภาพหนังสือ ยังไม่ผ่านผู้รู้ตรวจทาน</p></details></dialog>
+<details class="dh" id="bk" style="margin:0;border-top:1px solid var(--line)"><summary>สำรองและย้ายที่จด</summary><p class="hint" id="bkh"></p><div class="hl"><button class="hbtn" id="bkS">บันทึกไฟล์สำรอง</button><button class="hbtn" id="bkO">เปิดไฟล์สำรอง</button><select id="bkD" aria-label="ย้อนไปวันก่อน" hidden></select></div><input type="file" id="bkF" accept=".json,application/json" hidden></details><details class="dh" style="margin:0;border-top:1px solid var(--line)"><summary>ที่มาของเนื้อหา</summary><p class="hint" style="max-height:26dvh;overflow:auto">ภาพเนื้อหา : หนังสือ القرآن تدبر وعمل ฉบับที่แนบมา · ตัวบทอัลกุรอาน : KFGQPC Hafs (ตัวสะกดแบบง่ายใช้เฉพาะค้นหา) · คำแปลประโยคและเชิงอรรถ : สมาคมนักเรียนเก่าอาหรับ ประเทศไทย / ศูนย์กษัตริย์ฟะฮัดฯ · คำแปลคำต่อคำและรากศัพท์ : ชุดข้อมูล thai-quran-master-data (CC BY-SA 4.0) ซึ่งผู้จัดทำแจ้งว่าใช้ AI ช่วยตรวจและจัดระเบียบ · ในสมุดนี้ปรับเฉพาะการสะกด “ฮฺ” เป็น “ฮ์” (ไม่รวมตัฟซีร) · ตัฟซีร : คำแปลภาษาไทย สำหรับหนังสืออรรถาธิบายอัลกุรอานอย่างสรุป (อัลมุคตะศ็อร ฟีตัฟซีร อัลกุรอานิลกะรีม / المختصر في تفسير القرآن الكريم) จัดทำโดย Tafsir Center for Quranic Studies เผยแพร่โดย <a href="https://quranenc.com/th/browse/thai_mokhtasar" target="_blank" rel="noopener" style="color:inherit">QuranEnc.com</a> <span id="tfv"></span> ข้อความตรงตามต้นฉบับ ไม่ได้แก้ไข · ข้อใคร่ครวญของหน้าที่ยังไม่แปล จับคู่กับอายะฮ์ด้วยคอมพิวเตอร์จากภาพ เปลี่ยนเองได้ · เสียงอ่าน : เชคอิบรอฮีม อัลอัคฎ็อร จาก EveryAyah.com · จังหวะรายคำ : QuranLab (CC BY 4.0) · คำแปลไทยของศัพท์ ข้อใคร่ครวญ การปฏิบัติ และข้อชี้แนะ แปลโดย Claude จากภาพหนังสือ ยังไม่ผ่านผู้รู้ตรวจทาน</p></details></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TERM=/(มุคตะศ็อร|อัลฟาติฮะฮ์|อัลบะเกาะเราะฮ์|บะเกาะเราะฮ์|เคาะวาริจญ์|อัลกุรอาน|อัลลอฮ์|อิสติอานะฮ์|มุอ์ญิซะฮ์|ฟิรอซะฮ์|ซูเราะฮ์|อายะฮ์|อิบาดะฮ์|มุนาฟิก|บทบัญญัติ|วะซีละฮ์|อิคลาศ|อิอ์ญาซ|หูรุลอีน|มุห์กัม|นะอ์บุดุ|นัสตะอีน|เตาฮีด|ละหมาด|มุฮัมมัด|อิสรออีล|อิบรอฮีม|อิสลาม|มุสลิม|ดุอาอ์|ศิรอฏ|นิฟาก|รุก่น|วาญิบ|คุชูอ์|สะลัฟ|ฟาซิก|ยะกีน|ตัฟซีร|อีมาน|ซะกาต|ปวงบ่าว)/g;
 const X=s=>E(s).replace(TERM,'\u200b<span class="n">$1</span>\u200b');
+/* tafsir: QuranEnc.com's text exactly as published, no added characters (python3 tools/tafsir.py) */
+const XT=s=>E(s).replace(TERM,'<wbr><span class="n">$1</span><wbr>'),TFS=()=>`อัลมุคตะศ็อร ฉบับไทย · Tafsir Center for Quranic Studies · QuranEnc.com · เวอร์ชัน ${M.tf.v}`;
 const P3=n=>String(n).padStart(3,'0'),ard=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem('td-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('td-'+k,JSON.stringify(v))}catch{}}};
 let M,TR={},cur=0,mode=ls.get('mode','th'),tab='s',cache={},store=null,storeWait;
@@ -311,7 +313,7 @@ const span=k=>{if(!k)return[];const [s,v]=k.split(':'),[a,b]=v.split('-').map(Nu
 const ayOf=k=>{const p=pageOf(k);return cache[(p-1)/20|0]?.[p]?.find(a=>a.k==k)};
 const cbHtml=(p,i)=>{const k=stopKey(p,i),n=`<span class="num">${i+1}</span>`;return k?`<div class="ct">${n}<button class="t" data-j="${span(k)[0]}" aria-label="ไปที่อายะฮ์ ${k}">${E(nm(span(k)[0]).replace(/ \d+:\d+$/,''))} ${k.replace('-','–')}<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></button><span class="rt"><button class="op" data-op aria-expanded="false">ดูอายะฮ์<svg class="i" aria-hidden="true"><use href="#i-d"/></svg></button><button class="pl" aria-label="ฟังอายะฮ์" data-pl="${span(k)[0]}" data-to="${span(k).at(-1)}"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>ฟัง</span></button></span></div><div class="cs" hidden><button data-cv="ar">อายะฮ์</button><button data-cv="th">ความหมาย</button><button data-cv="ww">คำต่อคำ</button></div>`:`<div class="ct">${n}<button class="t" data-qk="${i}">เลือกอายะฮ์ของข้อนี้<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></button></div>`};
 async function cardView(b){const c=b.closest('.card'),i=+c.id.slice(3),box=c.querySelector('.cp'),v=b.dataset.cv,ks=span(stopKey(cur,i)),on=!b.classList.contains('on');c.querySelectorAll('[data-cv]').forEach(z=>{z.classList.toggle('on',z==b&&on);z.setAttribute('aria-pressed',z==b&&on)});if(!on){box.hidden=true;return}
-  for(const k of ks){const q=(pageOf(k)-1)/20|0;try{cache[q]??=await fetch(`data/q${q}.json`).then(r=>r.json())}catch{return toast('โหลดอายะฮ์ไม่ได้ ลองอีกครั้ง')}}
+  for(const k of ks){const q=(pageOf(k)-1)/20|0;try{cache[q]??=await fetch(`data/q${q}.json`,{cache:'no-cache'}).then(r=>r.json())}catch{return toast('โหลดอายะฮ์ไม่ได้ ลองอีกครั้ง')}}
   box.hidden=false;box.innerHTML=ks.map(k=>{const a=ayOf(k),no=`<span class="no">${ard(k.split(':')[1])}</span>`;return v=='ar'?`<p class="plain">${a.w.map((w,n)=>`<span data-wk="${k},${n}">${E(w[0])}</span>`).join(' ')} ${no}</p>`:v=='th'?`<p><b style="color:var(--rose)">${k}</b> ${X(a.th.replace(/\[\d+\]/g,''))}</p>`:`<div class="words">${a.w.map((w,n)=>`<button class="w" data-wk="${k},${n}"><b>${E(w[0])}</b><i>${X(w[1])}</i></button>`).join('')}${no}</div>`}).join('')+(TR[cur]?'':`<button class="pbtn" data-qk="${i}">เปลี่ยนอายะฮ์ของข้อนี้</button>`)}
 const recard=()=>document.querySelectorAll('[data-cb]').forEach(d=>{const i=+d.dataset.cb,s=cbHtml(cur,i);if(d.s!==s){d.s=s;d.innerHTML=s;d.nextElementSibling.hidden=true}});
 const stopsOf=k=>[0,1,2,3,4,5,6].filter(i=>span(stopKey(cur,i)).includes(k));
@@ -322,7 +324,7 @@ function ayat(){return cache.A.map((a,ai)=>{const [s,n]=a.k.split(':').map(Numbe
   `<div class="lk" data-lk="${a.k}">${lkHtml(a.k)}</div>
   <div class="tb"><button data-pl="${a.k}"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>ฟัง</button><button data-tb="tf">ตัฟซีร</button>${a.f.length?`<button data-tb="fn">เชิงอรรถ ${a.f.length}</button>`:''}<button data-tb="nt">จด</button><button data-tb="pp"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>ปากกา</button>${mode=='pen'?`<button data-ws="${ai}">ขยายช่องคำ</button>`:''}<button class="mr" data-tb="mn" aria-label="ตัวเลือกเพิ่ม"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button></div>
   <div class="pn" data-pn="mn" hidden><div class="mn"><span data-rfs="${a.k}">${rfHtml(a.k)}</span><button data-ln="${a.k}"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>ลิงก์กับอายะฮ์อื่น</button><button data-cp="${a.k}"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอกลิงก์</button><button data-h="card" data-k="${a.k}"><svg class="i" aria-hidden="true"><use href="#i-full"/></svg>ทำโปสการ์ดอายะฮ์นี้</button></div></div>
-  <div class="pn" data-pn="tf" hidden><p>${X(a.m)}</p></div>
+  <div class="pn" data-pn="tf" hidden><p>${XT(a.m)}</p>${M.tf?`<p class="hint"><a href="${E(M.tf.url)}/${a.k.replace(':','/')}" target="_blank" rel="noopener" style="color:inherit">${E(TFS())}</a></p>`:''}</div>
   <div class="pn" data-pn="fn" hidden>${a.f.map(f=>`<p>[${+f[0]}] ${X(f[1])}</p>`).join('')}</div>
   <div class="pn" data-pn="nt" hidden>${area('a'+a.k,'จดของอายะฮ์นี้ พิมพ์ 2:255 จะเป็นลิงก์ให้เอง','s',1)}</div>
   <div class="pn" data-pn="pp" hidden data-slot="a${a.k}"></div></div>`}).join('')}
@@ -337,7 +339,7 @@ const grow=e=>{if(e.tagName=='TEXTAREA'){if(e.value&&e.classList.contains('sh'))
 async function show(p,to){
   p=Math.min(604,Math.max(1,p|0||1));if(p!=cur)H.push();cur=p;ls.set('last',p);
   const c=(p-1)/20|0;
-  try{cache[c]??=await fetch(`data/q${c}.json`).then(r=>r.json())}catch{$('main').innerHTML='<p class="hint" style="padding-top:30px">เปิดหน้านี้ไม่ได้ ตรวจอินเทอร์เน็ตแล้วกดเปิดใหม่อีกครั้ง</p>';return}
+  try{cache[c]??=await fetch(`data/q${c}.json`,{cache:'no-cache'}).then(r=>r.json())}catch{$('main').innerHTML='<p class="hint" style="padding-top:30px">เปิดหน้านี้ไม่ได้ ตรวจอินเทอร์เน็ตแล้วกดเปิดใหม่อีกครั้ง</p>';return}
   if(cur!=p)return;
   cache.A=cache[c][p];const A=cache.A,T=TR[p],[L,S,h]=M.box[p],tx=L?118:548,mx=L?702:80,names=[...new Set(A.map(a=>+a.k.split(':')[0]))].map(s=>M.sur[s-1][1]).join(' · ');
   $('ttl').pg=null;$('ttl').innerHTML=`${E(names)}<small>หน้า ${p} · ญุซอ์ ${A[0].j}${T?' · แปลไทยครบทั้งหน้า':''}</small>`;
@@ -548,7 +550,7 @@ document.addEventListener('touchend',()=>{if(a?.on&&Math.abs(a.dx)>=a.need)a.dx>
 let seekN=0;
 async function seek(v){const me=++seekN,key=asKey(v);
   if(key){const g=`<button class="av" data-a="${key}"><em>${key}</em><span><strong style="color:var(--rose)">${picking?'เลือก':'ไปที่'}อายะฮ์นี้<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></strong><small>${E(nm(key))} · หน้า ${pageOf(key)}</small></span></button><div id="pv"></div>`;$('list').innerHTML=g;
-    const c=(pageOf(key)-1)/20|0;try{cache[c]??=await fetch(`data/q${c}.json`).then(r=>r.json())}catch{return}if(me!=seekN)return;const a=cache[c][pageOf(key)].find(a=>a.k==key);
+    const c=(pageOf(key)-1)/20|0;try{cache[c]??=await fetch(`data/q${c}.json`,{cache:'no-cache'}).then(r=>r.json())}catch{return}if(me!=seekN)return;const a=cache[c][pageOf(key)].find(a=>a.k==key);
     if(a)$('pv').innerHTML=`<p class="plain" style="font-size:24px;padding:0 8px">${a.w.map(w=>E(w[0])).join(' ')}</p><p style="padding:0 8px">${X(a.th.replace(/\[\d+\]/g,''))}</p>`;return}
   v=/^[\s๐-๙٠-٩]+$/.test(v)?digits(v):v;if(!F)$('list').innerHTML='<p class="hint" style="padding:10px">กำลังโหลดรายการอายะฮ์…</p>';
   try{await loadF()}catch{$('list').innerHTML='<p class="hint" style="padding:10px">โหลดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง</p>';return}if(me!=seekN)return;
@@ -574,7 +576,7 @@ function clip(k){if(clips.has(k))return clips.get(k);const pr=(async()=>{if(!IN)
   clips.set(k,pr);pr.catch(()=>clips.delete(k));if(clips.size>14){const f=clips.keys().next().value,u=clips.get(f);clips.delete(f);u.then(x=>{if(au.src!=x)URL.revokeObjectURL(x)}).catch(()=>{})}return pr}
 /* iPad lets later sounds play only if this element was started by the tap itself */
 const wake=()=>{if(!wake.d){wake.d=1;au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{})}};
-const load20=async p=>{const c=(p-1)/20|0;return cache[c]??=await fetch(`data/q${c}.json`).then(r=>r.json())};
+const load20=async p=>{const c=(p-1)/20|0;return cache[c]??=await fetch(`data/q${c}.json`,{cache:'no-cache'}).then(r=>r.json())};
 const pageKeys=async p=>(await load20(p))[p].map(a=>a.k);
 /* same settings and values as the Loving Allah memoriser */
 const LO=Object.assign({m:'listen',from:'',to:'',one:1,all:1,gap:'auto',rate:1,hide:'no',next:0,pre:10,r1:10,r2:3,r3:3,unit:'word'},ls.get('listen',{})),saveLO=()=>ls.set('listen',LO);
@@ -843,7 +845,7 @@ function rowsOf(c,S,im){const R=[],C=TONE[PR.tone]||TONE.matcha,p=c.p,T=TR[p],t=
   const num=(n,s,f=FN.th(fs))=>{const i=R.length,x=x0+34*S;text(s,{x,f});const o=R[i],d=o.d;o.d=(g,y)=>{d(g,y);g.font=FN.ui(15*S);g.fillStyle=C.ac;g.textAlign='left';g.fillText(n,x0,y+lh*.7)}};
   if(PR.on.th){head('ความหมาย');A.forEach(a=>num(a.k.split(':')[1],PR.on.fn?a.th:a.th.replace(/\[\d+\]/g,'')))}
   if(PR.on.fn&&A.some(a=>a.f.length)){head('เชิงอรรถ');A.forEach(a=>a.f.forEach(f=>num(a.k.split(':')[1]+'['+ +f[0]+']',f[1],FN.th(fs*.94))))}
-  if(PR.on.tf){head('ตัฟซีรย่อ');A.forEach(a=>num(a.k.split(':')[1],a.m))}
+  if(PR.on.tf){head('ตัฟซีรย่อ');A.forEach(a=>num(a.k.split(':')[1],a.m));if(M.tf)text('ที่มา: '+TFS(),{x:x0,f:FN.th(fs*.72)})}
   if(PR.on.nt&&(PR.blank||A.some(a=>t['a'+a.k]||K['a'+a.k]?.length))){head('จดของฉัน');A.forEach(a=>mine('a'+a.k,A.length>1?'อายะฮ์ '+a.k:''))}
   }
   const of=g=>c.of.filter(z=>z.g==g),ix=z=>+z.id.split('.')[1];
@@ -929,7 +931,7 @@ $('bkD').onchange=async e=>{const k=e.target.value;if(!k)return;try{await bring(
 /* ---------- start ---------- */
 if(!IN&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async()=>{storeWait=Promise.race([init(),new Promise(r=>setTimeout(r,10000))]);
-  try{const [m,t]=await Promise.all(['meta','tr'].map(f=>fetch(`data/${f}.json`).then(r=>r.json())));RM=await fetch('data/stops.json').then(r=>r.json()).catch(()=>({}));M=m;t.forEach(x=>TR[x.p]=x)}
+  try{const [m,t]=await Promise.all(['meta','tr'].map(f=>fetch(`data/${f}.json`,{cache:'no-cache'}).then(r=>r.json())));RM=await fetch('data/stops.json').then(r=>r.json()).catch(()=>({}));M=m;t.forEach(x=>TR[x.p]=x);if(m.tf)$('tfv').textContent=`เวอร์ชัน ${m.tf.v} (ต้นทางอัปเดต ${m.tf.upd} · ดึงมา ${m.tf.got})`}
   catch{$('main').innerHTML='<p class="hint" style="padding-top:30px">เปิดสมุดไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดใหม่อีกครั้ง</p>';return}
   for(let i=0;i<7;i++){const s=ls.get('s'+i,null);if(s)srs['s'+i]=mem['s'+i]=s}
   links=local('links',links);cats=local('cats',cats);marks=local('marks',marks);const hk=()=>{const m=location.hash.match(/^#a(\d+)-(\d+)$/);return m&&valid(+m[1]+':'+ +m[2])?+m[1]+':'+ +m[2]:null};

@@ -15,5 +15,7 @@ Readers' notes live in their browser: localStorage `td-*` plus IndexedDB `td-not
 ## Files
 `data/` text and word data · `bk/0-60.json` book pages, ten each · `au/SSSAAA.mp3` recitation · `qpc.woff2` mushaf font
 
+Tafsir (field `m` in `data/q*.json`, version in `tf` of `data/meta.json`) is QuranEnc.com's `thai_mokhtasar`, word for word: never edit, respell or shorten it. Update only with `python3 tools/tafsir.py`, which stops if anything is missing; `new` asks for a newer version, `check` compares.
+
 ## App install
 `manifest.webmanifest` names the icon (`icons/na..nd-*.png`, `icon.png` for iPhone/iPad). `sw.js` is network-first; bump `C` only if its own logic changes.
