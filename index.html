@@ -329,7 +329,9 @@ function ayat(){return cache.A.map((a,ai)=>{const [s,n]=a.k.split(':').map(Numbe
 document.addEventListener('click',e=>{document.querySelectorAll('[data-pn=mn]:not([hidden])').forEach(p=>{const a=p.closest('.aya');if(!p.contains(e.target)&&!(e.target.closest('[data-tb=mn]')&&a.contains(e.target)))pn(a,'mn',false)})},true);
 const pn=(bl,n,on)=>{const p=bl.querySelector(`[data-pn=${n}]`),b=bl.querySelector(`[data-tb=${n}]`);on??=p.hidden;p.hidden=!on;b.classList.toggle('on',on);b.setAttribute('aria-expanded',on);if(on&&n=='pp'&&!p.firstChild)addPad(p,p.dataset.slot,1);if(on)p.querySelectorAll('textarea').forEach(grow)};
 function opened(){document.querySelectorAll('.aya').forEach(d=>{const s=d.querySelector('[data-slot]').dataset.slot;if(note.t[s])pn(d,'nt',true);if(pads.p[s]?.length)pn(d,'pp',true)})}
-function fill(){document.querySelectorAll('#main [data-k]').forEach(e=>{const v=note.t[e.dataset.k];
+/* a reader's own translation (r0-r6) stays in view after the page gets one */
+const own=()=>document.querySelectorAll('[data-own]').forEach(d=>{const k=d.dataset.own;if(note.t[k]||pads.p[k]?.length)d.hidden=false});
+function fill(){own();document.querySelectorAll('#main [data-k]').forEach(e=>{const v=note.t[e.dataset.k];
   if(e.type=='checkbox')e.checked=!!v;else{e.value=v||'';grow(e)}})}
 const grow=e=>{if(e.tagName=='TEXTAREA'){if(e.value&&e.classList.contains('sh'))unshut(e);refs(e);e.style.height='auto';e.style.height=Math.max(e.scrollHeight,e.classList.contains('s')?34:102)+'px'}};
 async function show(p,to){
@@ -348,7 +350,7 @@ async function show(p,to){
 ${T?`<table class="voc">${T.v.map(v=>`<tr><td>${E(v[0])}</td><td>${X(v[1])}</td></tr>`).join('')}</table>`:wait}${area('v','จดคำศัพท์เพิ่ม')}</div><button class="hbtn" data-h="go" data-s="hv">ดูศัพท์ทุกหน้า<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></button></section>
 <section id="reflect"><h2>หยุดใคร่ครวญ<span>الوقفات التدبرية</span></h2><p class="hint">อ่านต้นฉบับ อ่านคำแปล แล้วตอบคำถามด้วยคำของตัวเอง</p>
 ${[0,1,2,3,4,5,6].map(i=>`<div class="card" id="rf-${i}"><div class="cb" data-cb="${i}">${cbHtml(p,i)}</div><div class="cp" data-cp2="${i}" hidden></div>${crop(p,tx,S[2*i],574,S[2*i+1]-S[2*i])}
-${T?`<p class="tr">${X(T.s[i][0])} <span class="src">${E(T.s[i][1])}</span></p><p class="q">${X(T.s[i][2])}</p>`:wait+area('r'+i,'คำแปล','s')}${area('s'+i,'คำตอบของฉัน')}</div>`).join('')}</section>
+${T?`<p class="tr">${X(T.s[i][0])} <span class="src">${E(T.s[i][1])}</span></p><p class="q">${X(T.s[i][2])}</p><div data-own="r${i}" hidden>${area('r'+i,'คำแปลที่ฉันจดไว้','s')}</div>`:wait+area('r'+i,'คำแปล','s')}${area('s'+i,'คำตอบของฉัน')}</div>`).join('')}</section>
 <section id="act"><h2>ปฏิบัติตามอายะฮ์<span>العمل بالآيات</span></h2><p class="hint">ทำข้อไหนแล้ว ติ๊กไว้</p><div class="card">${crop(p,mx-4,h[1]+31,466,h[2]-h[1]-37)}${T?'':wait}${items('a',T?.a)}${area('act','ฉันจะทำอะไร เมื่อไหร่')}</div><button class="hbtn" data-h="go" data-s="ha">ดูข้อปฏิบัติทุกหน้า<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></button></section>
 <section id="guide"><h2>ข้อชี้แนะ<span>التوجيهات</span></h2><div class="card">${crop(p,mx-4,h[2]+31,466,1722-h[2]-31)}${T?items('d',T.d):wait}${area('gd','ข้อที่โดนใจฉัน')}</div></section>
 <section id="paper"><h2>กระดาษจด</h2><p class="hint">พิมพ์หรือเขียนด้วยปากกาได้ แต่ละหน้ามีกระดาษของตัวเอง</p>${area('free','จดจากในห้องเรียน','',1)}<div id="sheets"></div><button class="go" id="more">เพิ่มกระดาษ</button></section>
@@ -358,7 +360,7 @@ ${T?`<p class="tr">${X(T.s[i][0])} <span class="src">${E(T.s[i][1])}</span></p><
   if(to)sec='ayah';go(sec);if(!H.lock)pill();if(to){const t=$(to);t?.scrollIntoView();t?.classList.add('hit')}
   (async()=>{const uniq=a=>[...new Map(a.map(s=>[JSON.stringify(s),s])).values()];
   const [n,k,kk]=await Promise.all([pull(N,note,(r,l)=>({t:{...r.t,...l.t},u:0})),pull(I,ink,(r,l)=>({...r,h:Math.max(r.h||1,l.h||1),s:uniq([...r.s,...l.s])})),pull(K,pads,(r,l)=>{const o={p:{...r.p},u:0};for(const x in l.p)o.p[x]=uniq([...(r.p[x]||[]),...l.p[x]]);return o})]);if(cur!=p)return;
-  const same=n===note&&k===ink&&kk===pads;note=n;ink=k;pads=kk;if(same)return;split();const act=document.activeElement;
+  const same=n===note&&k===ink&&kk===pads;note=n;ink=k;pads=kk;if(same)return;split();own();const act=document.activeElement;
   document.querySelectorAll('#main [data-k]').forEach(e=>{if(e!==act){const v=note.t[e.dataset.k];e.type=='checkbox'?e.checked=!!v:(e.value=v||'',grow(e))}});
   recard();relink();sheets();drawPads();if(to&&sec=='ayah')$(to)?.scrollIntoView();})();
 }
@@ -732,7 +734,7 @@ async function vocabList(){const me=V.tk=(V.tk||0)+1,box=$('vl');if(!box)return;
   try{
   if(src=='tr'){if(!V.ld){wait0('กำลังรวบรวม…');await Promise.all(Object.keys(TR).map(p=>load20(+p)));V.ld=1}
     for(const p in TR)TR[p].v.forEach(v=>{const at=wordAt(+p,v[0]);if((!s||(at.length?at.some(k=>k.split(':')[0]==s):suOf(+p).includes(s)))&&hit(q,v[0],v[1]))rows.push(()=>vrow(v[0],X(v[1]),at.map(goAy).join('')+goPg(p,'vocab'),heart(v[0],v[1],p)))});
-    hint=`${rows.length} คำ จากส่วนความหมายของคำในหนังสือ 44 หน้าที่แปลแล้ว`}
+    hint=`${rows.length} คำ จากส่วนความหมายของคำในหนังสือ ${Object.keys(TR).length} หน้าที่แปลแล้ว`}
   else if(src=='im'){for(let p=1;p<=604;p++)if(!TR[p]&&(!s||suOf(p).includes(s)))rows.push(()=>`<div class="hr2"><div class="hl"><button data-h="im" data-p="${p}" data-bw="v" aria-expanded="false">หน้า ${p} · ${E(suOf(p).map(z=>M.sur[z-1][1]).join(' · '))}${ic('d')}</button><button class="q2" data-h="pg" data-p="${p}" data-s="vocab">เปิดหน้านี้${ic('r')}</button></div><div class="im"></div></div>`);
     hint=`${rows.length} หน้าที่ยังไม่มีคำแปลไทย แตะเพื่อดูศัพท์จากภาพหนังสือ`+(q?' · ค้นข้อความในภาพไม่ได้ เลือกซูเราะฮ์แทน':'')}
   else if(src=='all'){if(!LEX)wait0('กำลังรวบรวมคำทั้งเล่ม…');await lexicon();const ar=/[\u0621-\u064a\u0671]/.test(q),n=nar(q),t=q.split(/\s+/).map(nth).filter(Boolean),s1=sk(q),s2=sk2(q),rk=o=>o.a.includes(' '+n+' ')?0:s1.length>1&&sk(o.l)==s1?.5:o.a.includes(n)?1:s2.length>1&&o.k.has(s2)?2:3,cnt=o=>s?o.at.filter(z=>WD[z[0]][0].startsWith(s+':')).length:o.at.length;
