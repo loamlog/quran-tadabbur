@@ -16,4 +16,5 @@ exports.play=async p=>{if(await p.isVisible('#aplay'))return p.click('#aplay');a
 exports.cap=async p=>{const s=await p.evaluate(()=>document.querySelector('#albl').innerText);return s.match(/\d+:\d+/)?.[0]||s.split('\n')[0]};
 exports.note=async(p,k,x)=>{const b=p.locator(`#ay [data-wo="a${k}"]`).first();await b.scrollIntoViewIfNeeded();await b.tap();await p.fill('.wta',x);await p.tap('#fx');await p.waitForTimeout(200)};
 exports.lay=async(p,l)=>{for(const k of['ar','ww','th','fn','tf','vc','rf','pa','gd']){const b=p.locator(`#dp [data-sl=${k}]`),want=l.includes(k);if((await b.getAttribute('aria-checked')=='true')!=want)await b.click()}};
+exports.go=async(p,n)=>{await p.tap('#pgn');await p.fill('#find',String(n));await p.waitForTimeout(300);await p.keyboard.press('Enter');await p.waitForTimeout(900)};
 exports.tmp=()=>fs.mkdtempSync('/tmp/td-');

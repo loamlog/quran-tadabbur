@@ -1,7 +1,7 @@
 const L=require('./lib.js'),{t}=L;(async()=>{const {s,url}=await L.serve(),dir=L.tmp(),W=(p,ms)=>p.waitForTimeout(ms);let c=await L.launch(dir),p=await L.open(c,url);
 const st=()=>p.evaluate(()=>({pg:+document.querySelector('#ttl small').textContent.match(/\d+/)[0],cap:(x=>x.match(/\d+:\d+/)?.[0]||x.split('\n')[0])(document.querySelector('#albl').innerText),paused:__au.paused,end:!document.querySelector('#arp').hidden,pel:document.querySelector('#pel').textContent,anx:document.querySelector('#anx').hidden?'':document.querySelector('#anx').textContent,y:Math.round(document.querySelector('#scroll').scrollTop),fol:!document.querySelector('#fol').hidden}));
 // open a given page
-const go=async n=>{await p.tap('#ttl');await p.fill('#find',String(n));await W(p,400);await p.tap(`#list [data-p="${n}"]`);await W(p,900)};
+const go=n=>L.go(p,n);
 await go(603);
 const dh=await p.evaluate(()=>document.querySelector('#ap').offsetHeight);
 // full page in real time at 1.25x: every ayah scrolls once, words never under a bar

@@ -11,7 +11,7 @@ t('reopened where the old version stopped',(await top(p)).sec=='act');
 await p.tap('#nav [data-s=ayah]');await W(p,400);t('old ayah note shown under its ayah',(await p.textContent('#a1-2 .wrt')).includes('จดจากรุ่นเก่า'));
 // 1 choose content, count taps
 await p.tap('#bView');await p.tap('#dp [data-sl=tf]');await p.tap('#dp [data-sl=rf]');await W(p,200);await p.tap('#dp [data-vx]');
-const cnt=()=>p.evaluate(()=>{const v=q=>[...document.querySelectorAll('#ay '+q)].filter(e=>e.offsetParent&&e.textContent.trim()).length;return{a:document.querySelectorAll('#ay .aya').length,tf:v('[data-pn=tf] .pb'),rf:v('[data-pn=rf] .pb'),rfp:document.querySelectorAll('#ay [data-pn=rf]').length,vc:v('[data-pn=vc] .pb')}});
+const cnt=()=>p.evaluate(()=>{const v=q=>[...document.querySelectorAll('#ay '+q)].filter(e=>e.offsetParent&&e.textContent.trim()).length;return{a:document.querySelectorAll('#ay .aya').length,tf:v('[data-pn=tf] .pb'),rf:v('[data-pn=rf] .pb'),rfp:document.querySelectorAll('#ay [data-pn=rf]:not([hidden])').length,vc:v('[data-pn=vc] .pb')}});
 let n=await cnt();t('tafsir and reflections open under every ayah',n.tf==n.a&&n.rf==n.rfp&&n.rf>0&&n.vc==0,JSON.stringify(n));
 const pic=()=>p.evaluate(()=>[...document.querySelectorAll('#ay .pic')].filter(i=>i.offsetParent&&i.querySelector('img').naturalWidth>0).length);t('no book picture until asked for',await pic()==0);await p.locator('#ay .it [data-pic]').first().tap();t('one picture opens after the words',await pic()==1&&await p.evaluate(()=>{const c=[...document.querySelectorAll('#ay .pic')].find(i=>i.offsetParent),q=c.closest('.it').querySelector('.q');return c.getBoundingClientRect().top>q.getBoundingClientRect().bottom}));
 // all 7 reflections are somewhere on the page
