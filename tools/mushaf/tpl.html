@@ -24,9 +24,9 @@ html,body{height:100%;overflow:hidden;background:var(--desk);color:var(--ink)}
 .nm{position:absolute;inset:0;font:1.42em/1.2 sn;color:var(--rose);display:flex;align-items:center;justify-content:center;direction:ltr;gap:.12em}
 .ft{position:absolute;bottom:.55em;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:.5em;color:#8d7443;height:1.2em}
 .ft b,.mk .d{font:400 1.7em/1 q;font-feature-settings:"liga" 0,"calt" 0,"rlig" 0,"ccmp" 0}.ft b{transform:translateY(-.06em)}.ft svg{width:1.5em;height:.5em}
-.mk .d{font-size:1.5em;line-height:.8;display:inline-block}.mk{position:absolute;width:1.6em;height:1.72em;color:var(--rose);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.mk .d{font-size:1.35em;line-height:.8;display:block}.mk{position:absolute;width:1.62em;height:1.72em;color:var(--rose);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .od .mk{right:-1.62em}.ev .mk{left:-1.62em}
-.mk svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.mk b{position:relative;font:400 .56em/1.15 q;direction:rtl;white-space:nowrap}
+.mk svg{position:absolute;inset:-.12em 0;width:100%;height:calc(100% + .24em);overflow:visible}.mk b{position:relative;font:400 .42em/1.12 q;direction:rtl;white-space:nowrap}
 .fr{position:absolute;left:-.55em;width:17.3em;overflow:visible;pointer-events:none}
 #bar{height:48px;display:flex;align-items:center;justify-content:center;gap:6px;font:15px/1 "Noto Sans Thai Looped","Noto Sans Thai",sans-serif;background:var(--desk);color:#5c5145}
 #bar button,#bar select{font:inherit;color:inherit;background:none;border:0;height:44px;padding:0 9px;border-radius:9px}#bar [aria-pressed=true]{color:var(--rose);font-weight:600}
@@ -50,7 +50,7 @@ function frame(H){const W=1730,c=chain([[120,40],[92,30],[64,20],[42,12]]),g=346
  const cor=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})">${leaf(12,6,8,58)}${leaf(6,12,82,58)}${leaf(10,10,45,46,'#e3b7b6')}<circle r="8" fill="${R}"/></g>`;
  return`<svg class="fr" viewBox="0 0 ${W} ${h}" style="top:var(--ft);height:${h/100}em" aria-hidden="true">${ring(0,3)}${ring(14,1.3)}${mid(7)}${mid(h-7)}${cor(22,22,0)}${cor(W-22,22,90)}${cor(W-22,h-22,180)}${cor(22,h-22,270)}</svg>`}
 const ar=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-const med=(a,b,t)=>`<svg viewBox="-75 -86 150 172" aria-hidden="true"><path d="M0 -72C16 -58 62 -50 62 0C62 50 16 58 0 72C-16 58 -62 50 -62 0C-62 -50 -16 -58 0 -72Z" fill="#fdf1ec" stroke="${G}" stroke-width="3"/><circle cy="-78" r="4.5" fill="${R}"/><circle cy="78" r="4.5" fill="${R}"/></svg><b>${a}</b>${b?`<b class="n">${b}</b>`:''}`;
+const med=(a,b,t)=>`<svg viewBox="-75 -92 150 184" aria-hidden="true"><path d="M0 -92C18 -78 70 -62 70 0C70 62 18 78 0 92C-18 78 -70 62 -70 0C-70 -62 -18 -78 0 -92Z" fill="#fdf1ec" stroke="${G}" stroke-width="3"/><circle cy="-98" r="4.5" fill="${R}"/><circle cy="98" r="4.5" fill="${R}"/></svg><b>${a}</b>${b?`<b class="n">${b}</b>`:''}`;
 function page(P){const op=P.p<3;let L='',M='';const off=op?3.6:0;
  P.l.forEach((l,i)=>{L+=l.t=='s'?`<div class="l">${banner(l.s)}</div>`:l.t=='b'?`<div class="l c bs" style="font-family:p1" aria-label="บิสมิลลาฮ์">${D.bas.map(c=>`<span style="line-height:1.72em">${c}</span>`).join('')}</div>`
   :`<div class="l${l.c||op?' c':''}" style="font-family:p${P.p}">${l.w.map(w=>`<i data-k="${w[0]}" data-w="${w[1]}"${w[2]?' class="e"':''}>${w[3]}</i>`).join('')}</div>`});
