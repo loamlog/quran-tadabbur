@@ -8,15 +8,15 @@ exports.launch=(dir,vp={width:390,height:664},mob=true)=>chromium.launchPersiste
 exports.errs=[];exports.open=async(c,url)=>{const p=await c.newPage();p.on('pageerror',e=>{exports.errs.push(e.message);console.log('PAGEERROR',e.message,e.stack?.split('\n')[1])});await p.goto(url);await p.waitForSelector('#ay .aya',{state:'attached'});await p.waitForTimeout(1300);return p};
 let ok=0,bad=0;exports.t=(n,c,x='')=>{c?ok++:bad++;console.log(c?'  ok  ':'FAIL  ',n,x)};exports.sum=()=>console.log(`== ${ok} ok, ${bad} fail`);
 /* the tools behind an ayah's number; sound settings; end of listening */
-exports.ay=async(p,k,w)=>{const q='#a'+k.replace(':','-');await p.locator(q+' .ak').first().click();await p.click(`#ays [data-do=${w}]`)};
+exports.ay=async(p,k,w)=>{await p.locator('#a'+k.replace(':','-')+' .ak').first().click();await p.waitForSelector('#ays[open]');if(!await p.locator(`#ays [data-do=${w}]`).count())await p.click('#ays [data-do=more]');await p.click(`#ays [data-do=${w}]`)};
 exports.snd=async(p,o,v)=>{await p.click('#aset');await p.click(`#lp [data-lo=${o}][data-v="${v}"]`);await p.click('#lp [data-lx]')};
 exports.off=p=>p.click('#aoff');
 /* listen from the top of the page, or go on with what was left; what the strip says is being read; write a note */
 exports.play=async p=>{if(await p.isVisible('#aplay'))return p.click('#aplay');await p.locator('#ay .pla').first().evaluate(e=>e.click())};
 exports.cap=async p=>{const s=await p.evaluate(()=>document.querySelector('#albl').innerText);return s.match(/\d+:\d+/)?.[0]||s.split('\n')[0]};
-exports.note=async(p,k,x)=>{await exports.st(p,k);const b=p.locator(`#ay [data-wo="a${k}"]`).first();await b.scrollIntoViewIfNeeded();await b.tap();await p.fill('.wta',x);await p.tap('#fx');await p.waitForTimeout(200)};
+exports.note=async(p,k,x)=>{await exports.ay(p,k,'nt');await p.fill('.wta',x);await p.tap('#fx');await p.waitForTimeout(200)};
 exports.lay=async(p,l)=>{for(const k of['ar','ww','th','fn','tf','vc','rf','pa','gd']){const b=p.locator(`#dp [data-sl=${k}]`),want=l.includes(k);if((await b.getAttribute('aria-checked')=='true')!=want)await b.click()}};
 exports.go=async(p,n)=>{await p.tap('#pgn');await p.fill('#find',String(n));await p.waitForTimeout(300);await p.keyboard.press('Enter');await p.waitForTimeout(900)};
-/* the subjects of one ayah: opened with the book mark beside its number */
-exports.st=async(p,k,t)=>{const d='#a'+k.replace(':','-');if(!await p.evaluate(d=>document.querySelector(d).classList.contains('so'),d)){await p.locator(d+' [data-so]').click();await p.waitForTimeout(400)}if(t&&await p.getAttribute(d+` .tb [data-tb=${t}]`,'aria-expanded')!='true')await p.locator(d+` .tb [data-tb=${t}]`).click();await p.waitForTimeout(300)};
+/* one subject of one ayah, opened from its menu */
+exports.st=async(p,k,t)=>{if(!await p.locator('#a'+k.replace(':','-')+` [data-pn=${t}] .pb`).first().isVisible())await exports.ay(p,k,'t-'+t);await p.waitForTimeout(400)};
 exports.tmp=()=>fs.mkdtempSync('/tmp/td-');

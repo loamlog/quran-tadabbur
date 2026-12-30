@@ -29,10 +29,9 @@ await p.tap('#ttl');await W(p,300);await p.fill('#find','2:255');await W(p,500);
 // 4 one ayah differs from the general choice
 await p.evaluate(()=>document.querySelector('#a2-5').scrollIntoView());await W(p,300);await p.tap('#a2-5 .pt[data-tb=tf]');await W(p,300);
 t('tafsir of one ayah closed, others open',await p.evaluate(()=>document.querySelector('#a2-5 [data-pn=tf] .pb').hidden&&!document.querySelector('#a2-4 [data-pn=tf] .pb').hidden));
-await L.st(p,'2:3','vc');await p.locator('#a2-3 .tb [data-tb=vc]').scrollIntoViewIfNeeded();const y1=await p.evaluate(()=>document.querySelector('#a2-3 .tb').getBoundingClientRect().top);t('vocabulary of one ayah opened',await p.isVisible('#a2-3 [data-pn=vc] .pb'));await p.tap('#a2-3 .tb [data-tb=vc]');const y2=await p.evaluate(()=>document.querySelector('#a2-3 .tb').getBoundingClientRect().top);t('closing keeps the tapped row under the finger',Math.abs(y1-y2)<2,[y1,y2].join());
-await p.tap('#a2-3 .tb [data-tb=vc]');
+await L.st(p,'2:3','vc');t('vocabulary of one ayah opened',await p.isVisible('#a2-3 [data-pn=vc] .pb'));await p.tap('#a2-3 [data-pn=vc] .pt');await W(p,300);t('its title closes it',!await p.isVisible('#a2-3 [data-pn=vc] .pb'));await L.st(p,'2:3','vc');
 // 5 note at the ayah: two taps from reading to typing
-await p.evaluate(()=>document.querySelector('#a2-4').scrollIntoView());await p.locator('#a2-4 [data-wo]').first().scrollIntoViewIfNeeded();await p.locator('#a2-4 [data-wo]').first().tap();t('note field ready for typing at once',await p.evaluate(()=>document.activeElement.className=='wta'));await p.keyboard.type('โน้ตใหม่');
+await p.evaluate(()=>document.querySelector('#a2-4').scrollIntoView());await L.ay(p,'2:4','nt');t('note field ready for typing at once',await p.evaluate(()=>document.activeElement.className=='wta'));await p.keyboard.type('โน้ตใหม่');
 const ft=await p.evaluate(()=>{const a=getComputedStyle(document.activeElement),b=getComputedStyle(document.querySelector('.full'));return[a.fontSize,b.fontSize,true]});t('note text as large as the reading text',ft[0]==ft[1]&&ft[2],ft.join());
 await W(p,1500);await p.tap('#fx');await W(p,300);await sc(p,1500);await W(p,900);const D=await top(p);await c.close();
 // 6 close the browser, come back
