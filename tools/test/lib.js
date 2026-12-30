@@ -7,4 +7,8 @@ exports.serve=()=>new Promise(r=>{const s=http.createServer((q,a)=>{let u=decode
 exports.launch=(dir,vp={width:390,height:664},mob=true)=>chromium.launchPersistentContext(dir,{executablePath:'/usr/bin/google-chrome',headless:true,viewport:vp,deviceScaleFactor:2,isMobile:mob,hasTouch:mob,args:['--autoplay-policy=no-user-gesture-required','--mute-audio']}).then(async c=>{await c.addInitScript(()=>{const A=window.Audio;window.Audio=function(){return window.__au=new A()};window.__sc=[];const o=Element.prototype.scrollTo;Element.prototype.scrollTo=function(a){if(this.id=='scroll')window.__sc.push([Math.round(performance.now()),Math.round(a?.top)]);return o.apply(this,arguments)}});return c});
 exports.errs=[];exports.open=async(c,url)=>{const p=await c.newPage();p.on('pageerror',e=>{exports.errs.push(e.message);console.log('PAGEERROR',e.message,e.stack?.split('\n')[1])});await p.goto(url);await p.waitForSelector('#ay .aya',{state:'attached'});await p.waitForTimeout(1300);return p};
 let ok=0,bad=0;exports.t=(n,c,x='')=>{c?ok++:bad++;console.log(c?'  ok  ':'FAIL  ',n,x)};exports.sum=()=>console.log(`== ${ok} ok, ${bad} fail`);
+/* the tools behind an ayah's number; sound settings; end of listening */
+exports.ay=async(p,k,w)=>{const q='#a'+k.replace(':','-');await p.locator(q+' .ak').first().click();await p.click(`#ays [data-do=${w}]`)};
+exports.snd=async(p,o,v)=>{await p.click('#aset');await p.click(`#lp [data-lo=${o}][data-v="${v}"]`);await p.click('#lp [data-lx]')};
+exports.off=async p=>{await p.click('#aset');await p.click('#lp [data-ls0]')};
 exports.tmp=()=>fs.mkdtempSync('/tmp/td-');
