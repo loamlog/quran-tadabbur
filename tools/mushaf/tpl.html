@@ -1,0 +1,75 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ตัวอย่างหน้ามุศฮัฟ Rose &amp; Ivory</title>
+<style>
+/*FONTS*/
+:root{--paper:#fbf7ee;--ink:#1c1916;--rose:#a3606b;--gold:#b59c6c;--sage:#91a68b;--desk:#ece4d6}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--desk);color:var(--ink)}
+#bk{height:calc(100dvh - 48px);display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+#bk::-webkit-scrollbar{display:none}
+.sp{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;justify-content:center}
+/* every size below is in em of the page, so the page only ever scales as a whole */
+.pg{position:relative;flex:none;width:18.9em;height:100%;background:var(--paper);font-size:var(--e);user-select:none;-webkit-user-select:none}
+.pg:after{content:"";position:absolute;inset:0;pointer-events:none}
+.od:after{background:linear-gradient(to right,rgba(98,74,48,.20),rgba(98,74,48,.07) 2.6%,transparent 9%)}
+.ev:after{background:linear-gradient(to left,rgba(98,74,48,.20),rgba(98,74,48,.07) 2.6%,transparent 9%)}
+.in{position:absolute;top:calc(50% - 15em);height:30em;width:16.2em}.od .in{right:1.75em}.ev .in{left:1.75em}
+.hd{position:absolute;top:.75em;left:.1em;right:.1em;height:1.5em;display:flex;justify-content:space-between;align-items:center;color:var(--rose);direction:rtl;line-height:1.5}
+.hd b{font-weight:400;font-size:1em}.hj{font-family:hj}.hs{font-family:hs;font-size:1.12em!important}.hf{font-family:sn;font-size:.8em!important}
+.tx{position:absolute;top:2.35em;left:0;right:0}
+.l{height:1.72em;display:flex;direction:rtl;white-space:nowrap;position:relative;justify-content:center}
+.l>i{font-style:normal;font-size:var(--z);line-height:calc(1.72em/var(--k));height:calc(1.72em/var(--k));flex:1 0 auto;text-align:center;cursor:pointer}
+.l.c>i{flex:none}.l>i.e{color:#8d7443}
+.l>i.t1{background:#f4e8c6}.l>i.t2{background:#dfead9}.l>i.t3{background:#f6dedb}
+.bn{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nm{position:absolute;inset:0;font:1.42em/1.2 sn;color:var(--rose);display:flex;align-items:center;justify-content:center;direction:ltr;gap:.12em}
+.ft{position:absolute;bottom:.55em;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:.5em;color:#8d7443;height:1.2em}
+.ft b,.mk .d{font:400 1.7em/1 q;font-feature-settings:"liga" 0,"calt" 0,"rlig" 0,"ccmp" 0}.ft b{transform:translateY(-.06em)}.ft svg{width:1.5em;height:.5em}
+.mk .d{font-size:1.5em;line-height:.8;display:inline-block}.mk{position:absolute;width:1.6em;height:1.72em;color:var(--rose);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.od .mk{right:-1.62em}.ev .mk{left:-1.62em}
+.mk svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.mk b{position:relative;font:400 .56em/1.15 q;direction:rtl;white-space:nowrap}
+.fr{position:absolute;left:-.55em;width:17.3em;overflow:visible;pointer-events:none}
+#bar{height:48px;display:flex;align-items:center;justify-content:center;gap:6px;font:15px/1 "Noto Sans Thai Looped","Noto Sans Thai",sans-serif;background:var(--desk);color:#5c5145}
+#bar button,#bar select{font:inherit;color:inherit;background:none;border:0;height:44px;padding:0 9px;border-radius:9px}#bar [aria-pressed=true]{color:var(--rose);font-weight:600}
+</style></head><body><main id="bk" dir="rtl"></main><nav id="bar" aria-label="เครื่องมือของตัวอย่าง"></nav>
+<script>
+const D=/*DATA*/;
+/* ---- the ornament, drawn here from numbers: two strands that cross and shrink away from the middle ---- */
+const G='#b59c6c',R='#b8747e',S='#91a68b',n=x=>+x.toFixed(1);
+const leaf=(x,y,a,l,f=S)=>`<path transform="translate(${n(x)} ${n(y)}) rotate(${a})" d="M0 0C${l*.28} ${-l*.3} ${l*.7} ${-l*.26} ${l} 0C${l*.7} ${l*.26} ${l*.28} ${l*.3} 0 0Z" fill="${f}"/>`;
+const rose=(x,y,r)=>{let s='';for(let i=0;i<8;i++)s+=`<ellipse transform="rotate(${i*45}) translate(0 ${-r*.6})" rx="${n(r*.27)}" ry="${n(r*.42)}" fill="${i%2?'#e3b7b6':R}"/>`;return`<g transform="translate(${n(x)} ${n(y)})">${s}<circle r="${n(r*.2)}" fill="#fbf7ee" stroke="${G}" stroke-width="1.6"/></g>`};
+function chain(E){let x=0,a='M0 0',b='M0 0',o='',s=1;E.forEach(([w,h],i)=>{const c=(t)=>`C${n(x+w*.3)} ${n(t*h*1.34)} ${n(x+w*.7)} ${n(t*h*1.34)} ${n(x+w)} 0`;a+=c(-s);b+=c(s);s=-s;const m=x+w/2;
+ if(i==0)o+=rose(m,0,h*.62);else if(i==1)o+=leaf(m,0,-90,h*.62)+leaf(m,0,90,h*.62);else o+=`<circle cx="${n(m)}" r="${n(h*.2)}" fill="${R}"/>`;
+ x+=w;if(i<E.length-1)o+=leaf(x,-5,-68,h*.72)+leaf(x,5,68,h*.72)});
+ return`<g fill="none" stroke="${G}" stroke-width="2.6" stroke-linecap="round"><path d="${a}"/><path d="${b}"/></g>${o}<path d="M${n(x)} 0l7 -5 7 5-7 5z" fill="${G}"/>`}
+const cart=(w,h)=>{const q=(X,Y)=>`${n(X)} ${n(Y)}`;return`M${q(-w,0)}C${q(-w+22,-4)} ${q(-w+32,-h*.32)} ${q(-w+44,-h*.6)}C${q(-w+54,-h*.88)} ${q(-w+74,-h)} ${q(-w+104,-h)}H${n(w-104)}C${q(w-74,-h)} ${q(w-54,-h*.88)} ${q(w-44,-h*.6)}C${q(w-32,-h*.32)} ${q(w-22,-4)} ${q(w,0)}C${q(w-22,4)} ${q(w-32,h*.32)} ${q(w-44,h*.6)}C${q(w-54,h*.88)} ${q(w-74,h)} ${q(w-104,h)}H${n(-w+104)}C${q(-w+74,h)} ${q(-w+54,h*.88)} ${q(-w+44,h*.6)}C${q(-w+32,h*.32)} ${q(-w+22,4)} ${q(-w,0)}Z`};
+const banner=s=>{const c=chain([[136,44],[102,33],[70,22],[44,13]]);return`<svg class="bn" viewBox="-810 -86 1620 172" aria-hidden="true"><path d="${cart(424,70)}" fill="#fdf1ec" stroke="${G}" stroke-width="3"/><path d="${cart(404,61)}" fill="none" stroke="${G}" stroke-width="1.3"/><g transform="translate(426)">${c}</g><g transform="translate(-426) scale(-1 1)">${c}</g></svg><span class="nm" role="heading" aria-level="2" aria-label="${D.sur[s][0]}"><span aria-hidden="true">surah${String(s).padStart(3,0)}</span><span aria-hidden="true">surah-icon</span></span>`};
+/* opening pages: a hairline frame that opens at the middle of each side for the same ornament */
+function frame(H){const W=1730,c=chain([[120,40],[92,30],[64,20],[42,12]]),g=346,h=H,k=64;
+ const ring=(d,sw)=>{const r=k-d*.4,x0=d,y0=d,x1=W-d,y1=h-d;return`<path fill="none" stroke="${G}" stroke-width="${sw}" stroke-linecap="round" d="M${W/2-g-14} ${y0}H${x0+r}Q${x0+r} ${y0+r} ${x0} ${y0+r}V${y1-r}Q${x0+r} ${y1-r} ${x0+r} ${y1}H${W/2-g-14}M${W/2+g+14} ${y0}H${x1-r}Q${x1-r} ${y0+r} ${x1} ${y0+r}V${y1-r}Q${x1-r} ${y1-r} ${x1-r} ${y1}H${W/2+g+14}"/>`};
+ const mid=y=>`<g transform="translate(${W/2} ${y})">${rose(0,0,34)}<g transform="translate(28)">${c}</g><g transform="translate(-28) scale(-1 1)">${c}</g></g>`;
+ const cor=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})">${leaf(12,6,8,58)}${leaf(6,12,82,58)}${leaf(10,10,45,46,'#e3b7b6')}<circle r="8" fill="${R}"/></g>`;
+ return`<svg class="fr" viewBox="0 0 ${W} ${h}" style="top:var(--ft);height:${h/100}em" aria-hidden="true">${ring(0,3)}${ring(14,1.3)}${mid(7)}${mid(h-7)}${cor(22,22,0)}${cor(W-22,22,90)}${cor(W-22,h-22,180)}${cor(22,h-22,270)}</svg>`}
+const ar=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const med=(a,b,t)=>`<svg viewBox="-75 -86 150 172" aria-hidden="true"><path d="M0 -72C16 -58 62 -50 62 0C62 50 16 58 0 72C-16 58 -62 50 -62 0C-62 -50 -16 -58 0 -72Z" fill="#fdf1ec" stroke="${G}" stroke-width="3"/><circle cy="-78" r="4.5" fill="${R}"/><circle cy="78" r="4.5" fill="${R}"/></svg><b>${a}</b>${b?`<b class="n">${b}</b>`:''}`;
+function page(P){const op=P.p<3;let L='',M='';const off=op?3.6:0;
+ P.l.forEach((l,i)=>{L+=l.t=='s'?`<div class="l">${banner(l.s)}</div>`:l.t=='b'?`<div class="l c bs" style="font-family:p1" aria-label="บิสมิลลาฮ์">${D.bas.map(c=>`<span style="line-height:1.72em">${c}</span>`).join('')}</div>`
+  :`<div class="l${l.c||op?' c':''}" style="font-family:p${P.p}">${l.w.map(w=>`<i data-k="${w[0]}" data-w="${w[1]}"${w[2]?' class="e"':''}>${w[3]}</i>`).join('')}</div>`});
+ P.m.forEach(m=>M+=`<div class="mk" title="${m[3]}" aria-label="${m[3]}" style="top:${(2.35+(m[0]+off)*1.72).toFixed(2)}em">${med(m[1],m[2].replace(/[٠-٩]+/,x=>`<span class="d">${x}</span>`))}</div>`);
+ const f=`<svg viewBox="0 0 150 50" aria-hidden="true"><path d="M8 25C50 8 90 8 128 25C90 42 50 42 8 25" fill="none" stroke="${G}" stroke-width="3"/><circle cx="138" cy="25" r="6" fill="${R}"/></svg>`;
+ return`<article class="pg ${P.p%2?'od':'ev'}" id="p${P.p}" style="--k:${P.k};--z:${P.k}em" aria-label="หน้า ${P.p}"><div class="in">${op?frame(1720).replace('var(--ft)','6.85em'):''}<header class="hd"><b class="hj" aria-label="ญุซ ${P.j}">juz${String(P.j).padStart(3,0)}</b><b class="${P.s==1?'hf':'hs'}" aria-label="${D.sur[P.s][0]}">${P.s==1?'surah001 surah-icon':'surah'+String(P.s).padStart(3,0)}</b></header><div class="tx" style="top:${(2.35+off*1.72).toFixed(2)}em;font-size:1em"><div style="font-size:1em">${L}</div></div>${M}<footer class="ft">${f}<b>${ar(P.p)}</b><span style="display:flex;transform:scaleX(-1)">${f}</span></footer></div></article>`}
+const bk=document.getElementById('bk'),bar=document.getElementById('bar');let two,at=D.pages[0].p;
+function size(){const h=innerHeight-48,w=innerWidth;two=w/h>1.15;const e=Math.min(h/30,w/(two?37.8:18.9));document.documentElement.style.setProperty('--e',e+'px')}
+function draw(){size();let h='';for(let i=0;i<D.pages.length;i+=two?2:1)h+=`<section class="sp" data-p="${D.pages[i].p}">${page(D.pages[i])}${two?page(D.pages[i+1]):''}</section>`;bk.innerHTML=h;to(at)}
+function to(p){const s=document.getElementById('p'+p).parentNode;s.scrollIntoView({inline:'center',block:'nearest'});at=p;bar.querySelector('select').value=p}
+/* colour: a class on the word and nothing else, so nothing can move */
+let mode='a',from=null,c=0;const all=()=>[...document.querySelectorAll('.l>i')];
+bk.onclick=e=>{const w=e.target.closest('.l>i');if(!w)return;const A=all();let S;
+ if(mode=='w')S=[w];else if(mode=='a')S=A.filter(x=>x.dataset.k==w.dataset.k);else{if(!from){from=w;w.classList.add('t'+(c%3+1));return}let i=A.indexOf(from),j=A.indexOf(w);if(i>j)[i,j]=[j,i];from.className=from.className.replace(/ ?t\d/,'');S=A.slice(i,j+1);from=null}
+ const on=S.every(x=>/\bt\d/.test(x.className));S.forEach(x=>{x.classList.remove('t1','t2','t3');on||x.classList.add('t'+(c%3+1))});on||c++};
+bar.innerHTML=`<select aria-label="เลือกหน้า">${D.pages.map(P=>`<option value="${P.p}">หน้า ${P.p}</option>`).join('')}</select>`+[['w','คำ'],['a','อายะฮ์'],['r','ช่วง']].map(x=>`<button data-m="${x[0]}" aria-pressed="${x[0]=='a'}">${x[1]}</button>`).join('')+'<button data-m="x">ล้างสี</button>';
+bar.onclick=e=>{const m=e.target.dataset.m;if(!m)return;from=null;if(m=='x'){all().forEach(x=>x.classList.remove('t1','t2','t3'));return}mode=m;bar.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m))};
+bar.querySelector('select').onchange=e=>to(+e.target.value);
+let st;bk.onscroll=()=>{clearTimeout(st);st=setTimeout(()=>{const m=innerWidth/2,s=[...bk.children].find(x=>{const r=x.getBoundingClientRect();return r.left<=m&&r.right>m});if(s){at=+s.dataset.p;bar.querySelector('select').value=at}},120)};
+let W0=innerWidth,H0=innerHeight;onresize=()=>{const was=two;size();if(was!=two)draw();else to(at)};
+document.fonts.ready.then(()=>0);draw();
+</script></body></html>
