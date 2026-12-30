@@ -14,7 +14,9 @@ exports.off=p=>p.click('#aoff');
 /* listen from the top of the page, or go on with what was left; what the strip says is being read; write a note */
 exports.play=async p=>{if(await p.isVisible('#aplay'))return p.click('#aplay');await p.locator('#ay .pla').first().evaluate(e=>e.click())};
 exports.cap=async p=>{const s=await p.evaluate(()=>document.querySelector('#albl').innerText);return s.match(/\d+:\d+/)?.[0]||s.split('\n')[0]};
-exports.note=async(p,k,x)=>{const b=p.locator(`#ay [data-wo="a${k}"]`).first();await b.scrollIntoViewIfNeeded();await b.tap();await p.fill('.wta',x);await p.tap('#fx');await p.waitForTimeout(200)};
+exports.note=async(p,k,x)=>{await exports.st(p,k);const b=p.locator(`#ay [data-wo="a${k}"]`).first();await b.scrollIntoViewIfNeeded();await b.tap();await p.fill('.wta',x);await p.tap('#fx');await p.waitForTimeout(200)};
 exports.lay=async(p,l)=>{for(const k of['ar','ww','th','fn','tf','vc','rf','pa','gd']){const b=p.locator(`#dp [data-sl=${k}]`),want=l.includes(k);if((await b.getAttribute('aria-checked')=='true')!=want)await b.click()}};
 exports.go=async(p,n)=>{await p.tap('#pgn');await p.fill('#find',String(n));await p.waitForTimeout(300);await p.keyboard.press('Enter');await p.waitForTimeout(900)};
+/* the subjects of one ayah: opened with the book mark beside its number */
+exports.st=async(p,k,t)=>{const d='#a'+k.replace(':','-');if(!await p.evaluate(d=>document.querySelector(d).classList.contains('so'),d)){await p.locator(d+' [data-so]').click();await p.waitForTimeout(400)}if(t&&await p.getAttribute(d+` .tb [data-tb=${t}]`,'aria-expanded')!='true')await p.locator(d+` .tb [data-tb=${t}]`).click();await p.waitForTimeout(300)};
 exports.tmp=()=>fs.mkdtempSync('/tmp/td-');
