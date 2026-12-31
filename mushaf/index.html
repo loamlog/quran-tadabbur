@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>มุศฮัฟ หน้าทดลอง</title>
+<meta name="claude:search" content="A trial page of an interactive Madinah mushaf reader. The printed page is drawn as sharp vectors on cream paper with rose ornaments; the reader turns pages from right to left, taps a word for its Thai meaning, holds an ayah, enlarges with two fingers and colours the divine names.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="../icon.png"><meta name="theme-color" content="#ece4d6">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:QPC;src:url(../qpc.woff2) format("woff2");font-display:swap}
+:root{--m-paper:#fbf7ee;--m-desk:#ece4d6;--m-ink:#1c1916;--m-head:#a3606b;--m-foot:#75503f;--m-allah:#b03a52;--m-name:#3f7055;--soft:color-mix(in srgb,var(--m-ink) 62%,var(--m-desk));--hair:color-mix(in srgb,var(--m-ink) 13%,transparent)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--m-desk);color:var(--m-ink);font:16px/1.5 Anuphan,"Noto Sans Thai",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--m-head);outline-offset:2px;border-radius:4px}.mf-b:focus-visible{outline:0}
+/* the book */
+.mf{position:relative;overflow:hidden}
+.mf-b{position:absolute;inset:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x}.mf-b::-webkit-scrollbar{display:none}
+.mf-b section{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;contain:strict}
+.mf-p{position:relative;width:var(--pw);height:var(--ph);background:var(--m-paper);flex:none;overflow:hidden}
+.mf-p canvas{position:absolute;inset:0;width:100%;height:100%;animation:in .22s ease-out}
+/* the fold: right pages (odd) bend on their left, left pages on their right */
+.mf-p::after{content:"";position:absolute;inset-block:0;width:8%;pointer-events:none}
+.mf-p.odd::after{left:0;background:linear-gradient(to right,rgb(96 64 50/.24),rgb(96 64 50/.11) 14%,rgb(96 64 50/.04) 45%,transparent)}.mf-p.even::after{right:0;background:linear-gradient(to left,rgb(96 64 50/.24),rgb(96 64 50/.11) 14%,rgb(96 64 50/.04) 45%,transparent)}
+.phone .mf-p::after{width:5%;opacity:.55}[data-mushaf=dark] .mf-p::after{opacity:1;filter:brightness(0)}
+.mf-p.bad{display:grid;place-items:center}.mf-p button{color:var(--m-head);padding:16px}
+.mf-z{position:absolute;inset:0;width:100%;height:100%;background:var(--m-paper);touch-action:none}.zoomed .mf-b{visibility:hidden}
+@keyframes in{from{opacity:0}}
+/* one line of words under the page; what was tapped takes its place, so the text is never covered */
+#bar{height:54px;padding:0 max(16px,calc(50vw - 380px));position:relative;color:var(--soft)}
+.phone-ui #bar{background:var(--m-paper)}
+#bar>div{height:100%;display:flex;align-items:center;gap:6px}
+#bar button{min-height:44px;white-space:nowrap;padding:0 8px}#bar button:hover{color:var(--m-head)}
+#nav{justify-content:space-between}#nav>span{display:flex;align-items:center}#where{color:var(--m-ink);min-width:8.5em}#where b{font-weight:600;color:var(--m-head);margin-inline-start:.45em;font-variant-numeric:tabular-nums}
+#nav .t{width:44px;display:grid;place-items:center}#nav svg{width:9px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#nav .t:disabled{opacity:.25}
+#nav>button{min-width:64px}#nav>button:first-child{text-align:start}#nav>button:last-child{text-align:end}
+#pick{justify-content:space-between;gap:10px;color:var(--m-ink)}#say{flex:1;display:flex;align-items:center;gap:14px;overflow:auto hidden;scrollbar-width:none;white-space:nowrap;height:100%}
+#say q{quotes:none;font:27px/1.7 QPC;direction:rtl;padding-top:2px}#say i{font-style:normal;color:var(--soft)}#say q.n{color:var(--m-name);font-size:23px}#say q.a{color:var(--m-allah)}
+#pick>button{color:var(--m-head)}
+/* sheets */
+.sh{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:color-mix(in srgb,#2b2118 22%,transparent);animation:in .16s}
+.sh>div{width:min(460px,100%);max-height:min(74vh,620px);background:var(--m-paper);border-radius:20px 20px 0 0;padding:20px 22px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;animation:up .24s cubic-bezier(.2,.8,.3,1)}
+@media(min-width:600px){.sh{align-items:flex-end;padding-bottom:62px}.sh>div{border-radius:20px}}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+#q{font-size:18px;height:46px;border-bottom:1px solid var(--hair);width:100%;outline:0}#q:focus{border-color:var(--m-head)}#q::placeholder{color:var(--soft)}
+#try{display:flex;gap:4px 2px;flex-wrap:wrap;margin:10px -9px 4px;color:var(--m-head)}#try button{padding:6px 9px;font-variant-numeric:tabular-nums}
+#list{overflow:auto;margin:4px -8px 0;overscroll-behavior:contain}#list button{display:grid;grid-template-columns:2.1em 1fr auto;align-items:center;width:100%;min-height:48px;padding:0 8px;text-align:start}#list button span:first-child,#list small{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}#list q{quotes:none;font:22px/1.6 QPC}#list [aria-current]{color:var(--m-head)}#list div{display:flex;gap:9px;align-items:baseline}
+#look dl{margin:0;display:grid;gap:2px}#look dt{color:var(--soft);font-size:14px;margin-top:10px}#look dd{margin:0 -10px;display:flex;flex-wrap:wrap}#look dd button{min-height:44px;padding:0 10px;color:var(--soft)}#look [aria-pressed=true]{color:var(--m-head);font-weight:600}
+@media(max-width:420px){#where{min-width:7.5em}#nav .t{width:38px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main id="book"></main>
+<div id="bar"><div id="nav" hidden><button id="bl">แสดงผล</button><span><button class="t" id="nx" aria-label="หน้าถัดไป"><svg viewBox="0 0 9 16"><path d="M8 1 1.5 8 8 15"/></svg></button><button id="where"></button><button class="t" id="pv" aria-label="หน้าก่อน"><svg viewBox="0 0 9 16"><path d="M1 1 7.500 8 1 15"/></svg></button></span><button id="fs">เต็มจอ</button></div>
+<div id="pick" role="status" hidden><div id="say"></div><button id="all">ทั้งอายะฮ์</button><button id="x">ปิด</button></div></div>
+<div class="sh" id="goto" hidden><div role="dialog" aria-label="ไปที่"><input id="q" inputmode="text" enterkeyhint="go" autocomplete="off" placeholder="เลขหน้า ชื่อซูเราะฮ์ หรือ 2:255"><div id="try"></div><div id="list"></div></div></div>
+<div class="sh" id="look" hidden><div role="dialog" aria-label="แสดงผล"><dl><dt>สีพระนาม</dt><dd data-o="names"><button data-v="0">ไม่ย้อม</button><button data-v="1">อัลลอฮ์</button><button data-v="2">ทุกพระนาม</button></dd><dt>กระดาษ</dt><dd data-o="theme"><button data-v="rose">ครีม</button><button data-v="sepia">ซีเปีย</button><button data-v="dark">มืด</button></dd><dt>การเปิดหน้า</dt><dd data-o="spread"><button data-v="auto">ตามจอ</button><button data-v="one">หน้าเดียว</button><button data-v="two">หน้าคู่</button></dd></dl></div></div>
+<script src="engine/qvp.js"></script><script src="reader.js"></script>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i),J=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(u)),C=window.CONF||{};   /* CONF: another place for the files */
+const TRY=[1,2,42,92,254,548,604],KEY='mushaf-trial';let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const meta=await J((C.data||'../data/')+'meta.json');
+const m=await Mushaf($('book'),{pages:C.pages,page:+location.hash.slice(1)||S.page||C.start||1,missing:n=>C.only&&!C.only.includes(n)?`หน้า ${n} ไม่ได้อยู่ในตัวอย่างนี้`:'',set:S.set});window.m=m;
+const words=async n=>(await(words[n]??=J(C.words?C.words(n):`../data/q${n/20|0}.json`)))[n]||[];
+const sura=n=>+meta.first[n-1].split(':')[0];
+function where(){const n=m.page,two=m.two;$('where').innerHTML=`${meta.sur[sura(n)-1][1]} <b>${two?n+'–'+(n+1):n}</b>`;$('nx').disabled=n+(two?1:0)>=604;$('pv').disabled=n<=1;document.body.classList.toggle('phone-ui',$('book').classList.contains('phone'));S.page=n;keep()}
+/* what was tapped */
+let cur;const hide=()=>{$('pick').hidden=true;$('nav').hidden=false};
+async function said(s){cur=s;if(!s)return hide();const say=$('say');let h='';
+ if(s.kind=='word'){let w;try{for(const n of[s.page,s.page-1,s.page+1])if(w=(await words(n)).find(a=>a.k==s.ayah)?.w[s.word-1])break}catch{}if(cur!=s)return;const N=s.names[0];h=w?`<q class="${N===0?'a':N?'n':''}" style="font-size:27px">${w[0]}</q><i>${w[1]}</i>`:`<i>${s.ayah}</i>`}
+ else{const r=s.kind=='range'&&s.to!=s.ayah?s.ayah+'–'+s.to:s.ayah;h=`<i>${s.kind=='range'?s.count+' คำ ':'อายะฮ์ '}${r}</i>`+s.names.map(n=>`<q class="n${n===0?' a':''}">${n||'ٱللَّه'}</q>`).join('')}
+ say.innerHTML=h;say.scrollLeft=0;$('all').hidden=s.kind!='word';$('nav').hidden=true;$('pick').hidden=false}
+$('all').onclick=()=>m.select(cur.ayah);$('x').onclick=()=>m.clear();
+m.on=(w,v)=>{if(w=='page')where();if(w=='select')said(v);if(w=='zoom')v?push('zoom'):pop('zoom')};
+new ResizeObserver(()=>setTimeout(where)).observe($('book'));
+$('nx').onclick=()=>m.turn(1);$('pv').onclick=()=>m.turn(-1);
+const R=document.documentElement;$('fs').hidden=!R.requestFullscreen;$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():R.requestFullscreen({navigationUI:'hide'}).catch(()=>{});document.onfullscreenchange=()=>$('fs').textContent=document.fullscreenElement?'ย่อจอ':'เต็มจอ';
+/* Back closes what is open, one thing at a time */
+let open=null;function push(k){open=k;try{history.pushState({k},'')}catch{}}function pop(k){if(open==k){open=null;try{if(history.state?.k)history.back()}catch{}}}
+addEventListener('popstate',()=>{const o=open;open=null;if(o=='zoom')m.unzoom();else if(o)$(o).hidden=true});
+const show=k=>{$(k).hidden=false;push(k)},shut=k=>{$(k).hidden=true;pop(k)};
+document.querySelectorAll('.sh').forEach(s=>s.onclick=e=>{if(e.target==s)shut(s.id)});addEventListener('keydown',e=>{if(e.key=='Escape'&&open&&open!='zoom')shut(open)});
+/* going to a page, a surah or an ayah */
+const plain=s=>s.toLowerCase().replace(/[\s\-–.ฯ]/g,'');
+const pageOf=(s,a)=>{let p=1;   /* from the first ayah of each page: meta.sur[3] is one page early for 21 surahs */
+ for(let i=0;i<604;i++){const[x,y]=meta.first[i].split(':');if(+x<s||(+x==s&&+y<=a))p=i+1;else break}return p};
+function find(){const v=$('q').value.trim(),a=v.match(/^(\d+)\s*[:\/ ]\s*(\d+)$/),n=/^\d+$/.test(v)?+v:0;let L=meta.sur.map((s,i)=>[i+1,s]);const now=sura(m.page);
+ if(C.only){$('list').innerHTML=C.only.filter(p=>!v||p==n).map(p=>`<button data-p="${p}"><span></span><div>หน้า ${p} <small>${meta.sur[sura(p)-1][1]}</small></div></button>`).join('');return}
+ if(a||n)L=L.filter(x=>x[0]==(a?+a[1]:n));else if(v)L=L.filter(x=>plain(x[1][1]).includes(plain(v))||x[1][0].includes(v));
+ $('list').innerHTML=(n>=1&&n<=604?`<button data-p="${n}"><span></span><div>หน้า ${n} <small>${meta.sur[sura(n)-1][1]}</small></div></button>`:'')+(a&&meta.sur[a[1]-1]&&+a[2]>=1&&+a[2]<=meta.sur[a[1]-1][2]?`<button data-p="${pageOf(+a[1],+a[2])}" data-k="${+a[1]}:${+a[2]}"><span></span><div>อายะฮ์ ${+a[1]}:${+a[2]} <small>${meta.sur[a[1]-1][1]}</small></div></button>`:'')+
+ L.map(([i,s])=>`<button data-p="${pageOf(i,1)}"${i==now&&!v?' aria-current="true"':''}><span>${i}</span><div>${s[1]} <small>หน้า ${pageOf(i,1)}</small></div><q dir="rtl">${s[0]}</q></button>`).join('');$('list').scrollTop=0}
+async function off(b){if(!b)return;shut('goto');m.go(+b.dataset.p);if(b.dataset.k){for(let i=0;i<60&&!m._.ready.has(+b.dataset.p);i++)await new Promise(r=>setTimeout(r,50));m.select(b.dataset.k)}}
+$('where').onclick=()=>{$('q').value='';find();show('goto');$('list').querySelector('[aria-current]')?.scrollIntoView({block:'center'});if(matchMedia('(hover:hover)').matches)$('q').focus()};
+$('q').oninput=find;$('q').onkeydown=e=>{if(e.key=='Enter')off($('list').querySelector('button'))};$('list').onclick=e=>off(e.target.closest('button'));
+$('try').innerHTML=TRY.map(n=>`<button data-p="${n}">${n}</button>`).join('');$('try').onclick=e=>off(e.target.closest('button'));
+/* display */
+const look=()=>document.querySelectorAll('#look [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(m.opt[b.parentNode.dataset.o])==b.dataset.v));
+$('bl').onclick=()=>{look();show('look')};$('look').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const o=b.parentNode.dataset.o;m.set({[o]:o=='names'?+b.dataset.v:b.dataset.v});S.set={...m.opt};keep();look();where();document.querySelector('[name=theme-color]').content=getComputedStyle(R).getPropertyValue('--m-desk')});
+hide();where();$('book').firstChild.focus({preventScroll:true});
+})().catch(e=>{console.error(e);document.getElementById('book').innerHTML='<p style="text-align:center;margin-top:40vh">เปิดมุศฮัฟไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดใหม่อีกครั้ง</p>'});
+</script></body></html>
