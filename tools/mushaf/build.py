@@ -35,11 +35,11 @@ for p in PG:
           q=api[prev[k]] if prev[k] else None
           if q is None or q['rub_el_hizb_number']!=v['rub_el_hizb_number']:
             r=(v['rub_el_hizb_number']-1)%4;hz=v['hizb_number']
-            if q is None or q['juz_number']!=v['juz_number']: m=['ٱلۡجُزۡءُ',ar(v['juz_number']),f"ญุซ {v['juz_number']}"]
-            elif r==0: m=['ٱلۡحِزۡبُ',ar(hz),f'ฮิซบ์ {hz}']
-            else: m=[['','رُبۡعُ','نِصۡفُ','ثَلَاثَةُ أَرۡبَاعِ'][r],'ٱلۡحِزۡبِ '+ar(hz),f"{['','1/4','1/2','3/4'][r]} ฮิซบ์ {hz}"]
+            if q is None or q['juz_number']!=v['juz_number']: m=[['الجزء '+ar(v['juz_number']),'الحزب '+ar(hz)],1,f"ญุซ {v['juz_number']} ฮิซบ์ {hz}"]
+            elif r==0: m=[['الحزب',ar(hz)],1,f'ฮิซบ์ {hz}']
+            else: m=[[['','ربع','نصف','ثلاثة أرباع'][r],'الحزب',ar(hz)],0,f"{['','1/4','1/2','3/4'][r]} ฮิซบ์ {hz}"]
             if p>1: M.append([ln-1]+m)
-        if end and k in saj: M.append([ln-1,'سَجۡدَةٞ','','สัจญ์ดะฮ์'])
+        if end and k in saj: M.append([ln-1,['سجدة'],0,'สัจญ์ดะฮ์'])
       L.append({'t':'a','c':c,'w':ws})
   fk=[w[0] for l in L if l['t']=='a' for w in l['w']][0]
   from fontTools.ttLib import TTFont
@@ -49,5 +49,5 @@ for p in PG:
   print(p,'juz',pages[-1]['j'],'surah',first,'lines',len(L),[x[0:1]+x[3:] for x in M])
 bas=[W[i]['text'] for i in range(1,5)]
 D={'pages':pages,'bas':bas,'sur':[None]+meta['sur'] if len(meta['sur'])==114 else meta['sur']}
-h=open('/tmp/s2/tpl.html').read().replace('/*FONTS*/',css).replace('/*DATA*/',json.dumps(D,ensure_ascii=False,separators=(',',':')))
+h=open('/tmp/s2/tpl.html').read().replace('/*FONTS*/',css).replace('/*ORN*/',open('/tmp/s2/orn.js').read()).replace('/*DATA*/',json.dumps(D,ensure_ascii=False,separators=(',',':')))
 open('/tmp/s2/mushaf-sample.html','w').write(h);print(len(h)//1024,'KB',D['sur'][1])
