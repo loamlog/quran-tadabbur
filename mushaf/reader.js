@@ -77,8 +77,8 @@ window.Mushaf=async(box,O={})=>{
  function dress(p,phone){const t=THEMES[opt.theme],f=full();p.dress(orn,{surahHeader:BAND,ayahMark:RING,ayahMarkScale:O.ring||1.12,labels:f&&!phone?false:f?['surah_name','juz','page_number']:['surah_name','juz','page_number','margin_mark'],...(f?{}:{marginFrame:MARGIN}),lettering:LETTER,atBinding:!f&&p.n>2,colors:palette(t)})}
  const spec=(p,w,h,phone)=>{const f=full(),side=w*(phone?.022:f?.05:.02),fold=!f&&p.n>2?w*(phone?.012:.03):side,out=!f&&p.n>2?0:side;
   return{viewportW:w,viewportH:h,surahFrames:false,padLeft:p.n%2?fold:out,padRight:p.n%2?out:fold,padTop:h*(phone?.012:f?.035:.022),padBottom:h*(phone?.012:f?.035:.02)}};
- /* the marks in the margin: as large as the margin allows, in the middle of it, and never off the paper */
- function frames(p){const L=p.L,D=(p.dressLabels?.()||[]).filter(d=>d.label=='margin_mark');if(!D.length)return[];const u=v=>(v-L.offsetX)/L.scale,y=v=>(v-L.offsetY)/L.scale,left=u(D[0].x0)<100,edge=left?u(-L.fitX/L.fitScale):u((PW-L.fitX)/L.fitScale),text=left?7.2:335.5,room=Math.abs(text-edge),k=Math.min(D.length>1?1:1.3,(room-(phone?8:19))/43);
+ /* the marks in the margin: a little under the printed size so they stay out of the eye's way, in the middle of the margin, and never off the paper */
+ function frames(p){const L=p.L,D=(p.dressLabels?.()||[]).filter(d=>d.label=='margin_mark');if(!D.length)return[];const u=v=>(v-L.offsetX)/L.scale,y=v=>(v-L.offsetY)/L.scale,left=u(D[0].x0)<100,edge=left?u(-L.fitX/L.fitScale):u((PW-L.fitX)/L.fitScale),text=left?7.2:335.5,room=Math.abs(text-edge),k=Math.min(.8,(room-(phone?8:19))/43);
   return D.map(d=>({x0:(u(d.x0)+u(d.x1))/2,x:(edge+text)/2-(left?-1:1)*1,y:(y(d.ink.y0)+y(d.ink.y1))/2,k,d:0}))}
  const place=(o,f)=>{const T=o.transform,k=f.k;return{...o,transform:[T[0]*k,T[1]*k,T[2]*k,T[3]*k,(T[4]-f.x0)*k+f.x,(T[5]-f.y)*k+f.y+f.d]}};
  function drawInto(p,canvas,view,dpr){const r=canvas.r||(canvas.r=new CanvasRenderer(canvas));p.tick(performance.now());r.draw(p,view,dpr);const t=THEMES[opt.theme],c=r.ctx;
