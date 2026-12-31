@@ -86,17 +86,17 @@ window.Mushaf=async(box,O={})=>{
 
  /* ---- BOOK */
  box.classList.add('mf');box.innerHTML='<div class="mf-b" dir="rtl" tabindex="0" role="region" aria-label="มุศฮัฟ"></div><canvas class="mf-z" hidden></canvas>';
- const B=box.firstChild,Z=box.lastChild,secs=new Map();let two,phone,W,H,PW,PH,at=O.page||1,N;
+ const B=box.firstChild,Z=box.lastChild,secs=new Map();let two,phone,tall,W,H,PW,PH,at=O.page||1,N;
  const DPR=()=>Math.min(3,Math.max(2,devicePixelRatio||1));
- function build(){W=box.clientWidth;H=box.clientHeight;two=opt.spread=='two'||(opt.spread=='auto'&&W/H>1.12);phone=!two&&W<600&&innerWidth<600;const R=full()?.655:.69;
+ function build(){W=box.clientWidth;H=box.clientHeight;/* a phone on its side: one page as wide as the screen, read by scrolling, for a whole page would be too small */tall=O.tall!==false&&H<440&&innerWidth>innerHeight;two=!tall&&(opt.spread=='two'||(opt.spread=='auto'&&W/H>1.12));phone=tall||!two&&W<600&&innerWidth<600;const R=full()?.655:.69;
   PW=phone?W:Math.min(two?W/2:W,H*R);if(!two&&PW>W*.93)PW=W;PH=two?Math.min(H,PW/R*1.04):H;if(!phone&&!two)PH=Math.min(H,PW/R*1.06);
-  box.classList.toggle('two',two);box.classList.toggle('phone',phone);box.classList.toggle('full',full());box.style.setProperty('--pw',PW+'px');box.style.setProperty('--ph',PH+'px');
+  if(tall){PW=Math.min(W,760);PH=Math.round(PW/.655)}box.classList.toggle('tall',tall);box.classList.toggle('two',two);box.classList.toggle('phone',phone);box.classList.toggle('full',full());box.style.setProperty('--pw',PW+'px');box.style.setProperty('--ph',PH+'px');
   end(true);secs.clear();B.textContent='';N=two?TOTAL/2:TOTAL;jump(at)}
  const idx=n=>two?(n-1)>>1:n-1,first=i=>two?i*2+1:i+1;
  /* only this opening and its two neighbours exist; the neighbours lie drawn and unseen, ready to be turned to */
  const sheet=i=>{if(i<0||i>=N)return null;let s=secs.get(i);if(!s){s=document.createElement('section');const n=first(i);s.innerHTML=`<div class="mf-i">${(two?[n,n+1]:[n]).map(n=>`<div class="mf-p ${n%2?'odd':'even'}" data-n="${n}" role="img" aria-label="หน้า ${n}"></div>`).join('')}</div>`;secs.set(i,s);B.append(s)}return s};
  const lay=()=>{const i=idx(at);sheet(i);for(const[k,s]of secs)s.className=k==i?'cur':''};
- function jump(n){end(true);at=first(idx(n));lay();near()}
+ function jump(n){end(true);at=first(idx(n));lay();if(tall)B.scrollTop=0;near()}
  async function near(){const i=idx(at);for(const[d,s]of secs)if(Math.abs(d-i)>1){s.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});s.remove();secs.delete(d)}
   for(const [n]of pages)if(Math.abs(idx(n)-i)>3){const p=pages.get(n);pages.delete(n);ready.delete(n);p.then(p=>p.free(),()=>{})}
   for(const d of[i,i+1,i-1]){const s=sheet(d);if(s)for(const e of s.firstChild.children)await show(e);if(idx(at)!=i)return}}
@@ -117,12 +117,12 @@ window.Mushaf=async(box,O={})=>{
  function begin(d){end(true);const i=idx(at),u=d>0?i:i-1,up=sheet(u),un=sheet(u+1);if(u<0||!un)return null;
   const f=document.createElement('div');f.className='mf-f';f.innerHTML='<i class="mf-s1"></i><div class="mf-c"><div class="mf-p '+(two?'odd':'mf-bk')+'"></div><i></i></div><i class="mf-s2"></i>';
   const src=(two?un:up).firstChild.children[0].querySelector('canvas');if(src?.width){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);f.children[1].firstChild.append(c)}
-  up.className='cur up';un.className='cur';B.append(f);T={d,i,up,un,f,t:d>0?0:1,L:(W-(two?2*PW:PW))/2,y:(H-PH)/2};f.style.cssText=`top:${T.y}px;height:${PH}px`;bend(T.t);return T}
+  up.className='cur up';un.className='cur';B.append(f);T={d,i,up,un,f,t:d>0?0:1,L:(W-(two?2*PW:PW))/2,y:tall?0:(H-PH)/2};f.style.cssText=`top:${T.y}px;height:${PH}px`;bend(T.t);return T}
  function bend(t){const q=T;q.t=t=Math.max(0,Math.min(1,t));const d=PW*t,fold=q.L+d,k=Math.sin(Math.PI*Math.min(1,t*1.02)),x=(e,v)=>e.style.transform=`translate3d(${v}px,0,0)`,[s1,c,s2]=q.f.children;
   x(q.up,fold);x(q.up.firstChild,-fold);x(c,fold);x(c.firstChild,d-PW);c.lastChild.style.transform=`scaleX(${Math.max(.02,Math.min(1,d/PW))})`;c.lastChild.style.opacity=.35+.65*k;
   x(s1,fold-60);s1.style.opacity=k*.9;x(s2,fold+d);s2.style.opacity=k;if(!two)q.f.style.opacity=W>PW?Math.min(1,(1-t)*4):1}
  function run(to,ms,ease,done){const q=T,a=q.t,t0=performance.now();const f=n=>{if(T!=q)return;const p=Math.min(1,Math.max(0,(n-t0)/ms));bend(a+(to-a)*ease(p));p<1?q.raf=requestAnimationFrame(f):done()};q.raf=requestAnimationFrame(f)}
- function end(quick){const q=T;if(!q)return;T=null;cancelAnimationFrame(q.raf);q.f.remove();q.up.style.transform=q.up.firstChild.style.transform='';lay();if(q.gone){near();if(hid)veils();on('rest',at)}}
+ function end(quick){const q=T;if(!q)return;T=null;cancelAnimationFrame(q.raf);q.f.remove();q.up.style.transform=q.up.firstChild.style.transform='';lay();if(q.gone){if(tall)B.scrollTo({top:0,behavior:quick?'instant':'smooth'});near();if(hid)veils();on('rest',at)}}
  const out=p=>1-Math.pow(1-p,3),both=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
  /* the reader's place changes the moment the leaf is let go; the heavy work waits until it lies flat */
  function fall(go,ms,ease){const q=T;if(go){q.gone=true;at=first(q.i+q.d);on('page',at)}if(T==q)run((q.d>0)==go?1:0,ms,ease,()=>end())}
@@ -203,7 +203,9 @@ window.Mushaf=async(box,O={})=>{
 
  B.addEventListener('keydown',e=>{const d={ArrowLeft:1,PageDown:1,ArrowRight:-1,PageUp:-1}[e.key];if(d){e.preventDefault();api.turn(d)}else if(e.key=='Escape'){z?unzoom():pick(null)}});
  const theme=()=>{const t=THEMES[opt.theme];for(const k of['paper','desk','ink','head','foot','allah','name'])document.documentElement.style.setProperty('--m-'+k,t[k]);document.documentElement.dataset.mushaf=opt.theme};
- const api={get page(){return at},get two(){return two},get zoomed(){return!!z},opt,total:TOTAL,ours,theirs,unzoom,
+ const api={get page(){return at},get two(){return two},get tall(){return tall},
+  /* sideways on a phone: bring an ayah, or the word being recited, into the window */
+  into(k){if(!tall||T)return;const r=k=='now'?api.spot('now'):api.rect(k),b=box.getBoundingClientRect();if(!r)return;const y0=r.top-b.top,y1=r.bottom-b.top;if(y0<8||y1>H-14&&y0>H*.45||y0>H-60)B.scrollTo({top:B.scrollTop+y0-H*.2,behavior:calm()?'instant':'smooth'})},get zoomed(){return!!z},opt,total:TOTAL,ours,theirs,unzoom,
   go(n){n=Math.max(1,Math.min(TOTAL,n));if(z)unzoom();jump(n);on('page',at);if(hid)veils();on('rest',at)},
   turn:turnTo,
   async set(o){if(o.tajweed&&!tj)await needTj();Object.assign(opt,o);theme();if('spread'in o||'page'in o){if(z)unzoom();build();return}for(const[,p]of ready)paint(p);if('theme'in o){for(const c of shown())c.p.fitKey='';for(const c of shown())await show(c.parentNode,true);mark();now='';for(const[,p]of ready){p.rw=null;if(p.rh!=null){p.removeHighlight(p.rh);p.rh=null}}if(hid)veils();return}refresh()},
