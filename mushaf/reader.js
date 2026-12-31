@@ -1,6 +1,7 @@
 /* The mushaf reader. Quran Engine (quran.ws) draws the printed page; nothing here touches the text or moves a word.
    Layers: DATA (files) · PAGE (one drawn page) · BOOK (pages side by side, turning, zoom) · the host builds its own controls.
-   const m=await Mushaf(box,{...}); m.go(548); m.select('59:23'); m.on=(what,value)=>{} */
+   const m=await Mushaf(box,{...}); m.go(548); m.select('59:23'); m.hide('page'); m.follow('59:23',8); m.on=(what,value)=>{}
+   Colours never share a meaning: ink = names or tajweed (one at a time) · sand band = chosen · rose band = being recited. */
 {
 const {QvpEngine,CanvasRenderer,Sel,LAYER}=QVP;
 const here=document.currentScript.src.replace(/[^/]*$/,'');
@@ -11,14 +12,14 @@ const TOTAL=604;
 /* ---- colours: chosen by the owner, see docs/ROUND12.md */
 const BAND=75,RING=47,MARGIN=57,LETTER=76;                  /* Warsh 1440 · Sousi 1437 · Warsh margin frame · Hafs 1441 lettering */
 const THEMES={
- rose:{paper:'#fbf7ee',ink:'#1c1916',desk:'#ece4d6',head:'#a3606b',title:'#7a2f45',num:'#6d2d3c',foot:'#75503f',allah:'#b03a52',name:'#3f7055',sel:'#e9c46a4d',
+ rose:{paper:'#fbf7ee',ink:'#1c1916',desk:'#ece4d6',head:'#a3606b',title:'#7a2f45',num:'#6d2d3c',foot:'#75503f',allah:'#b03a52',name:'#3f7055',sel:'#e9c46a4d',now:'#e08a9a4d',letter:'#c2185b',
   orn:{paper:'#fffaf5',c:['#f7e6e4','#cfdac6','#e7b9bf','#dcc8a8','#9fb597','#8a5a63'],ring:['#f3cfcb','#e7b9bf','#b0606f','#8a5a63'],mg:['#fbecea','#dcc8a8','#e7b9bf','#c06f80','#8a5a63']}},
- sepia:{paper:'#f3e8d2',ink:'#2b2118',desk:'#e2d3b8',head:'#96584f',title:'#743342',num:'#6b3038',foot:'#6f4d38',allah:'#a8324a',name:'#37664c',sel:'#d9a4414d',
+ sepia:{paper:'#f3e8d2',ink:'#2b2118',desk:'#e2d3b8',head:'#96584f',title:'#743342',num:'#6b3038',foot:'#6f4d38',allah:'#a8324a',name:'#37664c',sel:'#d9a4414d',now:'#cf6f7a47',letter:'#b01650',
   orn:{paper:'#f9efdc',c:['#f0dccb','#c9cfae','#dfae9f','#d3b98d','#96a67e','#815548'],ring:['#ecc7b4','#dfae9f','#a65a58','#815548'],mg:['#f3dccb','#d3b98d','#dfae9f','#b56a62','#815548']}},
- dark:{paper:'#1f1b19',ink:'#ebe2d6',desk:'#151210',head:'#c9929b',title:'#f0c9cd',num:'#f0d3d4',foot:'#b99a86',allah:'#f08ea0',name:'#97c9a6',sel:'#e9c46a33',dark:true,
+ dark:{paper:'#1f1b19',ink:'#ebe2d6',desk:'#151210',head:'#c9929b',title:'#f0c9cd',num:'#f0d3d4',foot:'#b99a86',allah:'#f08ea0',name:'#97c9a6',sel:'#e9c46a33',now:'#e58a9b4a',letter:'#ff9db3',dark:true,
   orn:{paper:'#2a2321',c:['#3d2c2d','#3c4637','#71464e','#6b5a40','#63775b','#c79aa0'],ring:['#4a3033','#71464e','#b5727e','#c79aa0'],mg:['#3d2c2d','#6b5a40','#71464e','#b5727e','#c79aa0']}}};
 const palette=t=>[[BAND,1,t.orn.paper],...t.orn.c.map((c,i)=>[BAND,i+2,c]),[RING,1,t.orn.paper],...t.orn.ring.map((c,i)=>[RING,i+2,c]),
- [MARGIN,1,t.orn.paper],[LETTER,0,t.head]];
+ [LETTER,0,t.head]];
 
 /* ---- DATA: every file once, again after a failure */
 const kept=new Map();
@@ -34,9 +35,13 @@ function basmalah(page,d){const A=basmalahShapes(page,d);if(!A)return null;const
 
 window.basmalahShapes=basmalahShapes;
 window.Mushaf=async(box,O={})=>{
- const base=O.pages||CDN,opt={names:2,theme:'rose',spread:'auto',...O.set},on=(w,v)=>api.on?.(w,v);
+ const base=O.pages||CDN,opt={names:2,theme:'rose',spread:'auto',page:'auto',tajweed:0,tjOff:[],...O.set},on=(w,v)=>api.on?.(w,v);
  const [engine,ornBytes,NM]=await Promise.all([get(here+'engine/qvp_ffi.wasm','bytes').then(b=>QvpEngine.init(b)),get(base+'ornaments.qvo','bytes'),get(here+'names.json')]);
  const orn=engine.loadOrnaments(ornBytes),SPLIT=NM.split;
+ /* tajweed: the colours of Dar al-Maarifa's printed mushaf, letter by letter, from quran-ws/quran-tajweed. Nothing is worked out here. */
+ let tj=null;const needTj=async()=>tj||=engine.loadTajweed(await get(O.tajweed||'https://cdn.quran.ws/tajweed/v0.3.0/dar-al-maarifa.qtd','bytes'));
+ const tjInk=c=>{if(!THEMES[opt.theme].dark)return c;const h=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),l=(h[0]*.3+h[1]*.59+h[2]*.11)/255,k=l<.5?(.62-l)/(1-l):0;return'#'+h.map(v=>Math.round(v+(255-v)*k).toString(16).padStart(2,'0')).join('')};
+ if(opt.tajweed)await needTj().catch(()=>opt.tajweed=0);
  /* our word numbers <-> the engine's: six ayat only */
  const ours=(k,w)=>k in SPLIT&&w>SPLIT[k]?w-1:w,theirs=(k,w)=>k in SPLIT?(w>SPLIT[k]?[w+1]:w==SPLIT[k]?[w,w+1]:[w]):[w];
 
@@ -46,13 +51,15 @@ window.Mushaf=async(box,O={})=>{
    const p=engine.loadPage(q);p.n=n;p.attachWords(w);if(l)p.attachLetters(l);
    p.bas=p.decorations.filter(d=>d.decoration==2).map(d=>({line:d.line,path:d.firstPath,s:basmalah(p,d)})).filter(b=>b.s);
    const list=p.dressDrawList.bind(p);                      /* inks of the labels, and the running head drawn in to the width of the text */
-   p.dressDrawList=()=>{const t=THEMES[opt.theme],h=300,H=headFit(p);return list().map(o=>{if(o.kind=='margin_frame')return tintMargin(o,t);if(o.kind!='lettering')return o;
-    const T=o.transform,foot=T[5]>h,mark=p.inMargin&&T[4]>=p.inMargin[0]&&T[4]<=p.inMargin[1];if(foot&&!mark)return{...o,color:QVP.rgba(t.foot)};if(mark||!H||T[5]>40)return{...o,color:QVP.rgba(t.title)};
-    const{s,x,y}=H;return{...o,color:QVP.rgba(t.head),transform:[T[0]*s,T[1]*s,T[2]*s,T[3]*s,T[4]*s+x,(T[5]-y)*s+y]}})};
+   p.dressDrawList=()=>{const t=THEMES[opt.theme],H=headFit(p),F=frames(p);let i=-1;const D=list();
+    D.forEach(o=>{if(o.kind=='margin_frame'&&o.part==2){const f=F[++i];if(!f)return;const top=(o.transform[5]-f.y)*f.k+f.y-6,two=D.some(q=>q.kind=='margin_frame'&&q.part==5&&q.transform[5]>f.y+8&&q.transform[5]<f.y+70),bot=two?2*f.y-top:f.y+24*f.k;f.d=top<1?1-top:bot>574?574-bot:0}});i=-1;
+    return D.map(o=>{if(o.kind=='margin_frame'){if(o.part==2)i++;return F[i]?place(tintMargin(o,t),F[i]):o}if(o.kind!='lettering')return o;
+     const T=o.transform;if(F.length&&(T[4]<0||T[4]>338)){const f=F.reduce((a,b)=>Math.abs(b.y-T[5])<Math.abs(a.y-T[5])?b:a);return place({...o,color:QVP.rgba(t.title)},f)}
+     if(T[5]>300)return{...o,color:QVP.rgba(t.foot)};if(!H)return{...o,color:QVP.rgba(t.head)};
+     const{s,x,y}=H;return{...o,color:QVP.rgba(t.head),transform:[T[0]*s,T[1]*s,T[2]*s,T[3]*s,T[4]*s+x,(T[5]-y)*s+y]}})};
    paint(p);return p})();pages.set(n,p);p.catch(()=>pages.delete(n))}return pages.get(n)};
  const ready=new Map();
- const headFit=p=>{const L=p.L,D=p.dressLabels?.()||[],u=v=>(v-L.offsetX)/L.scale,a=D.find(d=>d.label=='surah_name'),j=D.find(d=>d.label=='juz'),g=D.find(d=>d.label=='margin_mark');
-   p.inMargin=g?[u(g.x0)-8,u(g.x1)+8]:null;if(!L||!a||!j)return null;const l=Math.min(u(a.x0),u(j.x0)),r=Math.max(u(a.x1),u(j.x1)),A=8.5,Z=334,s=(Z-A)/(r-l);return{s,x:A-l*s,y:(a.baseline-L.offsetY)/L.scale}};
+ const headFit=p=>{const L=p.L,D=p.dressLabels?.()||[],u=v=>(v-L.offsetX)/L.scale,a=D.find(d=>d.label=='surah_name'),j=D.find(d=>d.label=='juz');if(!L||!a||!j)return null;const l=Math.min(u(a.x0),u(j.x0)),r=Math.max(u(a.x1),u(j.x1)),A=8.5,Z=334,s=(Z-A)/(r-l);return{s,x:A-l*s,y:(a.baseline-L.offsetY)/L.scale}};
  const tintMargin=(o,t)=>{const m=t.orn.mg,c={2:m[0],3:m[1],4:m[2],6:m[4],7:t.orn.paper}[o.part];
    if(o.gradient)return {...o,gradient:{...o.gradient,stops:o.gradient.stops.map((s,i,a)=>({...s,color:QVP.rgba(i*2<a.length?m[3]:m[2])}))}};
    return c?{...o,color:QVP.rgba(c)}:o};
@@ -61,21 +68,29 @@ window.Mushaf=async(box,O={})=>{
  function paint(p){const t=THEMES[opt.theme];(p.rules||[]).forEach(h=>p.removeStyle(h));p.rules=[];
   p.setDefaultColor(t.ink);p.theme({ink:t.ink,numeral:t.num,ayahMark:t.num,headers:t.title});
   p.bas.forEach(b=>p.rules.push(p.style(Sel.path(b.path),t.ink+'00',{layer:LAYER.TOP})));
-  if(opt.names)for(const w of p.words){const N=NM.names[w.surah+':'+w.ayah]?.find(x=>x[0]==w.word);if(!N||(N[1]&&opt.names<2))continue;
+  if(opt.tajweed&&tj)tj.header.legend.forEach((g,i)=>opt.tjOff.includes(i)||g.classes.forEach(c=>p.rules.push(p.styleTajweed(tj,{classIndex:c,color:tjInk(g.color)}))));
+  else if(opt.names)for(const w of p.words){const N=NM.names[w.surah+':'+w.ayah]?.find(x=>x[0]==w.word);if(!N||(N[1]&&opt.names<2))continue;
    const f=from(p.wordForm(w.index,'qpc')||w.text,!N[1]);p.rules.push(p.style(f&&p._letters?Sel.wordChars(w.index,f,99):Sel.word(w.index),N[1]?t.name:t.allah,{layer:20}))}
   p.look=(p.look||0)+1}
- function dress(p,phone){const t=THEMES[opt.theme];p.dress(orn,{surahHeader:BAND,ayahMark:RING,ayahMarkScale:O.ring||1.12,labels:phone?['surah_name','juz','page_number']:['surah_name','juz','page_number','margin_mark'],...(phone?{}:{marginFrame:MARGIN}),lettering:LETTER,atBinding:!phone&&p.n>2,colors:palette(t)})}
- const spec=(w,h,phone)=>({viewportW:w,viewportH:h,surahFrames:false,padLeft:phone?w*.022:0,padRight:phone?w*.022:0,padTop:h*(phone?.012:.022),padBottom:h*(phone?.012:.018)});
+ /* two ways to set the page: 'mushaf' keeps the printed margin with its juz, hizb and sajdah marks; 'full' gives the room to the text. The text itself is the same drawing in both. */
+ const full=()=>opt.page=='auto'?phone:opt.page=='full';
+ function dress(p,phone){const t=THEMES[opt.theme],f=full();p.dress(orn,{surahHeader:BAND,ayahMark:RING,ayahMarkScale:O.ring||1.12,labels:f&&!phone?false:f?['surah_name','juz','page_number']:['surah_name','juz','page_number','margin_mark'],...(f?{}:{marginFrame:MARGIN}),lettering:LETTER,atBinding:!f&&p.n>2,colors:palette(t)})}
+ const spec=(p,w,h,phone)=>{const f=full(),side=w*(phone?.022:f?.05:.02),fold=!f&&p.n>2?w*(phone?.012:.03):side,out=!f&&p.n>2?0:side;
+  return{viewportW:w,viewportH:h,surahFrames:false,padLeft:p.n%2?fold:out,padRight:p.n%2?out:fold,padTop:h*(phone?.012:f?.035:.022),padBottom:h*(phone?.012:f?.035:.02)}};
+ /* the marks in the margin: as large as the margin allows, in the middle of it, and never off the paper */
+ function frames(p){const L=p.L,D=(p.dressLabels?.()||[]).filter(d=>d.label=='margin_mark');if(!D.length)return[];const u=v=>(v-L.offsetX)/L.scale,y=v=>(v-L.offsetY)/L.scale,left=u(D[0].x0)<100,edge=left?u(-L.fitX/L.fitScale):u((PW-L.fitX)/L.fitScale),text=left?7.2:335.5,room=Math.abs(text-edge),k=Math.min(D.length>1?1:1.3,(room-(phone?8:19))/43);
+  return D.map(d=>({x0:(u(d.x0)+u(d.x1))/2,x:(edge+text)/2-(left?-1:1)*1,y:(y(d.ink.y0)+y(d.ink.y1))/2,k,d:0}))}
+ const place=(o,f)=>{const T=o.transform,k=f.k;return{...o,transform:[T[0]*k,T[1]*k,T[2]*k,T[3]*k,(T[4]-f.x0)*k+f.x,(T[5]-f.y)*k+f.y+f.d]}};
  function drawInto(p,canvas,view,dpr){const r=canvas.r||(canvas.r=new CanvasRenderer(canvas));p.tick(performance.now());r.draw(p,view,dpr);const t=THEMES[opt.theme],c=r.ctx;
-  for(const b of p.bas){r.setGroupTransform(c,p,view,b.line-1>=0?p.pathLine(b.path):0,dpr);c.fillStyle=t.ink;c.fill(b.s[0],'evenodd');c.fillStyle=opt.names?t.allah:t.ink;c.fill(b.s[1],'evenodd')}}
+  for(const b of p.bas){r.setGroupTransform(c,p,view,b.line-1>=0?p.pathLine(b.path):0,dpr);c.fillStyle=t.ink;c.fill(b.s[0],'evenodd');c.fillStyle=opt.names&&!opt.tajweed?t.allah:t.ink;c.fill(b.s[1],'evenodd')}}
 
  /* ---- BOOK */
  box.classList.add('mf');box.innerHTML='<div class="mf-b" dir="rtl" tabindex="0" role="region" aria-label="มุศฮัฟ"></div><canvas class="mf-z" hidden></canvas>';
  const B=box.firstChild,Z=box.lastChild;let two,phone,W,H,PW,PH,at=O.page||1,sheets=[],still;
  const DPR=()=>Math.min(3,Math.max(2,devicePixelRatio||1));
- function build(){W=box.clientWidth;H=box.clientHeight;two=opt.spread=='two'||(opt.spread=='auto'&&W/H>1.12);phone=!two&&W<600;const R=.628;
-  PW=phone?W:Math.min(two?W/2:W,H*R);PH=two?Math.min(H,PW/R*1.04):H;if(!phone&&!two)PH=Math.min(H,PW/R*1.06);
-  box.classList.toggle('two',two);box.classList.toggle('phone',phone);box.style.setProperty('--pw',PW+'px');box.style.setProperty('--ph',PH+'px');
+ function build(){W=box.clientWidth;H=box.clientHeight;two=opt.spread=='two'||(opt.spread=='auto'&&W/H>1.12);phone=!two&&W<600;const R=full()?.655:.69;
+  PW=phone?W:Math.min(two?W/2:W,H*R);if(!two&&PW>W*.93)PW=W;PH=two?Math.min(H,PW/R*1.04):H;if(!phone&&!two)PH=Math.min(H,PW/R*1.06);
+  box.classList.toggle('two',two);box.classList.toggle('phone',phone);box.classList.toggle('full',full());box.style.setProperty('--pw',PW+'px');box.style.setProperty('--ph',PH+'px');
   let h='';for(let i=1;i<=TOTAL;i+=two?2:1)h+=`<section>${[i,i+1].slice(0,two?2:1).map(n=>`<div class="mf-p ${n%2?'odd':'even'}" data-n="${n}" role="img" aria-label="หน้า ${n}"></div>`).join('')}</section>`;
   B.innerHTML=h;sheets=[...B.children];jump(at,false)}
  const idx=n=>two?(n-1)>>1:n-1,first=i=>two?i*2+1:i+1;
@@ -85,15 +100,15 @@ window.Mushaf=async(box,O={})=>{
   for(const [n]of pages)if(Math.abs(idx(n)-i)>3){const p=pages.get(n);pages.delete(n);ready.delete(n);p.then(p=>p.free(),()=>{})}
   for(const d of[i,i+1,i-1])if(sheets[d])for(const e of sheets[d].children)await show(e);}
  async function show(e,again){const n=+e.dataset.n;let c=e.querySelector('canvas');if(c&&!again&&c.p===ready.get(n))return;const w=W,s=PW;
-  try{const p=await load(n);if(!e.isConnected||w!=W||s!=PW||Math.abs(idx(n)-idx(at))>1)return;ready.set(n,p);e.classList.remove('bad');e.querySelector('button')?.remove();
+  try{const p=await load(n);if(!e.isConnected||w!=W||s!=PW||Math.abs(idx(n)-idx(at))>1)return;ready.set(n,p);p.rw=null;e.classList.remove('bad');e.querySelector('button')?.remove();
    if(!c){c=document.createElement('canvas');e.append(c)}const k=DPR();const cw=Math.round(PW*k),ch=Math.round(PH*k);if(c.width!=cw||c.height!=ch){c.width=cw;c.height=ch}
-   const key=[PW,PH,phone,opt.theme].join();if(p.fitKey!=key){p.undress();p.L=p.layout(spec(PW,PH,phone));dress(p,phone);p.L=p.layout(spec(PW,PH,phone));p.fitKey=key}
-   c.p=p;c.view={scale:p.L.fitScale,offsetX:p.L.fitX,offsetY:p.L.fitY};redraw(c)
+   const key=[PW,PH,phone,opt.theme,opt.page].join();if(p.fitKey!=key){p.undress();p.L=p.layout(spec(p,PW,PH,phone));dress(p,phone);p.L=p.layout(spec(p,PW,PH,phone));p.fitKey=key}
+   veil(p);c.p=p;c.view={scale:p.L.fitScale,offsetX:p.L.fitX,offsetY:p.L.fitY};redraw(c)
   }catch(x){console.warn(x);if(!e.querySelector('canvas,button')){e.classList.add('bad');e.innerHTML=`<button>${O.missing?.(n)||`เปิดหน้า ${n} ไม่ได้ แตะเพื่อลองใหม่`}</button>`;e.firstChild.onclick=()=>show(e)}}}
  const redraw=c=>drawInto(c.p,c,c.view,DPR());
  const shown=()=>[...B.querySelectorAll('canvas')].filter(c=>c.p);
  const refresh=()=>{shown().forEach(redraw);z&&zdraw()};
- let busy;B.addEventListener('scroll',()=>{clearTimeout(busy);const i=Math.round(-B.scrollLeft/W),n=first(i);if(idx(at)!=i&&sheets[i]){at=n;on('page',at);near()}},{passive:true});
+ let busy;B.addEventListener('scroll',()=>{clearTimeout(busy);const i=Math.round(-B.scrollLeft/W),n=first(i);if(idx(at)!=i&&sheets[i]){at=n;on('page',at);near();if(hid)veils()}},{passive:true});
  new ResizeObserver(()=>{if(box.clientWidth!=W||box.clientHeight!=H){if(z)unzoom();build()}}).observe(box);
 
  /* ---- what is chosen: a band behind the words and nothing else, so nothing can move */
@@ -101,22 +116,46 @@ window.Mushaf=async(box,O={})=>{
  const wordsOf=(p,s)=>s.keys?p.words.filter(w=>s.keys.has(w.surah+':'+w.ayah+':'+w.word)):[];
  function mark(){for(const [,p]of ready){if(p.hl!=null){p.removeHighlight(p.hl);p.hl=null}if(!sel)continue;const ws=wordsOf(p,sel);if(ws.length)p.hl=p.highlight({target:2,words:ws.map(w=>w.index)},{mode:'band',band:THEMES[opt.theme].sel,height:'lineSpacing',padX:1.6,radius:2.5,ms:0})}refresh();}
  const pick=(kind,ws,more)=>{sel=ws&&ws.length?{kind,keys:new Set(ws.map(w=>w.surah+':'+w.ayah+':'+w.word)),...more}:null;mark();
-  on('select',sel&&{kind,ayah:ws[0].surah+':'+ws[0].ayah,to:ws.at(-1).surah+':'+ws.at(-1).ayah,word:ours(ws[0].surah+':'+ws[0].ayah,ws[0].word),count:ws.length,page:more?.page,names:[...new Set(ws.flatMap(w=>(NM.names[w.surah+':'+w.ayah]||[]).filter(x=>x[0]==w.word).map(x=>x[1])))]})};
+  on('select',sel&&{kind,ayah:ws[0].surah+':'+ws[0].ayah,to:ws.at(-1).surah+':'+ws.at(-1).ayah,word:ours(ws[0].surah+':'+ws[0].ayah,ws[0].word),count:ws.length,page:more?.page,rule:more?.rule,last:[ws.at(-1).surah,ws.at(-1).ayah,ws.at(-1).word],names:[...new Set(ws.flatMap(w=>(NM.names[w.surah+':'+w.ayah]||[]).filter(x=>x[0]==w.word).map(x=>x[1])))]})};
  const inAyah=k=>[...ready.values()].sort((a,b)=>a.n-b.n).flatMap(p=>p.words.filter(w=>w.surah+':'+w.ayah==k));
  function hit(x,y){let c,v,p,X,Y;if(z){c=z.c;p=c.p;v=z.v;const b=box.getBoundingClientRect();X=x-b.left;Y=y-b.top}else{c=shown().find(c=>{const r=c.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});if(!c)return null;p=c.p;v=c.view;const r=c.getBoundingClientRect();X=x-r.left;Y=y-r.top}
-  const q=p.viewToLayout(v,X,Y),h=p.hitTestView(q.x,q.y,{maxDistance:9});if(!h||h.word==null||h.word<0||h.word>=p.words.length)return null;return{p,w:p.words[h.word],mark:h.decoration>=0&&h.isExact}}
- const same=(h,s)=>s&&s.kind=='word'&&s.keys.has(h.w.surah+':'+h.w.ayah+':'+h.w.word);
- function tapWord(h){if(!h||same(h,sel))return pick(null);const k=h.w.surah+':'+h.w.ayah,m=ours(k,h.w.word);pick('word',h.p.words.filter(w=>w.surah==h.w.surah&&w.ayah==h.w.ayah&&theirs(k,m).includes(w.word)),{page:h.p.n})}
+  const q=p.viewToLayout(v,X,Y),h=p.hitTestView(q.x,q.y,{maxDistance:9});if(!h||h.word==null||h.word<0||h.word>=p.words.length)return null;const l=opt.tajweed&&tj&&p.hitTestLetterView(q.x,q.y),c2=l?p.tajweedClassAt(tj,l.word,l.at):null,g=c2==null?-1:tj.header.legend.findIndex(x=>x.classes.includes(c2));
+  return{p,w:p.words[h.word],rule:g>=0&&!opt.tjOff.includes(g)&&l.word==h.word?g:null}}
+ const same=(h,s)=>s&&s.kind=='word'&&(s.rule??null)===h.rule&&s.keys.has(h.w.surah+':'+h.w.ayah+':'+h.w.word);
+ function tapWord(h){if(h&&api.tap?.(h.w.surah,h.w.ayah,h.w.word))return;if(hid)return h&&flip([h.w]);if(!h||same(h,sel))return pick(null);const k=h.w.surah+':'+h.w.ayah,m=ours(k,h.w.word);pick('word',h.p.words.filter(w=>w.surah==h.w.surah&&w.ayah==h.w.ayah&&theirs(k,m).includes(w.word)),{page:h.p.n,rule:h.rule})}
+
+ /* ---- hiding: the ink goes clear and its place stays. hid={keys:null for whole pages, open: words shown again, cue: first words of an ayah left in sight} */
+ let hid=null;const id=w=>w.surah+':'+w.ayah+':'+w.word,dark=w=>hid&&(!hid.keys||hid.keys.has(id(w)))&&!hid.open.has(id(w))&&w.word>hid.cue;
+ const open2=()=>[at,...(two?[at+1]:[])].map(n=>ready.get(n)).filter(Boolean);
+ function veil(p){p.unmask();if(p.nx!=null){p.removeHighlight(p.nx);p.nx=null}if(!hid)return;const I=p.words.filter(dark).map(w=>w.index);if(I.length)p.mask({target:2,words:I},'hide');
+  const first=open2().flatMap(q=>q.words.filter(dark).map(w=>[q,w]))[0];if(first&&first[0]===p)p.nx=p.highlight({target:2,words:[first[1].index]},{mode:'band',band:THEMES[opt.theme].sel,height:'lineSpacing',padX:1.2,radius:2.5,ms:0})}
+ function veils(){for(const[,p]of ready)veil(p);refresh();const V=open2().flatMap(p=>p.words.filter(w=>!hid?.keys||hid.keys.has(id(w))));on('hide',hid&&{left:V.filter(dark).length,all:V.length,cue:hid.cue})}
+ function flip(ws){const o=ws.some(dark);for(const w of ws){if(w.word<=hid.cue)continue;o?hid.open.add(id(w)):hid.open.delete(id(w))}if(!o&&hid.keys)ws.forEach(w=>hid.keys.add(id(w)));veils()}
+
+ /* ---- following the recitation: a band behind the word (or the ayah), and the letter in its own ink */
+ let now='';function follow(k,w,nth,all){const key=[k,w,nth].join();if(key==now)return true;const T=THEMES[opt.theme],[s,a]=(k||':').split(':').map(Number);let found=!k;
+  for(const c of shown()){const p=c.p,ws=k?p.words.filter(x=>x.surah==s&&x.ayah==a&&(!w||x.word==w)).map(x=>x.index):[],kw=ws.length?k+':'+(w||''):'';let ch=false;
+   if((p.rw||'')!=kw){if(p.rh!=null){p.removeHighlight(p.rh);p.rh=null}if(ws.length)p.rh=p.highlight({target:2,words:ws},{mode:'band',band:T.now,height:'lineSpacing',padX:1.2,radius:2.5,ms:0});p.rw=kw;ch=true}
+   if(p.rl!=null){p.removeStyle(p.rl);p.rl=null;ch=true}
+   if(ws.length){found=true;if(w&&nth){const l=letterOf(p,ws[0],nth,all);if(l){p.rl=p.style(l,T.letter,{layer:LAYER.TOP-1});ch=true}}}
+   if(ch){redraw(c);if(z&&z.c==c){if(ws.length)keepIn(p,ws[0]);zdraw()}}}
+  now=found?key:'';return found}
+ /* the timings number the letters of another spelling (tatweel counted, small waw and ya not). Checked on the whole Quran: the count agrees for 77,394 of 77,407 words; where it does not, no letter is marked. */
+ const NJ='ٱاأإآدذرزوؤةىء',isL=c=>/\p{L}/u.test(c||'');
+ const slots=t=>{const c=[...t],o=[],small=x=>x=='ۥ'||x=='ۦ',prev=i=>{while(--i>=0&&!isL(c[i]));return c[i]||''},more=i=>{while(++i<c.length)if(isL(c[i])&&!small(c[i]))return true;return false};
+  c.forEach((x,i)=>{if(small(x))return;if(isL(x)){const p=prev(i);if(x=='أ'&&c[i+1]=='ٓ'&&p&&!NJ.includes(p))o.push(i);o.push(i)}else if(x=='ٰ'){const p=prev(i);if(p&&p!='\u0640'&&!NJ.includes(p)&&more(i))o.push(i)}});return{o,n:c.length}};
+ const letterOf=(p,i,nth,all)=>{const{o,n}=slots(p.wordForm(i,'qpc')||'');if(o.length!=all)return null;return Sel.wordChars(i,o[nth-1],Math.max(o[nth-1],(o[nth]??n)-1))};
+ const keepIn=(p,i)=>{const b=p.wordBoundsView(i),v=z.v,x=v.offsetX+v.scale*(b.x0+b.x1)/2,y=v.offsetY+v.scale*(b.y0+b.y1)/2;if(x<W*.08||x>W*.92||y<H*.1||y>H*.85)zset({...v,offsetX:v.offsetX+W/2-x,offsetY:v.offsetY+H*.4-y})};
 
  /* ---- fingers: tap a word · hold an ayah, go on dragging for a range · two fingers or a double tap to enlarge */
  let g=null,z=null,last=0,lx=0,ly=0;
  const span=(a,b)=>{const p=a.p.n<=b.p.n?[a,b]:[b,a];if(a.p===b.p&&a.w.index>b.w.index)p.reverse();const A=p[0],Q=p[1];return A.p===Q.p?A.p.words.slice(A.w.index,Q.w.index+1):[...A.p.words.slice(A.w.index),...Q.p.words.slice(0,Q.w.index+1)]};
- const down=(x,y,mouse)=>{g={x,y,mouse,t:setTimeout(()=>{if(!g||g.moved)return;const h=hit(x,y);if(!h)return;g.hold=h;navigator.vibrate?.(8);pick('ayah',inAyah(h.w.surah+':'+h.w.ayah),{page:h.p.n})},380)}};
- const move=(x,y)=>{if(!g)return false;const far=Math.hypot(x-g.x,y-g.y)>9;if(g.mouse&&far&&!g.hold&&!z)g.hold=hit(g.x,g.y);
-  if(g.hold){if(far){const h=hit(x,y);if(h&&h.w!==g.end){g.end=h.w;g.range=true;pick('range',span(g.hold,h),{page:g.hold.p.n})}}return true}
+ const down=(x,y,mouse)=>{g={x,y,mouse,t:setTimeout(()=>{if(!g||g.moved)return;const h=hit(x,y);if(!h)return;g.hold=h;navigator.vibrate?.(8);if(hid){g.done=true;flip(inAyah(h.w.surah+':'+h.w.ayah));return}pick('ayah',inAyah(h.w.surah+':'+h.w.ayah),{page:h.p.n})},380)}};
+ const move=(x,y)=>{if(!g)return false;const far=Math.hypot(x-g.x,y-g.y)>9;if(g.mouse&&far&&!g.hold&&!z&&!hid)g.hold=hit(g.x,g.y);
+  if(g.hold){if(far&&!g.done&&!hid){const h=hit(x,y);if(h&&h.w!==g.end){g.end=h.w;g.range=true;pick('range',span(g.hold,h),{page:g.hold.p.n})}}return true}
   if(far){g.moved=true;clearTimeout(g.t)}return false};
  const up=(x,y)=>{if(!g)return;clearTimeout(g.t);const q=g;g=null;if(q.hold||q.moved)return;const n=performance.now();
-  if(n-last<300&&Math.hypot(x-lx,y-ly)<28){last=0;pick(null);z?unzoom():zoomAt(x,y,2.1);return}last=n;lx=x;ly=y;const h=hit(x,y);tapWord(h);if(!h)on('blank')};
+  if(n-last<300&&Math.hypot(x-lx,y-ly)<28&&!hid){last=0;pick(null);z?unzoom():zoomAt(x,y,2.1);return}last=n;lx=x;ly=y;const h=hit(x,y);tapWord(h);if(!h)on('blank')};
  const mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2,Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)];
  let pin=null,pan=null;
  box.addEventListener('touchstart',e=>{const t=e.touches;if(t.length==2){clearTimeout(g?.t);g=null;const[x,y,d]=mid(t);if(!z&&!zoomAt(x,y,1))return;pin={d,x,y,v:{...z.v}};pan=null}else if(t.length==1&&e.target.tagName!='BUTTON'){down(t[0].clientX,t[0].clientY);if(z)pan={x:t[0].clientX,y:t[0].clientY,v:{...z.v}}}},{passive:true});
@@ -142,10 +181,15 @@ window.Mushaf=async(box,O={})=>{
  B.addEventListener('keydown',e=>{const d={ArrowLeft:1,PageDown:1,ArrowRight:-1,PageUp:-1}[e.key];if(d){e.preventDefault();api.turn(d)}else if(e.key=='Escape'){z?unzoom():pick(null)}});
  const theme=()=>{const t=THEMES[opt.theme];for(const k of['paper','desk','ink','head','foot','allah','name'])document.documentElement.style.setProperty('--m-'+k,t[k]);document.documentElement.dataset.mushaf=opt.theme};
  const api={get page(){return at},get two(){return two},get zoomed(){return!!z},opt,total:TOTAL,ours,theirs,unzoom,
-  go(n){n=Math.max(1,Math.min(TOTAL,n));if(z)unzoom();jump(n,false);on('page',at)},
-  turn(d){const i=Math.max(0,Math.min(sheets.length-1,idx(at)+d));if(i==idx(at))return;if(z)unzoom();at=first(i);B.scrollTo({left:-i*W,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});on('page',at);near()},
-  async set(o){Object.assign(opt,o);theme();if('spread'in o){if(z)unzoom();build();return}for(const[,p]of ready)paint(p);if('theme'in o){for(const c of shown())c.p.fitKey='';for(const c of shown())await show(c.parentNode,true);mark();return}refresh()},
-  select(k){pick(k?'ayah':null,k&&inAyah(k),{page:at})},clear(){pick(null)},
+  go(n){n=Math.max(1,Math.min(TOTAL,n));if(z)unzoom();jump(n,false);on('page',at);if(hid)veils()},
+  turn(d){const i=Math.max(0,Math.min(sheets.length-1,idx(at)+d));if(i==idx(at))return;if(z)unzoom();at=first(i);B.scrollTo({left:-i*W,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});on('page',at);near();if(hid)veils()},
+  async set(o){if(o.tajweed&&!tj)await needTj();Object.assign(opt,o);theme();if('spread'in o||'page'in o){if(z)unzoom();build();return}for(const[,p]of ready)paint(p);if('theme'in o){for(const c of shown())c.p.fitKey='';for(const c of shown())await show(c.parentNode,true);mark();now='';for(const[,p]of ready){p.rw=null;if(p.rh!=null){p.removeHighlight(p.rh);p.rh=null}}if(hid)veils();return}refresh()},
+  select(k){pick(k?'ayah':null,k&&inAyah(k),{page:at})},clear(){pick(null)},follow,slots,shows:n=>n==at||(two&&n==at+1),get legend(){return tj?.header.legend.map(g=>({...g,color:tjInk(g.color)}))},needTajweed:needTj,
+  ayahs:()=>[...new Set(open2().flatMap(p=>p.words.map(w=>w.surah+':'+w.ayah)))],
+  /* hide('page') every page as it opens · hide('sel') what is chosen · hide(null) ends it */
+  hide(k){hid=k?{keys:k=='sel'&&sel?new Set(sel.keys):null,open:new Set(),cue:0}:null;if(k)pick(null);veils()},
+  reveal(n){if(!hid)return;const L=open2().flatMap(p=>p.words.filter(dark));L.slice(0,n).forEach(w=>hid.open.add(id(w)));veils()},
+  cover(){if(hid){hid.open.clear();veils()}},cue(n){if(hid){hid.cue=n;veils()}},get hiding(){return!!hid},
   /* for tests: every page's boxes, and what is ready */
   _:{ready,engine,orn,hit,shown,boxOf:(n,k)=>{const c=shown().find(c=>c.p.n==n),w=c.p.words.find(w=>w.surah+':'+w.ayah+':'+w.word==k),b=c.p.wordBoundsView(w.index),r=c.getBoundingClientRect();return[r.left+c.view.offsetX+c.view.scale*(b.x0+b.x1)/2,r.top+c.view.offsetY+c.view.scale*(b.y0+b.y1)/2]}}};
  theme();build();await load(at).catch(()=>{});return api};

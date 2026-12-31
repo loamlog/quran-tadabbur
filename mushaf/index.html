@@ -31,10 +31,13 @@ button,input{font:inherit;color:inherit;background:none;border:0;padding:0;borde
 #bar button{min-height:44px;white-space:nowrap;padding:0 8px}#bar button:hover{color:var(--m-head)}
 #nav{justify-content:space-between}#nav>span{display:flex;align-items:center}#where{color:var(--m-ink);min-width:8.5em}#where b{font-weight:600;color:var(--m-head);margin-inline-start:.45em;font-variant-numeric:tabular-nums}
 #nav .t{width:44px;display:grid;place-items:center}#nav svg{width:9px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#nav .t:disabled{opacity:.25}
-#nav>button{min-width:64px}#nav>button:first-child{text-align:start}#nav>button:last-child{text-align:end}
 #pick{justify-content:space-between;gap:10px;color:var(--m-ink)}#say{flex:1;display:flex;align-items:center;gap:14px;overflow:auto hidden;scrollbar-width:none;white-space:nowrap;height:100%}
 #say q{quotes:none;font:27px/1.7 QPC;direction:rtl;padding-top:2px}#say i{font-style:normal;color:var(--soft)}#say q.n{color:var(--m-name);font-size:23px}#say q.a{color:var(--m-allah)}
 #pick>button{color:var(--m-head)}
+.s{gap:2px;min-width:86px}.s.e{justify-content:flex-end}.s button:first-child{padding-inline-start:0!important}.s.e button{padding-inline-end:0!important}
+#play>span,#left{flex:1}#go{width:44px;color:var(--m-head);padding:0!important;display:grid;place-items:center;margin-inline-start:-12px}#go svg{width:19px;height:19px;fill:currentColor}#go.busy{opacity:.4}
+#now{color:var(--m-ink);font-weight:600;font-variant-numeric:tabular-nums}#play .on,#hide .on{color:var(--m-head);font-weight:600}#off,#done{padding-inline-end:0!important}#next{color:var(--m-head);font-weight:600;padding-inline-start:0!important}#left{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#say b{width:11px;height:11px;border-radius:50%;flex:none;margin-inline-end:-6px}
 /* sheets */
 .sh{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:color-mix(in srgb,#2b2118 22%,transparent);animation:in .16s}
 .sh>div{width:min(460px,100%);max-height:min(74vh,620px);background:var(--m-paper);border-radius:20px 20px 0 0;padding:20px 22px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;animation:up .24s cubic-bezier(.2,.8,.3,1)}
@@ -44,36 +47,61 @@ button,input{font:inherit;color:inherit;background:none;border:0;padding:0;borde
 #try{display:flex;gap:4px 2px;flex-wrap:wrap;margin:10px -9px 4px;color:var(--m-head)}#try button{padding:6px 9px;font-variant-numeric:tabular-nums}
 #list{overflow:auto;margin:4px -8px 0;overscroll-behavior:contain}#list button{display:grid;grid-template-columns:2.1em 1fr auto;align-items:center;width:100%;min-height:48px;padding:0 8px;text-align:start}#list button span:first-child,#list small{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}#list q{quotes:none;font:22px/1.6 QPC}#list [aria-current]{color:var(--m-head)}#list div{display:flex;gap:9px;align-items:baseline}
 #look dl{margin:0;display:grid;gap:2px}#look dt{color:var(--soft);font-size:14px;margin-top:10px}#look dd{margin:0 -10px;display:flex;flex-wrap:wrap}#look dd button{min-height:44px;padding:0 10px;color:var(--soft)}#look [aria-pressed=true]{color:var(--m-head);font-weight:600}
-@media(max-width:420px){#where{min-width:7.5em}#nav .t{width:38px}}
+#rest{font-style:normal;display:none;margin-inline-start:6px}.tj #rest{display:inline}.tj [data-o=names]{opacity:.45}#fs{align-self:flex-start;min-height:44px;color:var(--m-head);margin-top:8px}
+#kl{overflow:auto;margin:-6px 0 0}#kl button{display:grid;grid-template-columns:14px 1fr auto;gap:14px;align-items:center;width:100%;min-height:50px;text-align:start}#kl b{width:14px;height:14px;border-radius:50%}#kl q{quotes:none;direction:rtl;font:17px/1.5 "Noto Naskh Arabic","Geeza Pro",serif;color:var(--soft)}#kl [aria-pressed=false]{opacity:.38}#kl [aria-pressed=false] b{background:none!important;box-shadow:inset 0 0 0 1.5px var(--m-ink)}#key p{font-size:13px;line-height:1.65;color:var(--soft);margin:10px 0 0}
+@media(max-width:420px){#where{min-width:6.6em;padding:0 2px}#nav .t{width:34px}#bar{padding:0 14px}#bar button{padding:0 7px}.s{min-width:74px}#say q{font-size:24px}#kl q{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <main id="book"></main>
-<div id="bar"><div id="nav" hidden><button id="bl">แสดงผล</button><span><button class="t" id="nx" aria-label="หน้าถัดไป"><svg viewBox="0 0 9 16"><path d="M8 1 1.5 8 8 15"/></svg></button><button id="where"></button><button class="t" id="pv" aria-label="หน้าก่อน"><svg viewBox="0 0 9 16"><path d="M1 1 7.500 8 1 15"/></svg></button></span><button id="fs">เต็มจอ</button></div>
-<div id="pick" role="status" hidden><div id="say"></div><button id="all">ทั้งอายะฮ์</button><button id="x">ปิด</button></div></div>
+<div id="bar"><div id="nav" hidden><span class="s"><button id="bp">ฟัง</button><button id="bh">ซ่อน</button></span><span><button class="t" id="nx" aria-label="หน้าถัดไป"><svg viewBox="0 0 9 16"><path d="M8 1 1.5 8 8 15"/></svg></button><button id="where"></button><button class="t" id="pv" aria-label="หน้าก่อน"><svg viewBox="0 0 9 16"><path d="M1 1 7.500 8 1 15"/></svg></button></span><span class="s e"><button id="bl">แสดงผล</button></span></div>
+<div id="pick" role="status" hidden><div id="say"></div><button id="pp">ฟัง</button><button id="ph">ซ่อน</button><button id="all">อายะฮ์</button><button id="x">ปิด</button></div>
+<div id="play" hidden><button class="t" id="go"></button><button id="now"></button><span></span><button id="rep"></button><button id="rate"></button><button id="by"></button><button id="off">ปิด</button></div>
+<div id="hide" hidden><button id="next">เปิดคำถัดไป</button><button id="cue"></button><span id="left"></span><button id="flip"></button><button id="done">เสร็จ</button></div></div>
 <div class="sh" id="goto" hidden><div role="dialog" aria-label="ไปที่"><input id="q" inputmode="text" enterkeyhint="go" autocomplete="off" placeholder="เลขหน้า ชื่อซูเราะฮ์ หรือ 2:255"><div id="try"></div><div id="list"></div></div></div>
-<div class="sh" id="look" hidden><div role="dialog" aria-label="แสดงผล"><dl><dt>สีพระนาม</dt><dd data-o="names"><button data-v="0">ไม่ย้อม</button><button data-v="1">อัลลอฮ์</button><button data-v="2">ทุกพระนาม</button></dd><dt>กระดาษ</dt><dd data-o="theme"><button data-v="rose">ครีม</button><button data-v="sepia">ซีเปีย</button><button data-v="dark">มืด</button></dd><dt>การเปิดหน้า</dt><dd data-o="spread"><button data-v="auto">ตามจอ</button><button data-v="one">หน้าเดียว</button><button data-v="two">หน้าคู่</button></dd></dl></div></div>
-<script src="engine/qvp.js"></script><script src="reader.js"></script>
+<div class="sh" id="look" hidden><div role="dialog" aria-label="แสดงผล"><dl><dt>สีตัจวีด</dt><dd data-o="tajweed"><button data-v="0">ปิด</button><button data-v="1">เปิด</button><button id="lg">ความหมายของสี</button></dd><dt>สีพระนาม <i id="rest">พักไว้ขณะใช้สีตัจวีด</i></dt><dd data-o="names"><button data-v="0">ไม่ย้อม</button><button data-v="1">อัลลอฮ์</button><button data-v="2">ทุกพระนาม</button></dd><dt>ขอบหน้า</dt><dd data-o="page"><button data-v="mushaf">แบบมุศฮัฟ</button><button data-v="full">ตัวบทเต็มจอ</button></dd><dt>กระดาษ</dt><dd data-o="theme"><button data-v="rose">ครีม</button><button data-v="sepia">ซีเปีย</button><button data-v="dark">มืด</button></dd><dt>การเปิดหน้า</dt><dd data-o="spread"><button data-v="auto">ตามจอ</button><button data-v="one">หน้าเดียว</button><button data-v="two">หน้าคู่</button></dd></dl><button id="fs">เต็มจอ ซ่อนแถบของเครื่อง</button></div></div>
+<div class="sh" id="key" hidden><div role="dialog" aria-label="ความหมายของสีตัจวีด"><div id="kl"></div><p>สีตามมุศฮัฟตัจวีดดารุลมะอ์ริฟะฮ์ ดามัสกัส ข้อมูลจาก quran-ws · แตะเพื่อเปิดหรือปิดทีละสี · ชื่อไทยแปลเพื่อใช้ในแอป ยังไม่ผ่านผู้รู้ตรวจ</p></div></div>
+<script src="engine/qvp.js"></script><script src="reader.js"></script><script src="listen.js"></script>
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),J=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(u)),C=window.CONF||{};   /* CONF: another place for the files */
 const TRY=[1,2,42,92,254,548,604],KEY='mushaf-trial';let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const meta=await J((C.data||'../data/')+'meta.json');
-const m=await Mushaf($('book'),{pages:C.pages,page:+location.hash.slice(1)||S.page||C.start||1,missing:n=>C.only&&!C.only.includes(n)?`หน้า ${n} ไม่ได้อยู่ในตัวอย่างนี้`:'',set:S.set});window.m=m;
+const m=await Mushaf($('book'),{pages:C.pages,tajweed:C.tajweed,page:+location.hash.slice(1)||S.page||C.start||1,missing:n=>C.only&&!C.only.includes(n)?`หน้า ${n} ไม่ได้อยู่ในตัวอย่างนี้`:'',set:S.set});window.m=m;
 const words=async n=>(await(words[n]??=J(C.words?C.words(n):`../data/q${n/20|0}.json`)))[n]||[];
 const sura=n=>+meta.first[n-1].split(':')[0];
 function where(){const n=m.page,two=m.two;$('where').innerHTML=`${meta.sur[sura(n)-1][1]} <b>${two?n+'–'+(n+1):n}</b>`;$('nx').disabled=n+(two?1:0)>=604;$('pv').disabled=n<=1;document.body.classList.toggle('phone-ui',$('book').classList.contains('phone'));S.page=n;keep()}
-/* what was tapped */
-let cur;const hide=()=>{$('pick').hidden=true;$('nav').hidden=false};
-async function said(s){cur=s;if(!s)return hide();const say=$('say');let h='';
- if(s.kind=='word'){let w;try{for(const n of[s.page,s.page-1,s.page+1])if(w=(await words(n)).find(a=>a.k==s.ayah)?.w[s.word-1])break}catch{}if(cur!=s)return;const N=s.names[0];h=w?`<q class="${N===0?'a':N?'n':''}" style="font-size:27px">${w[0]}</q><i>${w[1]}</i>`:`<i>${s.ayah}</i>`}
+/* pages by ayah: from the first ayah of each page (meta.sur[3] is one page early for 21 surahs) */
+const pageOf=(s,a)=>{let p=1;for(let i=0;i<604;i++){const[x,y]=meta.first[i].split(':');if(+x<s||(+x==s&&+y<=a))p=i+1;else break}return p};
+/* the bar holds one thing at a time: where you are · what was tapped · the recitation · hiding */
+let cur=null,snd={},hid=null;const L=Listen(m,{pageOf,files:C.files,set:S.snd,on:v=>{snd=v;bar();if(v.error)toast(C.sound||'เปิดเสียงไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่')}});window.L=L;
+const PLAY='<svg viewBox="0 0 20 20"><path d="M5.500 3.200c0-.8.9-1.300 1.600-.9l10 6.800c.6.400.6 1.300 0 1.700l-10 6.900c-.7.400-1.600-.1-1.600-.9z"/></svg>',REST='<svg viewBox="0 0 20 20"><rect x="4.500" y="3" width="3.600" height="14" rx="1.300"/><rect x="11.900" y="3" width="3.600" height="14" rx="1.300"/></svg>';
+let tt;const toast=t=>{$('nav').hidden=$('play').hidden=$('hide').hidden=true;$('pick').hidden=false;$('say').innerHTML=`<i>${t}</i>`;for(const i of['pp','ph','all'])$(i).hidden=true;clearTimeout(tt);tt=setTimeout(bar,3500)};
+function bar(){clearTimeout(tt);const w=snd.on?'play':hid?'hide':cur?'pick':'nav';for(const i of['nav','pick','play','hide'])$(i).hidden=i!=w;
+ if(snd.on){$('go').innerHTML=snd.play?REST:PLAY;$('go').setAttribute('aria-label',snd.play?'หยุด':'ฟังต่อ');$('go').classList.toggle('busy',!!snd.busy&&!snd.play);$('now').textContent=snd.k;$('rep').textContent={'':'ซ้ำ',ayah:'ซ้ำอายะฮ์',page:'ซ้ำหน้า',range:'ซ้ำช่วง'}[snd.rep];$('rep').className=snd.rep?'on':'';$('rate').textContent=snd.rate+'×';$('rate').className=snd.rate!=1?'on':'';$('by').textContent=snd.by=='word'?'ตามคำ':'ตามอักษร'}
+ if(hid){$('cue').textContent=hid.cue?'คำต้น '+hid.cue:'คำต้น';$('cue').className=hid.cue?'on':'';$('left').textContent=hid.left?'เหลือ '+hid.left:'';$('flip').textContent=hid.left?'เปิดหมด':'ซ่อนใหม่';$('next').disabled=!hid.left;$('next').style.opacity=hid.left?1:.3}}
+async function said(s){cur=s;if(!s)return bar();const say=$('say');let h='';
+ if(s.kind=='word'){let w;try{for(const n of[s.page,s.page-1,s.page+1])if(w=(await words(n)).find(a=>a.k==s.ayah)?.w[s.word-1])break}catch{}if(cur!=s)return;const N=m.opt.tajweed?null:s.names[0],g=s.rule!=null&&m.legend?.[s.rule];h=w?`<q class="${N===0?'a':N?'n':''}">${w[0]}</q>`+(g?`<b style="background:${g.color}"></b><i>${RULE[s.rule]}</i>`:`<i>${w[1]}</i>`):`<i>${s.ayah}</i>`}
  else{const r=s.kind=='range'&&s.to!=s.ayah?s.ayah+'–'+s.to:s.ayah;h=`<i>${s.kind=='range'?s.count+' คำ ':'อายะฮ์ '}${r}</i>`+s.names.map(n=>`<q class="n${n===0?' a':''}">${n||'ٱللَّه'}</q>`).join('')}
- say.innerHTML=h;say.scrollLeft=0;$('all').hidden=s.kind!='word';$('nav').hidden=true;$('pick').hidden=false}
-$('all').onclick=()=>m.select(cur.ayah);$('x').onclick=()=>m.clear();
-m.on=(w,v)=>{if(w=='page')where();if(w=='select')said(v);if(w=='zoom')v?push('zoom'):pop('zoom')};
+ bar();say.innerHTML=h;say.scrollLeft=0;$('all').hidden=s.kind!='word';$('pp').hidden=$('ph').hidden=false}
+$('all').onclick=()=>m.select(cur.ayah);$('x').onclick=()=>{cur=null;m.clear();bar()};
+m.on=(w,v)=>{if(w=='page'){where();L.page()}if(w=='select')said(v);if(w=='hide'){hid=v;bar()}if(w=='zoom')v?push('zoom'):pop('zoom')};
+/* listening */
+const begin=(k,w,to)=>{const[s,a]=k.split(':').map(Number);if(hid)m.hide(null);L.start(s,a,w||1,to)};
+$('bp').onclick=()=>begin(m.ayahs()[0]||meta.first[m.page-1]);
+$('pp').onclick=()=>{const c=cur;if(!c)return;m.clear();begin(c.ayah,m.theirs(c.ayah,c.word)[0],c.kind=='range'?c.last:null)};
+m.tap=(s,a,w)=>{if(!snd.on)return false;L.start(s,a,w);return true};
+$('go').onclick=()=>L.toggle();$('now').onclick=()=>L.back();$('off').onclick=()=>L.stop();for(const i of['rep','rate','by'])$(i).onclick=()=>{L[i]();S.snd={by:L.state.by,rate:L.state.rate};keep()};
+/* hiding */
+$('bh').onclick=()=>m.hide('page');$('ph').onclick=()=>m.hide('sel');$('next').onclick=()=>m.reveal(1);$('cue').onclick=()=>m.cue((hid.cue+1)%4);$('flip').onclick=()=>hid.left?m.reveal(1e4):m.cover();$('done').onclick=()=>m.hide(null);
+/* tajweed: Thai names for the printed legend, in its order */
+const RULE=['มัดด์จำเป็น 6 หะ\u2060เราะ\u2060กะฮ์','มัดด์วาญิบ 4 หรือ 5 หะ\u2060เราะ\u2060กะฮ์','มัดด์ญาอิซ 2 4 หรือ 6 หะ\u2060เราะ\u2060กะฮ์','มัดด์ 2 หะ\u2060เราะ\u2060กะฮ์','อิดฆอม และอักษรที่ไม่\u2060ออก\u2060เสียง','อิคฟาอ์ และที่ออกฆุนนะฮ์ 2 หะ\u2060เราะ\u2060กะฮ์','รออ์เสียงหนา','ก็อลเกาะละฮ์'];
+async function legend(){try{await m.needTajweed()}catch{return toast('โหลดสีตัจวีดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่')}$('kl').innerHTML=m.legend.map((g,i)=>`<button data-i="${i}" aria-pressed="${!m.opt.tjOff.includes(i)}"><b style="background:${g.color}"></b><span>${RULE[i]}</span><q>${g.label.ar}</q></button>`).join('')}
+$('lg').onclick=async()=>{await legend();$('look').hidden=true;$('key').hidden=false;open='key'};
+$('kl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,O=m.opt.tjOff;await m.set({tajweed:1,tjOff:O.includes(i)?O.filter(x=>x!=i):[...O,i]});S.set={...m.opt};keep();document.body.classList.add('tj');legend()};
 new ResizeObserver(()=>setTimeout(where)).observe($('book'));
 $('nx').onclick=()=>m.turn(1);$('pv').onclick=()=>m.turn(-1);
-const R=document.documentElement;$('fs').hidden=!R.requestFullscreen;$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():R.requestFullscreen({navigationUI:'hide'}).catch(()=>{});document.onfullscreenchange=()=>$('fs').textContent=document.fullscreenElement?'ย่อจอ':'เต็มจอ';
+const R=document.documentElement;document.body.classList.toggle('tj',!!m.opt.tajweed);$('fs').hidden=!R.requestFullscreen;$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():R.requestFullscreen({navigationUI:'hide'}).catch(()=>{});document.onfullscreenchange=()=>$('fs').textContent=document.fullscreenElement?'ออกจากเต็มจอ':'เต็มจอ ซ่อนแถบของเครื่อง';
 /* Back closes what is open, one thing at a time */
 let open=null;function push(k){open=k;try{history.pushState({k},'')}catch{}}function pop(k){if(open==k){open=null;try{if(history.state?.k)history.back()}catch{}}}
 addEventListener('popstate',()=>{const o=open;open=null;if(o=='zoom')m.unzoom();else if(o)$(o).hidden=true});
@@ -81,8 +109,6 @@ const show=k=>{$(k).hidden=false;push(k)},shut=k=>{$(k).hidden=true;pop(k)};
 document.querySelectorAll('.sh').forEach(s=>s.onclick=e=>{if(e.target==s)shut(s.id)});addEventListener('keydown',e=>{if(e.key=='Escape'&&open&&open!='zoom')shut(open)});
 /* going to a page, a surah or an ayah */
 const plain=s=>s.toLowerCase().replace(/[\s\-–.ฯ]/g,'');
-const pageOf=(s,a)=>{let p=1;   /* from the first ayah of each page: meta.sur[3] is one page early for 21 surahs */
- for(let i=0;i<604;i++){const[x,y]=meta.first[i].split(':');if(+x<s||(+x==s&&+y<=a))p=i+1;else break}return p};
 function find(){const v=$('q').value.trim(),a=v.match(/^(\d+)\s*[:\/ ]\s*(\d+)$/),n=/^\d+$/.test(v)?+v:0;let L=meta.sur.map((s,i)=>[i+1,s]);const now=sura(m.page);
  if(C.only){$('list').innerHTML=C.only.filter(p=>!v||p==n).map(p=>`<button data-p="${p}"><span></span><div>หน้า ${p} <small>${meta.sur[sura(p)-1][1]}</small></div></button>`).join('');return}
  if(a||n)L=L.filter(x=>x[0]==(a?+a[1]:n));else if(v)L=L.filter(x=>plain(x[1][1]).includes(plain(v))||x[1][0].includes(v));
@@ -93,8 +119,8 @@ $('where').onclick=()=>{$('q').value='';find();show('goto');$('list').querySelec
 $('q').oninput=find;$('q').onkeydown=e=>{if(e.key=='Enter')off($('list').querySelector('button'))};$('list').onclick=e=>off(e.target.closest('button'));
 $('try').innerHTML=TRY.map(n=>`<button data-p="${n}">${n}</button>`).join('');$('try').onclick=e=>off(e.target.closest('button'));
 /* display */
-const look=()=>document.querySelectorAll('#look [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(m.opt[b.parentNode.dataset.o])==b.dataset.v));
-$('bl').onclick=()=>{look();show('look')};$('look').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const o=b.parentNode.dataset.o;m.set({[o]:o=='names'?+b.dataset.v:b.dataset.v});S.set={...m.opt};keep();look();where();document.querySelector('[name=theme-color]').content=getComputedStyle(R).getPropertyValue('--m-desk')});
-hide();where();$('book').firstChild.focus({preventScroll:true});
+const look=()=>document.querySelectorAll('#look [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.parentNode.dataset.o=='page'&&m.opt.page=='auto'?($('book').classList.contains('full')?'full':'mushaf'):m.opt[b.parentNode.dataset.o])==b.dataset.v));
+$('bl').onclick=()=>{look();show('look')};$('look').addEventListener('click',async e=>{const b=e.target.closest('[data-v]');if(!b)return;const o=b.parentNode.dataset.o;try{await m.set({[o]:o=='names'||o=='tajweed'?+b.dataset.v:b.dataset.v})}catch{shut('look');return toast('โหลดสีตัจวีดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่')}document.body.classList.toggle('tj',!!m.opt.tajweed);S.set={...m.opt};keep();look();where();document.querySelector('[name=theme-color]').content=getComputedStyle(R).getPropertyValue('--m-desk')});
+bar();where();$('book').firstChild.focus({preventScroll:true});
 })().catch(e=>{console.error(e);document.getElementById('book').innerHTML='<p style="text-align:center;margin-top:40vh">เปิดมุศฮัฟไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดใหม่อีกครั้ง</p>'});
 </script></body></html>
