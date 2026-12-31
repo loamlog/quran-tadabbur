@@ -45,9 +45,12 @@ for p in PG:
   from fontTools.ttLib import TTFont
   t=TTFont(f'/tmp/v/p{p}.woff2');cm=t.getBestCmap();mw=max(sum(t['hmtx'][cm[ord(c)]][0] for w in l['w'] for c in w[3]) for l in L if l['t']=='a')/2500
   k=round(min(16.19/mw,1.03),4) if p>2 else 1
-  pages.append({'p':p,'k':k,'j':api[fk]['juz_number'],'s':first,'l':L,'m':M})
+  ss=[first]+[l['s'] for l in L if l['t']=='s' and l['s']!=first]
+  pages.append({'p':p,'ss':ss,'k':k,'j':api[fk]['juz_number'],'s':first,'l':L,'m':M})
   print(p,'juz',pages[-1]['j'],'surah',first,'lines',len(L),[x[0:1]+x[3:] for x in M])
+import sys;sys.path.insert(0,'/tmp/s2');from ornsvg import orn
+(bv,bb),(mv,mm)=orn();DF='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="o-ban">'+bb+'</g><g id="o-mk">'+mm+'</g></defs></svg>'
 bas=[W[i]['text'] for i in range(1,5)]
 D={'pages':pages,'bas':bas,'sur':[None]+meta['sur'] if len(meta['sur'])==114 else meta['sur']}
-h=open('/tmp/s2/tpl.html').read().replace('/*FONTS*/',css).replace('/*ORN*/',open('/tmp/s2/orn.js').read()).replace('/*DATA*/',json.dumps(D,ensure_ascii=False,separators=(',',':')))
+h=open('/tmp/s2/tpl2.html').read().replace('/*FONTS*/',css).replace('/*DEFS*/',json.dumps(DF)).replace('/*DATA*/',json.dumps(D,ensure_ascii=False,separators=(',',':')))
 open('/tmp/s2/mushaf-sample.html','w').write(h);print(len(h)//1024,'KB',D['sur'][1])
