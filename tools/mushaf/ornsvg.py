@@ -34,5 +34,6 @@ def defs(nums,V='sage'):
     f=ramp(tone(f,{'#ffffff':'#fffaf5','#f5e4e9':'#f7e6e4','#e8afbf':'#e7b9bf','#d9d9d9':'#dcc8a8','#323235':'#8a5a63'}),'#c06f80','#e9a9b3')
   m=tone(m,{'#fff':'#fffaf5','#fcd0bf':'#f3cfcb','#edc3b4':'#e7b9bf','#013e70':'#b0606f','#6b6a6b':'#8a5a63'})
   bas=body(read(f'basmalas/{H}/basmala.svg'));d=re.search(r' d="([^"]+)"',bas).group(1);c=re.findall(r'M[^M]+',d);al={2,3,7,14,15,23,24,33}
-  bas=''.join(f'<path fill-rule="evenodd"{k} d="{"".join(x for i,x in enumerate(c) if (i in al)==q)}"/>' for k,q in(('',False),(' style="fill:var(--alc,currentColor)"',True)))
+  bs={18,21,22,32,35,37};part=lambda S,st='':f'<path fill-rule="evenodd"{st} d="{"".join(x for i,x in enumerate(c) if i in S)}"/>'
+  bas=part(bs)+part(al,' style="fill:var(--alc,currentColor)"')+part(set(range(len(c)))-bs-al,' style="fill:var(--asc,currentColor)"')
   return '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+''.join(f'<g id="o-{k}">{v}</g>' for k,v in(('ban',h),('mg',f),('mk',m),('bas',bas)))+''.join(map(number,nums))+'</defs></svg>'

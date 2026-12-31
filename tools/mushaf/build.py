@@ -1,8 +1,10 @@
 import sys;sys.path.insert(0,"/tmp/s2");import ornsvg as O,names as N
 NM=N.find()
+import json as J
+AS={(k,j+(1 if k in N.MERGE and j>N.MERGE[k] else 0)):n for k,v in J.load(open('/tmp/s2/asma.json')).items() for j,n in v}
 import json,sqlite3,glob,base64
 from collections import defaultdict
-PG=[1,2,3,4,21,22,121,122,175,176,187,188,603,604]
+PG=[1,2,3,4,21,22,121,122,175,176,187,188,547,548,603,604]
 b=lambda f:base64.b64encode(open(f,'rb').read()).decode()
 F=[(f'p{p}',f'/tmp/v/p{p}.woff2') for p in PG]+[('sn','/tmp/h/surah-name-v4.woff2'),('hs','/tmp/h/header-surah-name.woff2'),('hj','/tmp/h/header-juz.woff2'),('q','/home/claude/quran-tadabbur/qpc.woff2')]
 css='\n'.join(f'@font-face{{font-family:{n};src:url(data:font/woff2;base64,{b(f)}) format("woff2")}}' for n,f in F)
@@ -50,6 +52,8 @@ for p in PG:
   for l in L:
     if l['t']=='a':
       for w in l['w']:
+        if (w[0],w[1]) in AS:
+          ad=[t['hmtx'][cm[ord(c)]][0] for c in w[3]];q=max(x for x,a in enumerate(ad) if a>0);w.append(w[3][:q]+'<s class="as">'+w[3][q]+'</s>'+w[3][q+1:]);w.append(AS[w[0],w[1]])
         if (w[0],w[1]) in NM: w.append(N.html(t,w[3],NM[w[0],w[1]]))
   ss=[first]+[l['s'] for l in L if l['t']=='s' and l['s']!=first]
   pages.append({'p':p,'n':O.page_no(p),'ss':ss,'k':k,'j':api[fk]['juz_number'],'s':first,'l':L,'m':M})

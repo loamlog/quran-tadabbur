@@ -22,7 +22,7 @@ html,body{height:100%;overflow:hidden;background:var(--desk);color:var(--ink)}
 .l>i.t1{background-color:#f4e8c6}.l>i.t2{background-color:#dfead9}.l>i.t3{background-color:#f6dedb}
 .nm{position:absolute;inset:0;font:1.4em/1.2 sn;top:-.1em;color:#7f3a49;display:flex;align-items:center;justify-content:center;direction:ltr;gap:.12em}
 #bar{height:48px;display:flex;align-items:center;justify-content:center;gap:2px;font:15px/1 "Noto Sans Thai Looped","Noto Sans Thai",sans-serif;background:var(--desk);color:#5c5145}
-#bar button,#bar select{font:inherit;color:inherit;background:none;border:0;height:44px;padding:0 9px;border-radius:9px}#bar [aria-pressed=true]{color:var(--rose);font-weight:600}
+#bar button,#bar select{white-space:nowrap;font:inherit;color:inherit;background:none;border:0;height:44px;padding:0 9px;border-radius:9px}#bar select{field-sizing:content;padding:0 2px}@media(max-width:480px){#bar{font-size:13.5px;gap:0}#bar button{padding:0 6px}}#bar [aria-pressed=true]{color:var(--rose);font-weight:600}
 
 
 .l>i.e{position:relative;color:transparent!important;background-image:none!important}
@@ -34,7 +34,7 @@ html,body{height:100%;overflow:hidden;background:var(--desk);color:var(--ink)}
 .mk{position:absolute;width:1.9em;height:7.42em;color:#6d3843}.mk svg{width:100%;height:100%;overflow:visible;display:block}
 .od .mk{right:-2.02em}.ev .mk{left:-2.02em}
 .ft{position:absolute;bottom:.55em;left:0;right:0;display:flex;justify-content:center;color:#7d5a45}s{text-decoration:none}.ap{position:relative}.ap svg{display:none;position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;fill:var(--ink)}
-.nm1 s.al{color:var(--al)}.nm1 path.al{fill:var(--al)}.nm1 .ap{color:transparent}.nm1 .ap svg{display:block}:root{--al:#b03a52}.nm1{--alc:var(--al)}.bs svg{fill:currentColor;color:var(--ink)}
+.nm1 s.al{color:var(--al)}.nm1 path.al{fill:var(--al)}.nm1 .ap{color:transparent}.nm1 .ap svg{display:block}:root{--al:#b03a52}.nm1{--alc:var(--al)}.nm2{--asc:var(--as)}:root{--as:#3f7055}.nm2 s.as{color:var(--as)}#nl{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);max-width:94vw;background:#fffdf8;color:#5c5145;border-radius:14px;padding:9px 16px;font:16px/1.6 "Noto Sans Thai Looped","Noto Sans Thai",sans-serif;box-shadow:0 2px 14px rgba(90,60,40,.18);text-align:center}#nl[hidden]{display:none}#nl b{font:400 23px/1.7 q;color:var(--as);margin:0 8px;white-space:nowrap;display:inline-block}#nl{direction:rtl}#nl b.a{color:var(--al)}.bs svg{fill:currentColor;color:var(--ink)}
 </style></head><body><main id="bk" dir="rtl"></main><nav id="bar" aria-label="เครื่องมือของตัวอย่าง"></nav>
 <script>
 const D=/*DATA*/;
@@ -43,7 +43,7 @@ const banner=s=>`<svg class="bn" viewBox="0 0 863.429 100" preserveAspectRatio="
 const ar=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function page(P){const op=P.p<3;let L='',M='';const off=op?3.6:0;
  P.l.forEach((l,i)=>{L+=l.t=='s'?`<div class="l">${banner(l.s)}</div>`:l.t=='b'?`<div class="l bs" role="img" aria-label="บิสมิลลาฮิรเราะห์มานิรเราะฮีม"><svg viewBox="0 0 140.671 18.866" aria-hidden="true"><use href="#o-bas"/></svg></div>`
-  :`<div class="l${l.c||op?' c':''}" style="font-family:p${P.p}">${l.w.map(w=>`<i data-k="${w[0]}" data-w="${w[1]}"${w[2]?' class="e"':''}>${w[4]||w[3]}${w[2]?`<span class="m"><svg viewBox="0 0 77.113 100" aria-hidden="true"><use href="#o-mk"/><use href="#n${w[0].split(':')[1]}"/></svg></span>`:''}</i>`).join('')}</div>`});
+  :`<div class="l${l.c||op?' c':''}" style="font-family:p${P.p}">${l.w.map(w=>`<i data-k="${w[0]}" data-w="${w[1]}"${w[5]?` data-n="${w[5]}"`:""}${w[2]?' class="e"':''}>${w[4]||w[3]}${w[2]?`<span class="m"><svg viewBox="0 0 77.113 100" aria-hidden="true"><use href="#o-mk"/><use href="#n${w[0].split(':')[1]}"/></svg></span>`:''}</i>`).join('')}</div>`});
  P.m.forEach(m=>M+=`<div class="mk" title="${m[2]}" role="note" aria-label="${m[2]}" style="top:${(Math.min(26.2,Math.max(3.85,2.35+(m[0]+.5)*1.72))-3.71).toFixed(2)}em">${m[1]}</div>`);
  const fr='';
  return`<article class="pg ${P.p%2?'od':'ev'}${op?' op':''}" id="p${P.p}" style="--k:${P.k};--z:${P.k}em" aria-label="หน้า ${P.p}"><div class="in">${fr}<header class="hd"><b class="hj" aria-label="ญุซ ${P.j}">juz${String(P.j).padStart(3,0)}</b>${P.ss.slice().reverse().map(x=>`<b class="${x==1?'hf':'hs'}" aria-label="${D.sur[x][0]}">${x==1?'surah001 surah-icon':'surah'+String(x).padStart(3,0)}</b>`).reverse().join('')}</header><div class="tx">${L}</div>${M}<footer class="ft">${P.n}</footer></div></article>`}
@@ -53,14 +53,16 @@ function draw(){size();let h='';for(let i=0;i<D.pages.length;i+=two?2:1)h+=`<sec
 function to(p){const s=document.getElementById('p'+p).parentNode;s.scrollIntoView({inline:'center',block:'nearest'});at=p;bar.querySelector('select').value=p}
 /* colour: a class on the word and nothing else, so nothing can move */
 let mode='a',from=null,c=0;const all=()=>[...document.querySelectorAll('.l>i')];
-bk.onclick=e=>{const w=e.target.closest('.l>i');if(!w)return;const A=all();let S;
+bk.onclick=e=>{const w=e.target.closest('.l>i');if(!w)return void(nl.hidden=true);names(w.dataset.k);const A=all();let S;
  if(mode=='w')S=[w];else if(mode=='a')S=A.filter(x=>x.dataset.k==w.dataset.k);else{if(!from){from=w;w.classList.add('t'+(c%3+1));return}let i=A.indexOf(from),j=A.indexOf(w);if(i>j)[i,j]=[j,i];from.className=from.className.replace(/ ?t\d/,'');S=A.slice(i,j+1);from=null}
  const on=S.every(x=>/\bt\d/.test(x.className));S.forEach(x=>{x.classList.remove('t1','t2','t3');on||x.classList.add('t'+(c%3+1))});on||c++};
-bar.innerHTML=`<select aria-label="เลือกหน้า">${D.pages.map(P=>`<option value="${P.p}">หน้า ${P.p}</option>`).join('')}</select>`+[['w','คำ'],['a','อายะฮ์'],['r','ช่วง']].map(x=>`<button data-m="${x[0]}" aria-pressed="${x[0]=='a'}">${x[1]}</button>`).join('')+'<button data-m="x">ล้างสี</button><button data-al aria-pressed="true">สีพระนาม</button>';
-const al=v=>{document.documentElement.classList.toggle('nm1',v);bar.querySelector('[data-al]').setAttribute('aria-pressed',v)};al(true);
-bar.onclick=e=>{if('al'in e.target.dataset)return al(!document.documentElement.classList.contains('nm1'));const m=e.target.dataset.m;if(!m)return;from=null;if(m=='x'){all().forEach(x=>x.classList.remove('t1','t2','t3'));return}mode=m;bar.querySelectorAll('[data-m][aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m))};
+bar.innerHTML=`<select aria-label="เลือกหน้า">${D.pages.map(P=>`<option value="${P.p}">หน้า ${P.p}</option>`).join('')}</select>`+[['w','คำ'],['a','อายะฮ์'],['r','ช่วง']].map(x=>`<button data-m="${x[0]}" aria-pressed="${x[0]=='a'}">${x[1]}</button>`).join('')+'<button data-m="x">ล้างสี</button><select data-al aria-label="สีพระนาม"><option value="0">ไม่ย้อมพระนาม</option><option value="1">อัลลอฮ์</option><option value="2" selected>ทุกพระนาม</option></select>';
+const H=document.documentElement.classList,al=v=>{H.toggle('nm1',v>0);H.toggle('nm2',v>1);nl.hidden=true};document.body.insertAdjacentHTML('beforeend','<div id="nl" role="status" hidden></div>');const nl=document.getElementById('nl');al(2);bar.querySelector('[data-al]').onchange=e=>al(+e.target.value);
+/* tapping an ayah while the names are coloured tells which names it holds */
+const names=k=>{const N=[],q=`.l>i[data-k="${k}"]`;document.querySelectorAll(q).forEach(x=>{const n=x.querySelector('.al,.ap')?'ٱللَّه':x.dataset.n;n&&!N.includes(n)&&N.push(n)});nl.hidden=!H.contains('nm1')||!N.length;nl.innerHTML=`<div dir="ltr">พระนามในอายะฮ์ ${k}</div>`+N.map(n=>`<b class="${n=='ٱللَّه'?'a':''}">${n}</b>`).join('')};
+bar.onclick=e=>{const m=e.target.dataset.m;if(!m)return;from=null;if(m=='x'){all().forEach(x=>x.classList.remove('t1','t2','t3'));return}mode=m;bar.querySelectorAll('[data-m][aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m))};
 bar.querySelector('select').onchange=e=>to(+e.target.value);
-let st;bk.onscroll=()=>{clearTimeout(st);st=setTimeout(()=>{const m=innerWidth/2,s=[...bk.children].find(x=>{const r=x.getBoundingClientRect();return r.left<=m&&r.right>m});if(s){at=+s.dataset.p;bar.querySelector('select').value=at}},120)};
+let st;bk.onscroll=()=>{nl.hidden=true;clearTimeout(st);st=setTimeout(()=>{const m=innerWidth/2,s=[...bk.children].find(x=>{const r=x.getBoundingClientRect();return r.left<=m&&r.right>m});if(s){at=+s.dataset.p;bar.querySelector('select').value=at}},120)};
 let W0=innerWidth,H0=innerHeight;onresize=()=>{const was=two;size();if(was!=two)draw();else to(at)};
 document.fonts.ready.then(()=>0);document.body.insertAdjacentHTML('afterbegin',DEFS);draw();
 </script></body></html>
