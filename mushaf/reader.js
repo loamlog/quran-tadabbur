@@ -83,7 +83,15 @@ window.Mushaf=async(box,O={})=>{
  const place=(o,f)=>{const T=o.transform,k=f.k;return{...o,transform:[T[0]*k,T[1]*k,T[2]*k,T[3]*k,(T[4]-f.x0)*k+f.x,(T[5]-f.y)*k+f.y+f.d]}};
  function drawInto(p,canvas,view,dpr){const r=canvas.r||(canvas.r=new CanvasRenderer(canvas));p.tick(performance.now());r.draw(p,view,dpr);const t=THEMES[opt.theme],c=r.ctx;
   for(const b of p.bas){r.setGroupTransform(c,p,view,b.line-1>=0?p.pathLine(b.path):0,dpr);c.fillStyle=t.ink;c.fill(b.s[0],'evenodd');c.fillStyle=opt.names&&!opt.tajweed?t.allah:t.ink;c.fill(b.s[1],'evenodd')}
-  folds(p,c,view,dpr)}
+  folds(p,c,view,dpr);tints(p,c,view,dpr)}
+
+ /* ---- the parts a page is memorised in: three faint grounds that take turns, so that one part is told from the next. TN(ayah) = 0-2, or null for none; laid under everything that is already drawn */
+ let TN=null,tv=0;const TINT=['#6f93b8','#93a55a','#b98a5c'];
+ function tints(p,c,view,dpr){if(!TN)return;const key=p.fitKey+tv;if(p.tk!=key){p.tk=key;const by=new Map;for(const w of p.words){const t=TN(w.surah+':'+w.ayah);if(t!=null)(by.get(t)||by.set(t,[]).get(t)).push(w.index)}const A=[...by].flatMap(([t,I])=>[...p.wordBandsView(I,{height:'lineSpacing',padX:.6,padY:0})].map(b=>({t,x0:b.x0,x1:b.x1,y0:b.y0,y1:b.y1})));
+   /* the ring of an ayah's number belongs to the words before it: the ground runs on under it, to the next band or to the edge of the text */
+   const l=Math.min(...A.map(b=>b.x0)),r=Math.max(...A.map(b=>b.x1)),rows=new Map;for(const b of A){const y=Math.round((b.y0+b.y1)/8);const q=rows.get(y)||rows.get(y-1)||rows.get(y+1);q?q.push(b):rows.set(y,[b])}
+   for(const q of rows.values()){q.sort((a,b)=>b.x0-a.x0);if(r-q[0].x1<40)q[0].x1=r;q.forEach((b,i)=>{const to=q[i+1]?q[i+1].x1:b.x0-l<40?l:b.x0;b.x0=Math.min(b.x0,to)})}p.tg=A}
+  c.save();c.globalCompositeOperation='destination-over';c.setTransform(dpr*view.scale,0,0,dpr*view.scale,dpr*view.offsetX,dpr*view.offsetY);for(const b of p.tg){c.fillStyle=TINT[b.t]+(THEMES[opt.theme].dark?'30':'22');c.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0)}c.restore()}
 
  /* ---- where the reciter stopped (data/waqf.json). Like a fold in the paper: a shade that ends sharply after the word he stopped at. Where he read again, the shade reaches back to the word he began from.
     It is laid under the ink that is already drawn, never over it, and has no dot or stroke that could be taken for a mark of the script. Without WQ nothing at all is drawn.
@@ -162,12 +170,15 @@ window.Mushaf=async(box,O={})=>{
  const same=(h,s)=>s&&s.kind=='word'&&(s.rule??null)===h.rule&&s.keys.has(h.w.surah+':'+h.w.ayah+':'+h.w.word);
  function tapWord(h){if(h&&api.tap?.(h.w.surah,h.w.ayah,h.w.word))return;if(hid)return api.hideTap?api.hideTap(h):h&&flip([h.w]);if(!h||same(h,sel))return pick(null);const k=h.w.surah+':'+h.w.ayah,m=ours(k,h.w.word);pick('word',h.p.words.filter(w=>w.surah==h.w.surah&&w.ayah==h.w.ayah&&theirs(k,m).includes(w.word)),{page:h.p.n,rule:h.rule})}
 
- /* ---- hiding: the ink goes clear and its place stays. hid={keys:null for whole pages, open: words shown again, cue: first words of an ayah left in sight, a number or k=>number in our numbering} */
- let hid=null;const id=w=>w.surah+':'+w.ayah+':'+w.word,dark=w=>hid&&(!hid.keys||hid.keys.has(id(w)))&&!hid.open.has(id(w))&&!led(w),led=w=>{const c=hid.cue;if(typeof c!='function')return w.word<=c;const k=w.surah+':'+w.ayah,n=hid.led[k]??=Math.max(0,...theirs(k,c(k)||0));return w.word<=n};
+ /* ---- hiding: the ink goes clear and its place stays. hid={keys:null for whole pages, open: words shown again, cue: first words of an ayah left in sight, a number or k=>number in our numbering,
+   only: ayat outside this set stay in sight, rnd: {seed, lv 1-4, weak(k,word)} some words only: a third, two thirds, all but the first of an ayah, all. The same seed hides the same words wherever the leaf is turned, and each level keeps what the one before it hid} */
+ let hid=null;const id=w=>w.surah+':'+w.ayah+':'+w.word,chance=(s,k,o)=>{let h=s|0;for(const c of k+'.'+o)h=Math.imul(h^c.charCodeAt(0),2654435761)+(h<<6)|0;h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^h>>>16)>>>0)/4294967296},
+  picked=w=>{const r=hid.rnd,k=w.surah+':'+w.ayah,o=ours(k,w.word);return r.lv>3||(r.lv>2?o>1:chance(r.seed,k,o)<r.lv/3*(1+.35*Math.min(3,r.weak?.(k,o)||0)))},
+  meant=w=>(!hid.keys||hid.keys.has(id(w)))&&(!hid.only||hid.only.has(w.surah+':'+w.ayah))&&(!hid.rnd||picked(w)),dark=w=>hid&&meant(w)&&!hid.open.has(id(w))&&!led(w),led=w=>{const c=hid.cue;if(typeof c!='function')return w.word<=c;const k=w.surah+':'+w.ayah,n=hid.led[k]??=Math.max(0,...theirs(k,c(k)||0));return w.word<=n};
  const open2=()=>[at,...(two?[at+1]:[])].map(n=>ready.get(n)).filter(Boolean);
  function veil(p){p.unmask();if(p.nx!=null){p.removeHighlight(p.nx);p.nx=null}if(!hid)return;const I=p.words.filter(dark).map(w=>w.index);if(I.length)p.mask({target:2,words:I},'hide');
-  const first=open2().flatMap(q=>q.words.filter(dark).map(w=>[q,w]))[0];if(first&&first[0]===p)p.nx=p.highlight({target:2,words:[first[1].index]},{mode:'band',band:THEMES[opt.theme].sel,height:'lineSpacing',padX:1.2,radius:2.5,ms:0})}
- const told=()=>{const V=open2().flatMap(p=>p.words.filter(w=>!hid?.keys||hid.keys.has(id(w))));on('hide',hid&&{left:V.filter(dark).length,all:V.length,cue:hid.cue})};
+  if(hid.rnd)return;const first=open2().flatMap(q=>q.words.filter(dark).map(w=>[q,w]))[0];if(first&&first[0]===p)p.nx=p.highlight({target:2,words:[first[1].index]},{mode:'band',band:THEMES[opt.theme].sel,height:'lineSpacing',padX:1.2,radius:2.5,ms:0})}
+ const told=()=>{const V=open2().flatMap(p=>p.words.filter(w=>hid&&meant(w)));on('hide',hid&&{left:V.filter(dark).length,all:V.length,cue:hid.cue,lv:hid.rnd?.lv||0,only:hid.only})};
  function veils(){for(const[,p]of ready)veil(p);refresh();told()}
  /* what the voice has passed comes back into sight, if the host asks for it */
  function along(k,w){let n=0;const[s,a]=k.split(':').map(Number);for(const c of shown()){const L=c.p.words.filter(x=>x.surah==s&&x.ayah==a&&(!w||x.word<=w)&&dark(x));if(L.length){L.forEach(x=>hid.open.add(id(x)));n=1}}if(n){for(const c of front()){veil(c.p);redraw(c)}told()}}
@@ -236,7 +247,14 @@ window.Mushaf=async(box,O={})=>{
   get legend(){return tj?.header.legend.map(g=>({...g,color:tjInk(g.color)}))},needTajweed:needTj,
   ayahs:()=>[...new Set(open2().flatMap(p=>p.words.map(w=>w.surah+':'+w.ayah)))],
   /* hide('page') every page as it opens · hide('sel') what is chosen · hide(null) ends it */
-  hide(k){hid=k?{keys:k=='sel'&&sel?new Set(sel.keys):null,open:new Set(),cue:0,led:{}}:null;if(k)pick(null);veils()},
+  hide(k,o){hid=k?{keys:k=='sel'&&sel?new Set(sel.keys):null,open:new Set(),cue:0,led:{},...o}:null;if(k)pick(null);veils()},
+  /* change how it hides while hiding: {rnd, only}; what was opened is covered again */
+  how(o){if(!hid)return;Object.assign(hid,o);hid.open.clear();veils()},
+  /* one hidden word opened by a touch on it, or covered again. Answers [ayah, word in our numbering, opened now], or nothing where no word is hidden */
+  touch(h){if(!hid||!h)return null;const k=h.w.surah+':'+h.w.ayah,o=ours(k,h.w.word),W=h.p.words.filter(w=>w.surah==h.w.surah&&w.ayah==h.w.ayah&&ours(k,w.word)==o);if(!meant(h.w)||led(h.w))return null;const d=dark(h.w);W.forEach(w=>d?hid.open.add(id(w)):hid.open.delete(id(w)));veils();return[k,o,d]},
+  /* words of the open leaves that are hidden now, in our numbering */
+  get covered(){return hid?[...new Set(open2().flatMap(p=>p.words.filter(dark).map(w=>{const k=w.surah+':'+w.ayah;return k+':'+ours(k,w.word)})))]:[]},
+  tones(f){TN=f||null;tv++;refresh()},
   /* the last thing opened is covered again */
   back(all){if(!hid||!hid.open.size)return;const L=[...hid.open],x=L.at(-1),k=x.replace(/:\d+$/,'');for(let i=L.length;i--;){if(i<L.length-1&&!(all&&L[i].replace(/:\d+$/,'')==k))break;hid.open.delete(L[i])}veils()},
   revealAyah(){if(!hid)return;const L=open2().flatMap(p=>p.words.filter(dark)),f=L[0];if(f)L.filter(w=>w.surah==f.surah&&w.ayah==f.ayah).forEach(w=>hid.open.add(id(w)));veils()},
