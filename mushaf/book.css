@@ -2,7 +2,7 @@
 :root{--m-paper:#fbf7ee;--m-desk:#ece4d6;--m-ink:#1c1916;--m-head:#a3606b;--m-foot:#75503f;--m-allah:#b03a52;--m-name:#3f7055}
 .mf{position:relative;overflow:hidden}
 .mf-b{position:absolute;inset:0;overflow:hidden;touch-action:none}
-.mf-b section{padding:0;position:absolute;inset:0;overflow:hidden;visibility:hidden;contain:strict}.mf-b .cur{visibility:visible}.mf-b .up{z-index:2;will-change:transform}
+.mf-b section{padding:0;position:absolute;inset:0;overflow:hidden;contain:strict}/* never "visible": that would show through when the whole mushaf, or the page under an enlarged one, is hidden */.mf-b section:not(.cur){visibility:hidden}.mf-b .up{z-index:2;will-change:transform}
 .mf-i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.up .mf-i{will-change:transform}
 /* a leaf on its way: the shade it throws on the page beneath, its back, the shade ahead of its edge */
 .mf-f{position:absolute;left:0;width:100%;z-index:3;pointer-events:none}.mf-f>*{position:absolute;top:0;height:100%;left:0;will-change:transform}
