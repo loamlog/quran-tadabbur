@@ -88,7 +88,7 @@ window.Mushaf=async(box,O={})=>{
  box.classList.add('mf');box.innerHTML='<div class="mf-b" dir="rtl" tabindex="0" role="region" aria-label="มุศฮัฟ"></div><canvas class="mf-z" hidden></canvas>';
  const B=box.firstChild,Z=box.lastChild;let two,phone,W,H,PW,PH,at=O.page||1,sheets=[],still;
  const DPR=()=>Math.min(3,Math.max(2,devicePixelRatio||1));
- function build(){W=box.clientWidth;H=box.clientHeight;two=opt.spread=='two'||(opt.spread=='auto'&&W/H>1.12);phone=!two&&W<600;const R=full()?.655:.69;
+ function build(){W=box.clientWidth;H=box.clientHeight;two=opt.spread=='two'||(opt.spread=='auto'&&W/H>1.12);phone=!two&&W<600&&innerWidth<600;const R=full()?.655:.69;
   PW=phone?W:Math.min(two?W/2:W,H*R);if(!two&&PW>W*.93)PW=W;PH=two?Math.min(H,PW/R*1.04):H;if(!phone&&!two)PH=Math.min(H,PW/R*1.06);
   box.classList.toggle('two',two);box.classList.toggle('phone',phone);box.classList.toggle('full',full());box.style.setProperty('--pw',PW+'px');box.style.setProperty('--ph',PH+'px');
   let h='';for(let i=1;i<=TOTAL;i+=two?2:1)h+=`<section>${[i,i+1].slice(0,two?2:1).map(n=>`<div class="mf-p ${n%2?'odd':'even'}" data-n="${n}" role="img" aria-label="หน้า ${n}"></div>`).join('')}</section>`;
