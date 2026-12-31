@@ -90,7 +90,7 @@ window.Mushaf=async(box,O={})=>{
  const DPR=()=>Math.min(3,Math.max(2,devicePixelRatio||1));
  function build(){W=box.clientWidth;H=box.clientHeight;/* a phone on its side: one page as wide as the screen, read by scrolling, for a whole page would be too small */tall=O.tall!==false&&H<440&&innerWidth>innerHeight;two=!tall&&(opt.spread=='two'||(opt.spread=='auto'&&W/H>1.12));phone=tall||!two&&W<600&&innerWidth<600;const R=full()?.655:.69;
   PW=phone?W:Math.min(two?W/2:W,H*R);if(!two&&PW>W*.93)PW=W;PH=two?Math.min(H,PW/R*1.04):H;if(!phone&&!two)PH=Math.min(H,PW/R*1.06);
-  if(tall){PW=Math.min(W,760);PH=Math.round(PW/.655)}box.classList.toggle('tall',tall);box.classList.toggle('two',two);box.classList.toggle('phone',phone);box.classList.toggle('full',full());box.style.setProperty('--pw',PW+'px');box.style.setProperty('--ph',PH+'px');
+  if(tall){PW=Math.round(Math.min(W,760,Math.max(470,H*1.62)));PH=Math.round(PW/.655)}box.classList.toggle('tall',tall);box.classList.toggle('two',two);box.classList.toggle('phone',phone);box.classList.toggle('full',full());box.style.setProperty('--pw',PW+'px');box.style.setProperty('--ph',PH+'px');
   end(true);secs.clear();B.textContent='';N=two?TOTAL/2:TOTAL;jump(at)}
  const idx=n=>two?(n-1)>>1:n-1,first=i=>two?i*2+1:i+1;
  /* only this opening and its two neighbours exist; the neighbours lie drawn and unseen, ready to be turned to */
