@@ -4,6 +4,7 @@ const API='https://api.mp3quran.net/v4/recitations/ibrahim-akhdar/r1/surahs/',MP
 /* the last ayat of these surahs lack some word times: the whole ayah is marked instead */
 const GAPS=new Set(['2:286','3:200','4:176','5:120','7:206','9:129','17:111','18:110']);
 const SURE=.5;                                              /* a letter whose time is less certain than this is not marked */
+const BAS=s=>s!=1&&s!=9;                                   /* the file of every other surah opens with the basmalah, before its first word */
 const last=(L,k,t)=>{let a=0,b=L.length-1,r=-1;while(a<=b){const m=(a+b)>>1;if(L[m][k]<=t){r=m;a=m+1}else b=m-1}return r};
 window.Listen=(m,O={})=>{
  const A=new Audio();A.preload='auto';A.preservesPitch=true;const S={on:false,by:'word',rep:'',rate:1,k:'',busy:false,...O.set},data=new Map();let cur=null,range=null,free=false,mine=false,want=null;
@@ -17,24 +18,29 @@ window.Listen=(m,O={})=>{
  function bound(){S.lim=loop()}
  function frame(){if(!S.on)return;const t=A.currentTime*1000;
   if(S.lim&&t>=S.lim[1]+60&&!A.seeking){A.currentTime=S.lim[0]/1000;return}
-  const i=last(cur.w,2,t);if(i<0)return void m.follow(null);const[a,w]=cur.w[i],k=cur.s+':'+a;
+  let i=last(cur.w,2,t);const bas=i<0&&BAS(cur.s);if(bas!=!!S.bas){S.bas=bas;tell()}if(i<0){m.follow(null);if(S.k!=cur.s+':1'){S.k=cur.s+':1';tell()}const n=O.pageOf(cur.s,1);if(!m.shows(n)&&!free){mine=true;m.shows(n-1)||m.shows(n-2)?m.turn(1):m.go(n);mine=false}return}const[a,w]=cur.w[i],k=cur.s+':'+a;
   if(k!=S.k){S.k=k;if(S.rep!='range')bound();tell()}
   const n=O.pageOf(cur.s,a);if(!m.shows(n)){if(free)return;mine=true;m.shows(n-1)||m.shows(n-2)?m.turn(1):m.go(n);mine=false}else free=false;
   let nth=0;if(S.by=='letter'){const j=last(cur.l,3,t),x=cur.l[j];if(x&&x[0]==a&&x[1]==w)nth=x[2]}
   GAPS.has(k)?m.follow(k,0,0):m.follow(k,w,nth,cur.n[a+':'+w])}
  let raf;const run=()=>{frame();if(!A.paused)raf=requestAnimationFrame(run)};
  A.onplay=()=>{cancelAnimationFrame(raf);run();tell()};A.onpause=tell;A.onseeked=frame;A.onwaiting=()=>{S.busy=true;tell()};A.onplaying=()=>{S.busy=false;tell()};
- A.onended=()=>{if(S.lim){A.currentTime=S.lim[0]/1000;A.play()}else api.stop()};
+ /* a surah ends: the next begins with its own basmalah, unless something is being repeated */
+ A.onended=()=>{if(S.lim){A.currentTime=S.lim[0]/1000;A.play()}else if(cur.s<114)api.start(cur.s+1,1,1,null,true);else api.stop()};
+ A.ontimeupdate=()=>{if(A.duration&&A.duration-A.currentTime<25&&cur?.s<114&&warm!=cur.s+1){warm=cur.s+1;load(warm).then(d=>{next=new Audio();next.preload='auto';next.muted=true;next.src=d.mp3}).catch(()=>{})}};let warm=0,next;
  A.onerror=()=>{if(S.on){S.on=false;m.follow(null);O.on?.({...S,play:false,error:true})}};
  const api={get state(){return{...S,play:!A.paused}},audio:A,
   /* from a word, an ayah or a range [s,a,w,s2,a2,w2] */
-  async start(s,a,w=1,to){const me=want={};S.on=true;S.busy=true;S.k=s+':'+a;range=null;free=false;tell();let d;
+  async start(s,a,w=1,to,on){const me=want={};S.on=true;S.busy=true;S.k=s+':'+a;S.bas=false;range=null;if(!on)free=false;tell();let d;
    try{d=await load(s)}catch{if(want==me){S.on=false;O.on?.({...S,play:false,error:true})}return}if(want!=me)return;
    if(cur!==d){cur=d;A.src=d.mp3}const r=d.w.find(r=>r[0]==a&&r[1]>=w)||d.w.find(r=>r[0]>=a);if(to&&to[0]==s){const e=d.w.findLast(r=>r[0]==to[1]&&r[1]<=to[2]);if(e&&r){range=[r[2],e[3]];S.rep='range'}}else if(S.rep=='range')S.rep='';
-   A.playbackRate=S.rate;A.currentTime=(r?.[2]||0)/1000;bound();try{await A.play()}catch(e){if(want==me&&e.name!='AbortError'){S.on=false;O.on?.({...S,play:false,error:true})}}},
-  toggle(){A.paused?A.play():A.pause()},stop(){want=null;S.on=false;A.pause();S.k='';S.lim=null;S.rep='';range=null;m.follow(null);tell()},
+   A.playbackRate=S.rate;A.currentTime=a==1&&w==1&&!range?0:(r?.[2]||0)/1000;bound();try{await A.play()}catch(e){if(want==me&&e.name!='AbortError'){S.on=false;O.on?.({...S,play:false,error:true})}}},
+  toggle(){A.paused?A.play():A.pause()},
+  get time(){return[A.currentTime||0,A.duration||0]},seek(t){A.currentTime=Math.max(0,Math.min((A.duration||1)-.2,t));free=false},
+  /* one ayah on or back, into the neighbouring surah too */
+  step(d){if(!cur||!S.k)return;const a=+S.k.split(':')[1]+d,r=cur.w.find(r=>r[0]==a);free=false;if(r){if(S.rep=='range')S.rep='';A.currentTime=a==1?0:r[2]/1000;S.k=cur.s+':'+a;bound();tell();if(A.paused)A.play()}else if(d>0&&cur.s<114)api.start(cur.s+1,1);else if(d<0)a<1&&cur.s>1?load(cur.s-1).then(x=>api.start(cur.s-1,x.w.at(-1)[0])).catch(()=>{}):A.currentTime=0},stop(){want=null;S.on=false;A.pause();S.k='';S.lim=null;S.rep='';S.bas=false;range=null;m.follow(null);tell()},
   rep(){const L=range?['','ayah','page','range']:['','ayah','page'];S.rep=L[(L.indexOf(S.rep)+1)%L.length];bound();tell()},
-  rate(){const L=[1,1.25,1.5,.75];S.rate=A.playbackRate=L[(L.indexOf(S.rate)+1)%L.length];tell()},
+  rate(){const L=[1,1.25,1.5,2,.75];S.rate=A.playbackRate=L[(L.indexOf(S.rate)+1)%L.length];tell()},
   by(){S.by=S.by=='word'?'letter':'word';if(S.on)frame();tell()},
   back(){free=false;if(S.k){const[s,a]=S.k.split(':').map(Number),n=O.pageOf(s,a);if(!m.shows(n))m.go(n)}},
   page(){if(S.on&&!mine)free=true},frame};

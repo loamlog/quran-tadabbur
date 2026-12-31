@@ -86,29 +86,50 @@ window.Mushaf=async(box,O={})=>{
 
  /* ---- BOOK */
  box.classList.add('mf');box.innerHTML='<div class="mf-b" dir="rtl" tabindex="0" role="region" aria-label="มุศฮัฟ"></div><canvas class="mf-z" hidden></canvas>';
- const B=box.firstChild,Z=box.lastChild;let two,phone,W,H,PW,PH,at=O.page||1,sheets=[],still;
+ const B=box.firstChild,Z=box.lastChild,secs=new Map();let two,phone,W,H,PW,PH,at=O.page||1,N;
  const DPR=()=>Math.min(3,Math.max(2,devicePixelRatio||1));
  function build(){W=box.clientWidth;H=box.clientHeight;two=opt.spread=='two'||(opt.spread=='auto'&&W/H>1.12);phone=!two&&W<600&&innerWidth<600;const R=full()?.655:.69;
   PW=phone?W:Math.min(two?W/2:W,H*R);if(!two&&PW>W*.93)PW=W;PH=two?Math.min(H,PW/R*1.04):H;if(!phone&&!two)PH=Math.min(H,PW/R*1.06);
   box.classList.toggle('two',two);box.classList.toggle('phone',phone);box.classList.toggle('full',full());box.style.setProperty('--pw',PW+'px');box.style.setProperty('--ph',PH+'px');
-  let h='';for(let i=1;i<=TOTAL;i+=two?2:1)h+=`<section>${[i,i+1].slice(0,two?2:1).map(n=>`<div class="mf-p ${n%2?'odd':'even'}" data-n="${n}" role="img" aria-label="หน้า ${n}"></div>`).join('')}</section>`;
-  B.innerHTML=h;sheets=[...B.children];jump(at,false)}
+  end(true);secs.clear();B.textContent='';N=two?TOTAL/2:TOTAL;jump(at)}
  const idx=n=>two?(n-1)>>1:n-1,first=i=>two?i*2+1:i+1;
- function jump(n,soft){const i=idx(n);at=first(i);B.scrollTo({left:-i*W,behavior:soft?'smooth':'instant'});near()}
- /* draw this opening and its neighbours, let the far ones go */
- async function near(){const i=idx(at);for(let d=0;d<sheets.length;d++)if(Math.abs(d-i)>1)sheets[d].querySelectorAll('canvas').forEach(c=>{c.width=c.height=0;c.remove()});
+ /* only this opening and its two neighbours exist; the neighbours lie drawn and unseen, ready to be turned to */
+ const sheet=i=>{if(i<0||i>=N)return null;let s=secs.get(i);if(!s){s=document.createElement('section');const n=first(i);s.innerHTML=`<div class="mf-i">${(two?[n,n+1]:[n]).map(n=>`<div class="mf-p ${n%2?'odd':'even'}" data-n="${n}" role="img" aria-label="หน้า ${n}"></div>`).join('')}</div>`;secs.set(i,s);B.append(s)}return s};
+ const lay=()=>{const i=idx(at);sheet(i);for(const[k,s]of secs)s.className=k==i?'cur':''};
+ function jump(n){end(true);at=first(idx(n));lay();near()}
+ async function near(){const i=idx(at);for(const[d,s]of secs)if(Math.abs(d-i)>1){s.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});s.remove();secs.delete(d)}
   for(const [n]of pages)if(Math.abs(idx(n)-i)>3){const p=pages.get(n);pages.delete(n);ready.delete(n);p.then(p=>p.free(),()=>{})}
-  for(const d of[i,i+1,i-1])if(sheets[d])for(const e of sheets[d].children)await show(e);}
+  for(const d of[i,i+1,i-1]){const s=sheet(d);if(s)for(const e of s.firstChild.children)await show(e);if(idx(at)!=i)return}}
  async function show(e,again){const n=+e.dataset.n;let c=e.querySelector('canvas');if(c&&!again&&c.p===ready.get(n))return;const w=W,s=PW;
-  try{const p=await load(n);if(!e.isConnected||w!=W||s!=PW||Math.abs(idx(n)-idx(at))>1)return;ready.set(n,p);p.rw=null;e.classList.remove('bad');e.querySelector('button')?.remove();
+  try{const p=await load(n);if(!e.isConnected||w!=W||s!=PW||Math.abs(idx(n)-idx(at))>1)return;ready.set(n,p);p.rw=null;e.classList.remove('bad');e.querySelector('button')?.remove();if(!W)return;
    if(!c){c=document.createElement('canvas');e.append(c)}const k=DPR();const cw=Math.round(PW*k),ch=Math.round(PH*k);if(c.width!=cw||c.height!=ch){c.width=cw;c.height=ch}
    const key=[PW,PH,phone,opt.theme,opt.page].join();if(p.fitKey!=key){p.undress();p.L=p.layout(spec(p,PW,PH,phone));dress(p,phone);p.L=p.layout(spec(p,PW,PH,phone));p.fitKey=key}
    veil(p);c.p=p;c.view={scale:p.L.fitScale,offsetX:p.L.fitX,offsetY:p.L.fitY};redraw(c)
   }catch(x){console.warn(x);if(!e.querySelector('canvas,button')){e.classList.add('bad');e.innerHTML=`<button>${O.missing?.(n)||`เปิดหน้า ${n} ไม่ได้ แตะเพื่อลองใหม่`}</button>`;e.firstChild.onclick=()=>show(e)}}}
  const redraw=c=>drawInto(c.p,c,c.view,DPR());
  const shown=()=>[...B.querySelectorAll('canvas')].filter(c=>c.p);
+ const front=()=>[...(secs.get(idx(at))?.querySelectorAll('canvas')||[])].filter(c=>c.p);
  const refresh=()=>{shown().forEach(redraw);z&&zdraw()};
- let busy;B.addEventListener('scroll',()=>{clearTimeout(busy);const i=Math.round(-B.scrollLeft/W),n=first(i);if(idx(at)!=i&&sheets[i]){at=n;on('page',at);near();if(hid)veils()}},{passive:true});
+ /* ---- turning a leaf. The outer edge is lifted and drawn across; the paper bends at a fold that moves half as fast as the edge, and the back of the leaf shows.
+    In an open book that back is the next right-hand page itself; alone, it is blank paper with the ink showing faintly through. Only transforms change, so it keeps up with the finger.
+    t: 0 = lying on the left, 1 = turned. up = the leaf's own opening, under = the one beneath */
+ let T=null;const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function begin(d){end(true);const i=idx(at),u=d>0?i:i-1,up=sheet(u),un=sheet(u+1);if(u<0||!un)return null;
+  const f=document.createElement('div');f.className='mf-f';f.innerHTML='<i class="mf-s1"></i><div class="mf-c"><div class="mf-p '+(two?'odd':'mf-bk')+'"></div><i></i></div><i class="mf-s2"></i>';
+  const src=(two?un:up).firstChild.children[0].querySelector('canvas');if(src?.width){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);f.children[1].firstChild.append(c)}
+  up.className='cur up';un.className='cur';B.append(f);T={d,i,up,un,f,t:d>0?0:1,L:(W-(two?2*PW:PW))/2,y:(H-PH)/2};f.style.cssText=`top:${T.y}px;height:${PH}px`;bend(T.t);return T}
+ function bend(t){const q=T;q.t=t=Math.max(0,Math.min(1,t));const d=PW*t,fold=q.L+d,k=Math.sin(Math.PI*Math.min(1,t*1.02)),x=(e,v)=>e.style.transform=`translate3d(${v}px,0,0)`,[s1,c,s2]=q.f.children;
+  x(q.up,fold);x(q.up.firstChild,-fold);x(c,fold);x(c.firstChild,d-PW);c.lastChild.style.transform=`scaleX(${Math.max(.02,Math.min(1,d/PW))})`;c.lastChild.style.opacity=.35+.65*k;
+  x(s1,fold-60);s1.style.opacity=k*.9;x(s2,fold+d);s2.style.opacity=k;if(!two)q.f.style.opacity=W>PW?Math.min(1,(1-t)*4):1}
+ function run(to,ms,ease,done){const q=T,a=q.t,t0=performance.now();const f=n=>{if(T!=q)return;const p=Math.min(1,Math.max(0,(n-t0)/ms));bend(a+(to-a)*ease(p));p<1?q.raf=requestAnimationFrame(f):done()};q.raf=requestAnimationFrame(f)}
+ function end(quick){const q=T;if(!q)return;T=null;cancelAnimationFrame(q.raf);q.f.remove();q.up.style.transform=q.up.firstChild.style.transform='';lay();if(q.gone){near();if(hid)veils();on('rest',at)}}
+ const out=p=>1-Math.pow(1-p,3),both=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+ /* the reader's place changes the moment the leaf is let go; the heavy work waits until it lies flat */
+ function fall(go,ms,ease){const q=T;if(go){q.gone=true;at=first(q.i+q.d);on('page',at)}if(T==q)run((q.d>0)==go?1:0,ms,ease,()=>end())}
+ function turnTo(d){const i=idx(at)+d;if(i<0||i>=N)return;if(z)unzoom();if(calm()||!begin(d)){at=first(i);lay();on('page',at);near();if(hid)veils();on('rest',at);return}fall(true,680,both)}
+ function swipe(x,y,e){if(!g||g.hold||z||pin)return false;const dx=x-g.x,dy=y-g.y;if(!g.turn){if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.15)return false;const d=dx>0?1:-1;if(!begin(d)){g.turn=9;return false}g.turn=d;g.x1=x;g.v=0;g.tm=performance.now()}
+  if(g.turn==9||!T)return false;if(e?.cancelable)e.preventDefault();const n=performance.now(),dt=Math.max(1,n-g.tm);g.v=g.v*.6+(x-g.x1)/dt*.4;g.x1=x;g.tm=n;const w=PW*(two?2:1.35),p=(x-g.x-(g.turn>0?10:-10))/w;bend(g.turn>0?p:1+p);return true}
+ function drop(q,cancel){if(!T)return;const v=performance.now()-q.tm>90?0:q.v*q.turn,far=q.turn>0?T.t:1-T.t,go=!cancel&&(v>.25||far>.33&&v>-.15);fall(go,Math.max(200,Math.min(520,(go?1-far:far)*(v>1?420:640))),out)}
  new ResizeObserver(()=>{if(box.clientWidth!=W||box.clientHeight!=H){if(z)unzoom();build()}}).observe(box);
 
  /* ---- what is chosen: a band behind the words and nothing else, so nothing can move */
@@ -118,11 +139,11 @@ window.Mushaf=async(box,O={})=>{
  const pick=(kind,ws,more)=>{sel=ws&&ws.length?{kind,keys:new Set(ws.map(w=>w.surah+':'+w.ayah+':'+w.word)),...more}:null;mark();
   on('select',sel&&{kind,ayah:ws[0].surah+':'+ws[0].ayah,to:ws.at(-1).surah+':'+ws.at(-1).ayah,word:ours(ws[0].surah+':'+ws[0].ayah,ws[0].word),count:ws.length,page:more?.page,rule:more?.rule,last:[ws.at(-1).surah,ws.at(-1).ayah,ws.at(-1).word],names:[...new Set(ws.flatMap(w=>(NM.names[w.surah+':'+w.ayah]||[]).filter(x=>x[0]==w.word).map(x=>x[1])))]})};
  const inAyah=k=>[...ready.values()].sort((a,b)=>a.n-b.n).flatMap(p=>p.words.filter(w=>w.surah+':'+w.ayah==k));
- function hit(x,y){let c,v,p,X,Y;if(z){c=z.c;p=c.p;v=z.v;const b=box.getBoundingClientRect();X=x-b.left;Y=y-b.top}else{c=shown().find(c=>{const r=c.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});if(!c)return null;p=c.p;v=c.view;const r=c.getBoundingClientRect();X=x-r.left;Y=y-r.top}
+ function hit(x,y){let c,v,p,X,Y;if(z){c=z.c;p=c.p;v=z.v;const b=box.getBoundingClientRect();X=x-b.left;Y=y-b.top}else{c=front().find(c=>{const r=c.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});if(!c)return null;p=c.p;v=c.view;const r=c.getBoundingClientRect();X=x-r.left;Y=y-r.top}
   const q=p.viewToLayout(v,X,Y),h=p.hitTestView(q.x,q.y,{maxDistance:9});if(!h||h.word==null||h.word<0||h.word>=p.words.length)return null;const l=opt.tajweed&&tj&&p.hitTestLetterView(q.x,q.y),c2=l?p.tajweedClassAt(tj,l.word,l.at):null,g=c2==null?-1:tj.header.legend.findIndex(x=>x.classes.includes(c2));
   return{p,w:p.words[h.word],rule:g>=0&&!opt.tjOff.includes(g)&&l.word==h.word?g:null}}
  const same=(h,s)=>s&&s.kind=='word'&&(s.rule??null)===h.rule&&s.keys.has(h.w.surah+':'+h.w.ayah+':'+h.w.word);
- function tapWord(h){if(h&&api.tap?.(h.w.surah,h.w.ayah,h.w.word))return;if(hid)return h&&flip([h.w]);if(!h||same(h,sel))return pick(null);const k=h.w.surah+':'+h.w.ayah,m=ours(k,h.w.word);pick('word',h.p.words.filter(w=>w.surah==h.w.surah&&w.ayah==h.w.ayah&&theirs(k,m).includes(w.word)),{page:h.p.n,rule:h.rule})}
+ function tapWord(h){if(h&&api.tap?.(h.w.surah,h.w.ayah,h.w.word))return;if(hid)return api.hideTap?api.hideTap(h):h&&flip([h.w]);if(!h||same(h,sel))return pick(null);const k=h.w.surah+':'+h.w.ayah,m=ours(k,h.w.word);pick('word',h.p.words.filter(w=>w.surah==h.w.surah&&w.ayah==h.w.ayah&&theirs(k,m).includes(w.word)),{page:h.p.n,rule:h.rule})}
 
  /* ---- hiding: the ink goes clear and its place stays. hid={keys:null for whole pages, open: words shown again, cue: first words of an ayah left in sight} */
  let hid=null;const id=w=>w.surah+':'+w.ayah+':'+w.word,dark=w=>hid&&(!hid.keys||hid.keys.has(id(w)))&&!hid.open.has(id(w))&&w.word>hid.cue;
@@ -154,24 +175,26 @@ window.Mushaf=async(box,O={})=>{
  const move=(x,y)=>{if(!g)return false;const far=Math.hypot(x-g.x,y-g.y)>9;if(g.mouse&&far&&!g.hold&&!z&&!hid)g.hold=hit(g.x,g.y);
   if(g.hold){if(far&&!g.done&&!hid){const h=hit(x,y);if(h&&h.w!==g.end){g.end=h.w;g.range=true;pick('range',span(g.hold,h),{page:g.hold.p.n})}}return true}
   if(far){g.moved=true;clearTimeout(g.t)}return false};
- const up=(x,y)=>{if(!g)return;clearTimeout(g.t);const q=g;g=null;if(q.hold||q.moved)return;const n=performance.now();
-  if(n-last<300&&Math.hypot(x-lx,y-ly)<28&&!hid){last=0;pick(null);z?unzoom():zoomAt(x,y,2.1);return}last=n;lx=x;ly=y;const h=hit(x,y);tapWord(h);if(!h)on('blank')};
+ const up=(x,y)=>{if(!g)return;clearTimeout(g.t);const q=g;g=null;if(q.turn)return drop(q);if(q.hold||q.moved)return;const n=performance.now();
+  if(n-last<300&&Math.hypot(x-lx,y-ly)<28&&!hid){last=0;pick(null);z?unzoom():zoomAt(x,y,2.1);return}last=n;lx=x;ly=y;const num=api.mark&&!hid&&!z&&markAt(x,y);if(num){last=0;return api.mark(num)}const h=hit(x,y);tapWord(h);if(!h)on('blank')};
+ /* the ring with an ayah's number, a little wider than it is drawn */
+ const markAt=(x,y)=>{for(const c of front()){const r=c.getBoundingClientRect(),v=c.view,p=c.p;let best=null,far=1e9;for(const d of p.ayahMarksView()){const X=r.left+v.offsetX+v.scale*d.cx,Y=r.top+v.offsetY+v.scale*d.cy,q=Math.hypot(x-X,(y-Y)*.8);if(q<far){far=q;best=d.surah+':'+d.ayah}}if(far<Math.max(15,p.L.fitScale*13))return best}return null};
  const mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2,Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)];
  let pin=null,pan=null;
- box.addEventListener('touchstart',e=>{const t=e.touches;if(t.length==2){clearTimeout(g?.t);g=null;const[x,y,d]=mid(t);if(!z&&!zoomAt(x,y,1))return;pin={d,x,y,v:{...z.v}};pan=null}else if(t.length==1&&e.target.tagName!='BUTTON'){down(t[0].clientX,t[0].clientY);if(z)pan={x:t[0].clientX,y:t[0].clientY,v:{...z.v}}}},{passive:true});
+ box.addEventListener('touchstart',e=>{const t=e.touches;if(t.length==2){clearTimeout(g?.t);if(g?.turn)drop(g,true);g=null;const[x,y,d]=mid(t);if(!z&&!zoomAt(x,y,1))return;pin={d,x,y,v:{...z.v}};pan=null}else if(t.length==1&&e.target.tagName!='BUTTON'){down(t[0].clientX,t[0].clientY);if(z)pan={x:t[0].clientX,y:t[0].clientY,v:{...z.v}}}},{passive:true});
  box.addEventListener('touchmove',e=>{const t=e.touches;if(pin&&t.length>1){e.preventDefault();const[x,y,d]=mid(t);zset(about(pin.v,pin.x,pin.y,d/pin.d,x-pin.x,y-pin.y));return}
-  if(g&&move(t[0].clientX,t[0].clientY)){e.preventDefault();return}if(z&&pan){e.preventDefault();zset({...pan.v,offsetX:pan.v.offsetX+t[0].clientX-pan.x,offsetY:pan.v.offsetY+t[0].clientY-pan.y})}},{passive:false});
+  if(g&&move(t[0].clientX,t[0].clientY)){e.preventDefault();return}if(swipe(t[0].clientX,t[0].clientY,e))return;if(z&&pan){e.preventDefault();zset({...pan.v,offsetX:pan.v.offsetX+t[0].clientX-pan.x,offsetY:pan.v.offsetY+t[0].clientY-pan.y})}},{passive:false});
  box.addEventListener('touchend',e=>{if(pin){if(e.touches.length<2){pin=null;pan=null;g=null;if(z&&z.v.scale<z.v0.scale*1.06)unzoom()}return}pan=null;const t=e.changedTouches[0];if(e.target.tagName!='BUTTON'){if(g&&e.cancelable)e.preventDefault();up(t.clientX,t.clientY)}},{passive:false});
- box.addEventListener('touchcancel',()=>{clearTimeout(g?.t);g=pin=pan=null});
+ box.addEventListener('touchcancel',()=>{clearTimeout(g?.t);if(g?.turn)drop(g,true);g=pin=pan=null});
  box.addEventListener('mousedown',e=>{if(e.button||e.target.tagName=='BUTTON')return;if(z)pan={x:e.clientX,y:e.clientY,v:{...z.v}};down(e.clientX,e.clientY,true)});
  addEventListener('mousemove',e=>{if(!g)return;if(!move(e.clientX,e.clientY)&&z&&pan)zset({...pan.v,offsetX:pan.v.offsetX+e.clientX-pan.x,offsetY:pan.v.offsetY+e.clientY-pan.y})});
  addEventListener('mouseup',e=>{pan=null;up(e.clientX,e.clientY)});
  box.addEventListener('contextmenu',e=>e.preventDefault());
- box.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();if(!z&&(e.deltaY>0||!zoomAt(e.clientX,e.clientY,1)))return;zset(about(z.v,e.clientX,e.clientY,Math.exp(-e.deltaY*.006),0,0));if(z.v.scale<z.v0.scale*1.03)unzoom()},{passive:false});
+ let wh=0;box.addEventListener('wheel',e=>{if(!e.ctrlKey){if(!z&&Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>12&&Date.now()>wh){wh=Date.now()+700;turnTo(e.deltaX<0?1:-1)}return}e.preventDefault();if(!z&&(e.deltaY>0||!zoomAt(e.clientX,e.clientY,1)))return;zset(about(z.v,e.clientX,e.clientY,Math.exp(-e.deltaY*.006),0,0));if(z.v.scale<z.v0.scale*1.03)unzoom()},{passive:false});
 
  /* ---- enlarging: the page is drawn again at the new size, so the ink stays sharp */
  const about=(v,x,y,f,dx,dy)=>{const b=box.getBoundingClientRect(),s=Math.max(z.v0.scale*.96,Math.min(z.v0.scale*4,v.scale*f)),k=s/v.scale;x-=b.left;y-=b.top;return{scale:s,offsetX:x-(x-v.offsetX)*k+dx,offsetY:y-(y-v.offsetY)*k+dy}};
- function zoomAt(x,y,f){const h=shown().find(c=>{const r=c.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});if(!h)return false;const r=h.getBoundingClientRect(),b=box.getBoundingClientRect(),v={scale:h.view.scale,offsetX:r.left-b.left+h.view.offsetX,offsetY:r.top-b.top+h.view.offsetY};
+ function zoomAt(x,y,f){const h=front().find(c=>{const r=c.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});if(!h)return false;const r=h.getBoundingClientRect(),b=box.getBoundingClientRect(),v={scale:h.view.scale,offsetX:r.left-b.left+h.view.offsetX,offsetY:r.top-b.top+h.view.offsetY};
   z={c:h,v,v0:v};const k=DPR();Z.width=W*k;Z.height=H*k;Z.hidden=false;box.classList.add('zoomed');zset(f==1?v:about(v,x,y,f,0,0));on('zoom',true);return true}
  function zset(v){const p=z.c.p,cw=p.L.contentW*v.scale,ch=p.L.contentH*v.scale,m=8,c=(o,s,V)=>s+2*m<=V?(V-s)/2:Math.min(m,Math.max(V-s-m,o));
   if(v.scale>z.v0.scale*1.02)v={scale:v.scale,offsetX:c(v.offsetX,cw,W),offsetY:c(v.offsetY,ch,H)};z.v=v;if(!z.q){z.q=1;requestAnimationFrame(()=>{if(z){z.q=0;zdraw()}})}}
@@ -181,17 +204,22 @@ window.Mushaf=async(box,O={})=>{
  B.addEventListener('keydown',e=>{const d={ArrowLeft:1,PageDown:1,ArrowRight:-1,PageUp:-1}[e.key];if(d){e.preventDefault();api.turn(d)}else if(e.key=='Escape'){z?unzoom():pick(null)}});
  const theme=()=>{const t=THEMES[opt.theme];for(const k of['paper','desk','ink','head','foot','allah','name'])document.documentElement.style.setProperty('--m-'+k,t[k]);document.documentElement.dataset.mushaf=opt.theme};
  const api={get page(){return at},get two(){return two},get zoomed(){return!!z},opt,total:TOTAL,ours,theirs,unzoom,
-  go(n){n=Math.max(1,Math.min(TOTAL,n));if(z)unzoom();jump(n,false);on('page',at);if(hid)veils()},
-  turn(d){const i=Math.max(0,Math.min(sheets.length-1,idx(at)+d));if(i==idx(at))return;if(z)unzoom();at=first(i);B.scrollTo({left:-i*W,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});on('page',at);near();if(hid)veils()},
+  go(n){n=Math.max(1,Math.min(TOTAL,n));if(z)unzoom();jump(n);on('page',at);if(hid)veils();on('rest',at)},
+  turn:turnTo,
   async set(o){if(o.tajweed&&!tj)await needTj();Object.assign(opt,o);theme();if('spread'in o||'page'in o){if(z)unzoom();build();return}for(const[,p]of ready)paint(p);if('theme'in o){for(const c of shown())c.p.fitKey='';for(const c of shown())await show(c.parentNode,true);mark();now='';for(const[,p]of ready){p.rw=null;if(p.rh!=null){p.removeHighlight(p.rh);p.rh=null}}if(hid)veils();return}refresh()},
   select(k){pick(k?'ayah':null,k&&inAyah(k),{page:at})},clear(){pick(null)},follow,slots,/* where an ayah stands on the screen now */
-  rect(k){for(const c of shown()){const b=c.p.words.filter(w=>w.surah+':'+w.ayah==k).map(w=>c.p.wordBoundsView(w.index));if(b.length){const r=c.getBoundingClientRect(),v=c.view,X=x=>r.left+v.offsetX+v.scale*x,Y=y=>r.top+v.offsetY+v.scale*y;return{left:X(Math.min(...b.map(x=>x.x0))),right:X(Math.max(...b.map(x=>x.x1))),top:Y(Math.min(...b.map(x=>x.y0))),bottom:Y(Math.max(...b.map(x=>x.y1)))}}}return null},shows:n=>n==at||(two&&n==at+1),get legend(){return tj?.header.legend.map(g=>({...g,color:tjInk(g.color)}))},needTajweed:needTj,
+  rect(k){for(const c of front()){const b=c.p.words.filter(w=>w.surah+':'+w.ayah==k).map(w=>c.p.wordBoundsView(w.index));if(b.length){const r=c.getBoundingClientRect(),v=c.view,X=x=>r.left+v.offsetX+v.scale*x,Y=y=>r.top+v.offsetY+v.scale*y;return{left:X(Math.min(...b.map(x=>x.x0))),right:X(Math.max(...b.map(x=>x.x1))),top:Y(Math.min(...b.map(x=>x.y0))),bottom:Y(Math.max(...b.map(x=>x.y1)))}}}return null},shows:n=>n==at||(two&&n==at+1),/* where the first line of what is chosen, or of the word being recited, stands on the screen now */
+  spot(what){const f=front();for(const c of f){const p=c.p,ws=what=='now'?p.words.filter(w=>p.rw&&(p.rw.endsWith(':')?w.surah+':'+w.ayah+':'==p.rw:w.surah+':'+w.ayah+':'+w.word==p.rw)):sel?wordsOf(p,sel):[];if(!ws.length)continue;const l=ws.filter(w=>w.line==ws[0].line).map(w=>p.wordBoundsView(w.index)),a=ws.map(w=>p.wordBoundsView(w.index)),r=c.getBoundingClientRect(),v=c.view,X=x=>r.left+v.offsetX+v.scale*x,Y=y=>r.top+v.offsetY+v.scale*y;return{left:X(Math.min(...l.map(x=>x.x0))),right:X(Math.max(...l.map(x=>x.x1))),top:Y(Math.min(...l.map(x=>x.y0))),bottom:Y(Math.max(...a.map(x=>x.y1)))}}return null},
+  get legend(){return tj?.header.legend.map(g=>({...g,color:tjInk(g.color)}))},needTajweed:needTj,
   ayahs:()=>[...new Set(open2().flatMap(p=>p.words.map(w=>w.surah+':'+w.ayah)))],
   /* hide('page') every page as it opens · hide('sel') what is chosen · hide(null) ends it */
   hide(k){hid=k?{keys:k=='sel'&&sel?new Set(sel.keys):null,open:new Set(),cue:0}:null;if(k)pick(null);veils()},
+  /* the last thing opened is covered again */
+  back(all){if(!hid||!hid.open.size)return;const L=[...hid.open],x=L.at(-1),k=x.replace(/:\d+$/,'');for(let i=L.length;i--;){if(i<L.length-1&&!(all&&L[i].replace(/:\d+$/,'')==k))break;hid.open.delete(L[i])}veils()},
+  revealAyah(){if(!hid)return;const L=open2().flatMap(p=>p.words.filter(dark)),f=L[0];if(f)L.filter(w=>w.surah==f.surah&&w.ayah==f.ayah).forEach(w=>hid.open.add(id(w)));veils()},
   reveal(n){if(!hid)return;const L=open2().flatMap(p=>p.words.filter(dark));L.slice(0,n).forEach(w=>hid.open.add(id(w)));veils()},
   cover(){if(hid){hid.open.clear();veils()}},cue(n){if(hid){hid.cue=n;veils()}},get hiding(){return!!hid},
   /* for tests: every page's boxes, and what is ready */
-  _:{ready,engine,orn,hit,shown,boxOf:(n,k)=>{const c=shown().find(c=>c.p.n==n),w=c.p.words.find(w=>w.surah+':'+w.ayah+':'+w.word==k),b=c.p.wordBoundsView(w.index),r=c.getBoundingClientRect();return[r.left+c.view.offsetX+c.view.scale*(b.x0+b.x1)/2,r.top+c.view.offsetY+c.view.scale*(b.y0+b.y1)/2]}}};
+  _:{ready,engine,orn,hit,shown,front,markOf:k=>{for(const c of front())for(const d of c.p.ayahMarksView())if(d.surah+':'+d.ayah==k){const r=c.getBoundingClientRect();return[r.left+c.view.offsetX+c.view.scale*d.cx,r.top+c.view.offsetY+c.view.scale*d.cy]}},get turning(){return T?.t},boxOf:(n,k)=>{const c=shown().find(c=>c.p.n==n),w=c.p.words.find(w=>w.surah+':'+w.ayah+':'+w.word==k),b=c.p.wordBoundsView(w.index),r=c.getBoundingClientRect();return[r.left+c.view.offsetX+c.view.scale*(b.x0+b.x1)/2,r.top+c.view.offsetY+c.view.scale*(b.y0+b.y1)/2]}}};
  theme();build();await load(at).catch(()=>{});return api};
 }
