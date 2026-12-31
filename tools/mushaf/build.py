@@ -1,3 +1,4 @@
+import sys;sys.path.insert(0,"/tmp/s2");import ornsvg as O
 import json,sqlite3,glob,base64
 from collections import defaultdict
 PG=[1,2,3,4,21,22,121,122,175,176,187,188,603,604]
@@ -35,22 +36,21 @@ for p in PG:
           q=api[prev[k]] if prev[k] else None
           if q is None or q['rub_el_hizb_number']!=v['rub_el_hizb_number']:
             r=(v['rub_el_hizb_number']-1)%4;hz=v['hizb_number']
-            if q is None or q['juz_number']!=v['juz_number']: m=[['الجزء '+ar(v['juz_number']),'الحزب '+ar(hz)],1,f"ญุซ {v['juz_number']} ฮิซบ์ {hz}"]
-            elif r==0: m=[['الحزب',ar(hz)],1,f'ฮิซบ์ {hz}']
-            else: m=[[['','ربع','نصف','ثلاثة أرباع'][r],'الحزب',ar(hz)],0,f"{['','1/4','1/2','3/4'][r]} ฮิซบ์ {hz}"]
+            if q is None or q['juz_number']!=v['juz_number']: m=[O.mark('juz',{'juz':v['juz_number'],'hizb':hz}),f"ญุซ {v['juz_number']} ฮิซบ์ {hz}"]
+            elif r==0: m=[O.mark('hizb',{'hizb':hz}),f'ฮิซบ์ {hz}']
+            else: m=[O.mark(['','rubu_al_hizb','nisf_al_hizb','thalathat_arba_al_hizb'][r],{'hizb':hz}),f"{['','1/4','1/2','3/4'][r]} ฮิซบ์ {hz}"]
             if p>1: M.append([ln-1]+m)
-        if end and k in saj: M.append([ln-1,['سجدة'],0,'สัจญ์ดะฮ์'])
+        if end and k in saj: M.append([ln-1,O.mark('sajdah',{}),'สัจญ์ดะฮ์'])
       L.append({'t':'a','c':c,'w':ws})
   fk=[w[0] for l in L if l['t']=='a' for w in l['w']][0]
   from fontTools.ttLib import TTFont
   t=TTFont(f'/tmp/v/p{p}.woff2');cm=t.getBestCmap();mw=max(sum(t['hmtx'][cm[ord(c)]][0] for w in l['w'] for c in w[3]) for l in L if l['t']=='a')/2500
   k=round(min(16.19/mw,1.03),4) if p>2 else 1
   ss=[first]+[l['s'] for l in L if l['t']=='s' and l['s']!=first]
-  pages.append({'p':p,'ss':ss,'k':k,'j':api[fk]['juz_number'],'s':first,'l':L,'m':M})
-  print(p,'juz',pages[-1]['j'],'surah',first,'lines',len(L),[x[0:1]+x[3:] for x in M])
-import sys;sys.path.insert(0,'/tmp/s2');from ornsvg import orn
-(bv,bb),(mv,mm)=orn();DF='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="o-ban">'+bb+'</g><g id="o-mk">'+mm+'</g></defs></svg>'
+  pages.append({'p':p,'n':O.page_no(p),'ss':ss,'k':k,'j':api[fk]['juz_number'],'s':first,'l':L,'m':M})
+  print(p,'juz',pages[-1]['j'],'surah',first,'lines',len(L),[x[0:1]+x[2:] for x in M])
+import sys;sys.path.insert(0,'/tmp/s2');import ornsvg as O
 bas=[W[i]['text'] for i in range(1,5)]
 D={'pages':pages,'bas':bas,'sur':[None]+meta['sur'] if len(meta['sur'])==114 else meta['sur']}
-h=open('/tmp/s2/tpl2.html').read().replace('/*FONTS*/',css).replace('/*DEFS*/',json.dumps(DF)).replace('/*DATA*/',json.dumps(D,ensure_ascii=False,separators=(',',':')))
-open('/tmp/s2/mushaf-sample.html','w').write(h);print(len(h)//1024,'KB',D['sur'][1])
+h=open('/tmp/s2/tpl2.html').read().replace('/*FONTS*/',css).replace('/*DEFS*/',json.dumps(O.defs(sorted({int(w[0].split(':')[1]) for P in pages for l in P['l'] if l['t']=='a' for w in l['w']}),sys.argv[1] if len(sys.argv)>1 else 'sage'))).replace('/*DATA*/',json.dumps(D,ensure_ascii=False,separators=(',',':')))
+open(sys.argv[2] if len(sys.argv)>2 else '/tmp/s2/mushaf-sample.html','w').write(h);print(len(h)//1024,'KB',D['sur'][1])
