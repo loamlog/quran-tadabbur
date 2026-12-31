@@ -15,6 +15,7 @@ import json,re,glob,sys,os
 SRC=dict(Q='อัลกุรฏุบีย์',T='อิบนุตัยมียะฮ์',K='อิบนุกะษีร',S='อัซเซียะอ์ดีย์',J='อิบนุญุซัยย์',A='อัลอาลูซีย์',B='อัลบิกออีย์',R='อัฏเฏาะบะรีย์',U='อิบนุอาชูร',G='อัลบะเฆาะวีย์',M='อิบนุลก็อยยิม',Y='อิบนุอะฏียะฮ์',N='อัชชันกีฏีย์',W='อัชเชากานีย์')
 CODE={'@':'อัลลอฮ์','~':'อัลกุรอาน','^':'อายะฮ์','&':'ผู้ทรงสูงส่ง','*':'ผู้ทรงมหาบริสุทธิ์'}
 def X(s):
+    s=re.sub('ศ็อลลัลลอฮุ ?อะลัยฮิ ?วะ ?ซัลลัม','ﷺ',s)
     s=s.replace(' * ',' \u2055 ')
     for a,b in CODE.items(): s=s.replace(a,b)
     return s.replace('\u2055','*').strip()
@@ -58,6 +59,49 @@ for f in sorted(glob.glob('src/tr/*.txt')):
                 a,b=int(m[2]),int(m[3] or m[2])
                 if b<a or any(f'{m[1]}:{i}' not in keys for i in range(a,b+1)): err.append((at,'ayah not near this page',z[0]))
         else: c[k].append(X(r))
+# Arabic of the technical terms, from tools/terms.txt: Thai as written in src/tr never changes, only what readers see
+PT={};WT={}
+for n,l in enumerate(open('tools/terms.txt',encoding='utf-8'),1):
+    l=l.rstrip('\n')
+    if not l or l[0]=='#': continue
+    z=[y.strip() for y in l[2:].split('=')]
+    if l[0]=='(' and len(z)==2: PT[z[0]]=z[1]
+    elif l[0]=='w' and len(z) in(2,3): WT[z[0]]=(z[1],z[1],z[2:])
+    elif l[0]=='t' and len(z) in(3,4): WT[z[0]]=(z[2],z[1]+' '+z[2],z[3:])
+    else: err.append((f'terms.txt:{n}','unknown line',l))
+WR=re.compile('|'.join(map(re.escape,sorted(WT,key=len,reverse=True))) or '$^')
+PR=re.compile(r'(\([^()]*\)|“[^”]*”|\[[^\]]*\])')
+unk={}
+def ar(p,x):
+    page=set()
+    def go(t,item,words=1):
+        def par(m):
+            k=m[1].strip()
+            if k in PT:
+                page.add(PT[k])
+                if PT[k] in item: return m[0]
+                item.add(PT[k]);return f'({k} {PT[k]})'
+            if len(k)<20 and re.search('[ฮอ]์|ศ็|[ฎฏ]',k) and not re.search('อัลลอฮ์|อายะฮ์|มักกะฮ์|ยะอ์กูบ|[\u0600-\u06ff]',k): unk.setdefault(k,p)
+            return m[0]
+        t=re.sub(r'\(([^()]*)\)',par,t)
+        if not words: return t
+        o=PR.split(t)
+        for i in range(0,len(o),2):
+            nxt=o[i+1] if i+1<len(o) else ''
+            def w(m):
+                a,s,no=WT[m[0]]
+                if a in page or no and str(p) in no[0].split(','): return m[0]
+                e=m.string[m.end():]
+                if not e.strip() and nxt[:1]=='(': return m[0]
+                page.add(a);return f'{m[0]} ({s})'+('' if e[:1] in(' ','') else ' ')
+            o[i]=WR.sub(w,o[i])
+        return ''.join(o)
+    for v in x['v']: v[1]=go(v[1],set(),0)
+    page.clear()
+    for s in x['s']: item=set();s[0]=go(s[0],item);s[2]=go(s[2],item)
+    for g in 'ad': x[g]=[go(t,set()) for t in x[g]]
+for p,x in new.items(): ar(p,x)
+for k,p in unk.items(): print('note: page',p,'has a term without Arabic, add it to tools/terms.txt:',k)
 for p,x in new.items():
     n=(len(x['s']),len(x['a']),len(x['d']))
     if n!=(7,3,3): err.append((p,'need 7 s, 3 a, 3 d',n))
