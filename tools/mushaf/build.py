@@ -1,4 +1,5 @@
-import sys;sys.path.insert(0,"/tmp/s2");import ornsvg as O
+import sys;sys.path.insert(0,"/tmp/s2");import ornsvg as O,names as N
+NM=N.find()
 import json,sqlite3,glob,base64
 from collections import defaultdict
 PG=[1,2,3,4,21,22,121,122,175,176,187,188,603,604]
@@ -46,6 +47,10 @@ for p in PG:
   from fontTools.ttLib import TTFont
   t=TTFont(f'/tmp/v/p{p}.woff2');cm=t.getBestCmap();mw=max(sum(t['hmtx'][cm[ord(c)]][0] for w in l['w'] for c in w[3]) for l in L if l['t']=='a')/2500
   k=round(min(16.19/mw,1.03),4) if p>2 else 1
+  for l in L:
+    if l['t']=='a':
+      for w in l['w']:
+        if (w[0],w[1]) in NM: w.append(N.html(t,w[3],NM[w[0],w[1]]))
   ss=[first]+[l['s'] for l in L if l['t']=='s' and l['s']!=first]
   pages.append({'p':p,'n':O.page_no(p),'ss':ss,'k':k,'j':api[fk]['juz_number'],'s':first,'l':L,'m':M})
   print(p,'juz',pages[-1]['j'],'surah',first,'lines',len(L),[x[0:1]+x[2:] for x in M])

@@ -26,12 +26,13 @@ def mark(kind,n):
   sx,sy,sw,sh=1.9563,40.3613,21.6782,19.2774;k=min(sw*.86/w,sh*.9/h,.93)
   return f'<svg viewBox="0 0 25.5907 100" aria-hidden="true"><use href="#o-mg"/><g transform="translate({sx+sw/2-w*k/2:.3f} {sy+sh/2-h*k/2:.3f}) scale({k:.4f})">{b}</g></svg>'
 def number(n):
-  s=read(f'ayah-numbers/{H}/number-{n:03}.svg');v=vb(s);k=min(8.6,43/v[2],27/v[3]);return f'<g id="n{n}" transform="translate({38.55-v[2]*k/2:.2f} {50.6-v[3]*k/2:.2f}) scale({k:.3f})">{body(s)}</g>'
+  s=read(f'ayah-numbers/{H}/number-{n:03}.svg');v=vb(s);k=min(100/17,43/v[2]);return f'<g id="n{n}" transform="translate({38.55-v[2]*k/2:.2f} {50.6-v[3]*k/2:.2f}) scale({k:.3f})">{body(s)}</g>'
 def defs(nums,V='sage'):
   h=body(read('surah-headers/warsh-kfqc-1440/color.svg'));f=body(read('margin-frames/warsh-kfqc-1440/color.svg'));m=body(read('ayah-markers/sousi-kfqc-1437/color.svg'))
   if V=='sage':
     h=ramp(tone(h,{'#fff':'#fffaf5','#ecd6dd':'#f7e6e4','#a6dbf9':'#cfdac6','#e9b1c2':'#e7b9bf','#b4b5b7':'#dcc8a8','#54bbf0':'#9fb597','#4c454a':'#8a5a63'}),'#c06f80','#e9a9b3')
     f=ramp(tone(f,{'#ffffff':'#fffaf5','#f5e4e9':'#f7e6e4','#e8afbf':'#e7b9bf','#d9d9d9':'#dcc8a8','#323235':'#8a5a63'}),'#c06f80','#e9a9b3')
   m=tone(m,{'#fff':'#fffaf5','#fcd0bf':'#f3cfcb','#edc3b4':'#e7b9bf','#013e70':'#b0606f','#6b6a6b':'#8a5a63'})
-  bas=body(read(f'basmalas/{H}/basmala.svg'))
+  bas=body(read(f'basmalas/{H}/basmala.svg'));d=re.search(r' d="([^"]+)"',bas).group(1);c=re.findall(r'M[^M]+',d);al={2,3,7,14,15,23,24,33}
+  bas=''.join(f'<path fill-rule="evenodd"{k} d="{"".join(x for i,x in enumerate(c) if (i in al)==q)}"/>' for k,q in(('',False),(' style="fill:var(--alc,currentColor)"',True)))
   return '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+''.join(f'<g id="o-{k}">{v}</g>' for k,v in(('ban',h),('mg',f),('mk',m),('bas',bas)))+''.join(map(number,nums))+'</defs></svg>'
