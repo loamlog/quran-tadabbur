@@ -60,6 +60,14 @@ with P() as p:
     g.mouse.move(b[0]+200,y);g.mouse.down();g.mouse.move(b[0]+420,y,steps=5);g.mouse.up();g.wait_for_timeout(200);return b
   b=stroke(500);k=1000/b[2];g.click('#fx');g.wait_for_timeout(1500);p1=__import__('json').loads(g.evaluate(N)['k589'])[1]['a84:6'];t('old strokes unchanged, a new one lies where the pen was',p1[:len(P0)]==P0 and abs(p1[-1][2]-(500-b[1])*k)<2 and abs(p1[-1][1]-200*k)<2,(p1[-1][:3],(500-b[1])*k))
   wr(g,'a84:6');g.wait_for_timeout(400);g.evaluate("document.querySelector('.wab')?document.querySelector('[data-wm=pen]').click():0");g.wait_for_timeout(400);h0=g.evaluate("document.querySelector('.wab').offsetHeight");g.evaluate("window.WH=0;document.querySelector('#fb').addEventListener('wheel',e=>WH+=e.deltaY,true)");g.mouse.move(400,600);g.mouse.wheel(0,2*h0+600);g.wait_for_timeout(500);dY=g.evaluate('WH')-h0;b=stroke(500);g.click('#fx');g.wait_for_timeout(1500);p2=__import__('json').loads(g.evaluate(N)['k589'])[1]['a84:6'];t('after scrolling too: the paper has moved, the strokes on it have not',p2[:len(p1)]==p1 and abs(p2[-1][2]-(500-b[1]+dY)*k)<3 and dY>100,(p2[-1][:3],(500-b[1]+dY)*k));c.close()
+  print('a long ayah above the writing')
+  for w,h in((390,780),(800,1230),(1230,800)):
+    c=ctx(w,h,touch=False);g=page(c,'#a2-282');wr(g,'a2:282');g.wait_for_selector('.wab.lg');g.click('[data-wm=type]');g.wait_for_timeout(400)
+    ta=g.evaluate("document.querySelector('.wta').getBoundingClientRect().top/innerHeight");g.click('[data-wm=pen]');g.wait_for_selector('.wab.lg');g.wait_for_timeout(300);tp=lambda:g.evaluate("document.querySelector('.wpp').getBoundingClientRect().top");t0=tp()
+    t(f'{w}x{h}: the paper begins in the upper part of the screen, typed or drawn',ta<.4 and t0/h<.4,(round(ta,2),round(t0/h,2)));t('whole words only',g.evaluate("(()=>{const a=document.querySelector('.pvw'),b=a.nextElementSibling.textContent.split(' '),q=a.firstChild.data.trim().split(' ');return q.length>5&&q.every((x,i)=>x==b[i])})()"))
+    b=stroke(int(h*.6));k=1000/b[2];g.click('.wab summary');g.wait_for_timeout(300);t('all of it on one touch, and a way back',g.is_visible('.wbk')and tp()>h*.55);g.click('.wbk');g.wait_for_timeout(300);t('back: the paper where it was',abs(tp()-t0)<1);g.click('#fx');g.wait_for_timeout(1500)
+    q=[v for v in(__import__('json').loads(z)[1] for z in g.evaluate(N).values()) if v and 'a2:282' in v][0]['a2:282'];t('the stroke lies where it was drawn',len(q)==1 and abs(q[0][2]-(int(h*.6)-b[1])*k)<2,q[0][:3])
+    wr(g,'a84:6') if False else None;c.close()
   for name,w,h in(('phone',390,780),('tablet upright',800,1230),('tablet on its side',1230,800)):
     print(name);c=ctx(w,h);g=page(c,'#a84-6');listen(g,'84:6');js(g,'#aset');g.wait_for_timeout(600);A={}
     for m in('listen','follow','mem'): opt(g,'m',m);g.wait_for_timeout(150);A[m]=g.evaluate(ROWS)
