@@ -1,0 +1,14 @@
+/* The drawn book, for the app and the trial page alike */
+:root{--m-paper:#fbf7ee;--m-desk:#ece4d6;--m-ink:#1c1916;--m-head:#a3606b;--m-foot:#75503f;--m-allah:#b03a52;--m-name:#3f7055}
+.mf{position:relative;overflow:hidden}
+.mf-b{position:absolute;inset:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x}.mf-b::-webkit-scrollbar{display:none}
+.mf-b section{padding:0;flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;contain:strict}
+.mf-p{position:relative;width:var(--pw);height:var(--ph);background:var(--m-paper);flex:none;overflow:hidden}
+.mf-p canvas{position:absolute;inset:0;width:100%;height:100%;animation:mf-in .22s ease-out}
+/* the fold: right pages (odd) bend on their left, left pages on their right */
+.mf-p::after{content:"";position:absolute;inset-block:0;width:8%;pointer-events:none}
+.mf-p.odd::after{left:0;background:linear-gradient(to right,rgb(96 64 50/.24),rgb(96 64 50/.11) 14%,rgb(96 64 50/.04) 45%,transparent)}.mf-p.even::after{right:0;background:linear-gradient(to left,rgb(96 64 50/.24),rgb(96 64 50/.11) 14%,rgb(96 64 50/.04) 45%,transparent)}
+.phone .mf-p::after{width:5%;opacity:.55}[data-mushaf=dark] .mf-p::after{opacity:1;filter:brightness(0)}
+.mf-p.bad{display:grid;place-items:center}.mf-p button{color:var(--m-head);padding:16px}
+.mf-z{position:absolute;inset:0;width:100%;height:100%;background:var(--m-paper);touch-action:none}.zoomed .mf-b{visibility:hidden}
+@keyframes mf-in{from{opacity:0}}

@@ -94,7 +94,7 @@ window.Mushaf=async(box,O={})=>{
   let h='';for(let i=1;i<=TOTAL;i+=two?2:1)h+=`<section>${[i,i+1].slice(0,two?2:1).map(n=>`<div class="mf-p ${n%2?'odd':'even'}" data-n="${n}" role="img" aria-label="หน้า ${n}"></div>`).join('')}</section>`;
   B.innerHTML=h;sheets=[...B.children];jump(at,false)}
  const idx=n=>two?(n-1)>>1:n-1,first=i=>two?i*2+1:i+1;
- function jump(n,soft){at=n;const i=idx(n);B.scrollTo({left:-i*W,behavior:soft?'smooth':'instant'});near()}
+ function jump(n,soft){const i=idx(n);at=first(i);B.scrollTo({left:-i*W,behavior:soft?'smooth':'instant'});near()}
  /* draw this opening and its neighbours, let the far ones go */
  async function near(){const i=idx(at);for(let d=0;d<sheets.length;d++)if(Math.abs(d-i)>1)sheets[d].querySelectorAll('canvas').forEach(c=>{c.width=c.height=0;c.remove()});
   for(const [n]of pages)if(Math.abs(idx(n)-i)>3){const p=pages.get(n);pages.delete(n);ready.delete(n);p.then(p=>p.free(),()=>{})}
@@ -184,7 +184,8 @@ window.Mushaf=async(box,O={})=>{
   go(n){n=Math.max(1,Math.min(TOTAL,n));if(z)unzoom();jump(n,false);on('page',at);if(hid)veils()},
   turn(d){const i=Math.max(0,Math.min(sheets.length-1,idx(at)+d));if(i==idx(at))return;if(z)unzoom();at=first(i);B.scrollTo({left:-i*W,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});on('page',at);near();if(hid)veils()},
   async set(o){if(o.tajweed&&!tj)await needTj();Object.assign(opt,o);theme();if('spread'in o||'page'in o){if(z)unzoom();build();return}for(const[,p]of ready)paint(p);if('theme'in o){for(const c of shown())c.p.fitKey='';for(const c of shown())await show(c.parentNode,true);mark();now='';for(const[,p]of ready){p.rw=null;if(p.rh!=null){p.removeHighlight(p.rh);p.rh=null}}if(hid)veils();return}refresh()},
-  select(k){pick(k?'ayah':null,k&&inAyah(k),{page:at})},clear(){pick(null)},follow,slots,shows:n=>n==at||(two&&n==at+1),get legend(){return tj?.header.legend.map(g=>({...g,color:tjInk(g.color)}))},needTajweed:needTj,
+  select(k){pick(k?'ayah':null,k&&inAyah(k),{page:at})},clear(){pick(null)},follow,slots,/* where an ayah stands on the screen now */
+  rect(k){for(const c of shown()){const b=c.p.words.filter(w=>w.surah+':'+w.ayah==k).map(w=>c.p.wordBoundsView(w.index));if(b.length){const r=c.getBoundingClientRect(),v=c.view,X=x=>r.left+v.offsetX+v.scale*x,Y=y=>r.top+v.offsetY+v.scale*y;return{left:X(Math.min(...b.map(x=>x.x0))),right:X(Math.max(...b.map(x=>x.x1))),top:Y(Math.min(...b.map(x=>x.y0))),bottom:Y(Math.max(...b.map(x=>x.y1)))}}}return null},shows:n=>n==at||(two&&n==at+1),get legend(){return tj?.header.legend.map(g=>({...g,color:tjInk(g.color)}))},needTajweed:needTj,
   ayahs:()=>[...new Set(open2().flatMap(p=>p.words.map(w=>w.surah+':'+w.ayah)))],
   /* hide('page') every page as it opens · hide('sel') what is chosen · hide(null) ends it */
   hide(k){hid=k?{keys:k=='sel'&&sel?new Set(sel.keys):null,open:new Set(),cue:0}:null;if(k)pick(null);veils()},

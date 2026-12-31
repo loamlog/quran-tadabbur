@@ -3,27 +3,14 @@
 <meta name="claude:search" content="A trial page of an interactive Madinah mushaf reader. The printed page is drawn as sharp vectors on cream paper with rose ornaments; the reader turns pages from right to left, taps a word for its Thai meaning, holds an ayah, enlarges with two fingers and colours the divine names.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="../icon.png"><meta name="theme-color" content="#ece4d6">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
+<link rel="stylesheet" href="book.css"><style>
 @font-face{font-family:QPC;src:url(../qpc.woff2) format("woff2");font-display:swap}
-:root{--m-paper:#fbf7ee;--m-desk:#ece4d6;--m-ink:#1c1916;--m-head:#a3606b;--m-foot:#75503f;--m-allah:#b03a52;--m-name:#3f7055;--soft:color-mix(in srgb,var(--m-ink) 62%,var(--m-desk));--hair:color-mix(in srgb,var(--m-ink) 13%,transparent)}
+:root{--soft:color-mix(in srgb,var(--m-ink) 62%,var(--m-desk));--hair:color-mix(in srgb,var(--m-ink) 13%,transparent)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--m-desk);color:var(--m-ink);font:16px/1.5 Anuphan,"Noto Sans Thai",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none}
 button,input{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--m-head);outline-offset:2px;border-radius:4px}.mf-b:focus-visible{outline:0}
-/* the book */
-.mf{position:relative;overflow:hidden}
-.mf-b{position:absolute;inset:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x}.mf-b::-webkit-scrollbar{display:none}
-.mf-b section{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;contain:strict}
-.mf-p{position:relative;width:var(--pw);height:var(--ph);background:var(--m-paper);flex:none;overflow:hidden}
-.mf-p canvas{position:absolute;inset:0;width:100%;height:100%;animation:in .22s ease-out}
-/* the fold: right pages (odd) bend on their left, left pages on their right */
-.mf-p::after{content:"";position:absolute;inset-block:0;width:8%;pointer-events:none}
-.mf-p.odd::after{left:0;background:linear-gradient(to right,rgb(96 64 50/.24),rgb(96 64 50/.11) 14%,rgb(96 64 50/.04) 45%,transparent)}.mf-p.even::after{right:0;background:linear-gradient(to left,rgb(96 64 50/.24),rgb(96 64 50/.11) 14%,rgb(96 64 50/.04) 45%,transparent)}
-.phone .mf-p::after{width:5%;opacity:.55}[data-mushaf=dark] .mf-p::after{opacity:1;filter:brightness(0)}
-.mf-p.bad{display:grid;place-items:center}.mf-p button{color:var(--m-head);padding:16px}
-.mf-z{position:absolute;inset:0;width:100%;height:100%;background:var(--m-paper);touch-action:none}.zoomed .mf-b{visibility:hidden}
-@keyframes in{from{opacity:0}}
 /* one line of words under the page; what was tapped takes its place, so the text is never covered */
 #bar{height:54px;padding:0 max(16px,calc(50vw - 380px));position:relative;color:var(--soft)}
 .phone-ui #bar{background:var(--m-paper)}
@@ -38,6 +25,7 @@ button,input{font:inherit;color:inherit;background:none;border:0;padding:0;borde
 #play>span,#left{flex:1}#go{width:44px;color:var(--m-head);padding:0!important;display:grid;place-items:center;margin-inline-start:-12px}#go svg{width:19px;height:19px;fill:currentColor}#go.busy{opacity:.4}
 #now{color:var(--m-ink);font-weight:600;font-variant-numeric:tabular-nums}#play .on,#hide .on{color:var(--m-head);font-weight:600}#off,#done{padding-inline-end:0!important}#next{color:var(--m-head);font-weight:600;padding-inline-start:0!important}#left{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 #say b{width:11px;height:11px;border-radius:50%;flex:none;margin-inline-end:-6px}
+@keyframes in{from{opacity:0}}
 /* sheets */
 .sh{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:color-mix(in srgb,#2b2118 22%,transparent);animation:in .16s}
 .sh>div{width:min(460px,100%);max-height:min(74vh,620px);background:var(--m-paper);border-radius:20px 20px 0 0;padding:20px 22px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;animation:up .24s cubic-bezier(.2,.8,.3,1)}
