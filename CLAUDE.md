@@ -16,6 +16,8 @@ Readers' notes live in their browser: localStorage `td-*` plus IndexedDB `td-not
 
 ## Files
 `data/acts.json` which ayah each practice and guidance belongs to, from the ayah the book prints after it; change only with `python3 tools/ties.py` after reading the picture, never by guess.
+`tools/terms.txt` the Arabic behind each technical term; `tools/build.py` puts it into `data/tr.json`, so never edit that file by hand
+`fonts/ar-*.woff2` Amiri (OFL), only for Arabic and ﷺ inside Thai text
 `data/` text and word data · `bk/0-60.json` book pages, ten each · `au/SSSAAA.mp3` recitation · `qpc.woff2` mushaf font
 
 Tafsir (field `m` in `data/q*.json`, version in `tf` of `data/meta.json`) is QuranEnc.com's `thai_mokhtasar`, word for word: never edit, respell or shorten it. Update only with `python3 tools/tafsir.py`, which stops if anything is missing; `new` asks for a newer version, `check` compares.
