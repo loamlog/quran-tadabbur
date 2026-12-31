@@ -75,8 +75,8 @@ window.Mushaf=async(box,O={})=>{
  /* two ways to set the page: 'mushaf' keeps the printed margin with its juz, hizb and sajdah marks; 'full' gives the room to the text. The text itself is the same drawing in both. */
  const full=()=>opt.page=='auto'?phone:opt.page=='full';
  function dress(p,phone){const t=THEMES[opt.theme],f=full();p.dress(orn,{surahHeader:BAND,ayahMark:RING,ayahMarkScale:O.ring||1.12,labels:f&&!phone?false:f?['surah_name','juz','page_number']:['surah_name','juz','page_number','margin_mark'],...(f?{}:{marginFrame:MARGIN}),lettering:LETTER,atBinding:!f&&p.n>2,colors:palette(t)})}
- const spec=(p,w,h,phone)=>{const f=full(),side=w*(phone?.022:f?.05:.02),fold=!f&&p.n>2?w*(phone?.012:.03):side,out=!f&&p.n>2?0:side;
-  return{viewportW:w,viewportH:h,surahFrames:false,padLeft:p.n%2?fold:out,padRight:p.n%2?out:fold,padTop:h*(phone?.012:f?.035:.022),padBottom:h*(phone?.012:f?.035:.02)}};
+ const spec=(p,w,h,phone)=>{const f=full(),side=w*(phone?.022:f?.042:.02),fold=!f&&p.n>2?w*(phone?.012:.03):side,out=!f&&p.n>2?0:side;
+  return{viewportW:w,viewportH:h,surahFrames:false,padLeft:p.n%2?fold:out,padRight:p.n%2?out:fold,padTop:h*(phone?.012:f?.018:.022),padBottom:h*(phone?.012:f?.018:.02)}};
  /* the marks in the margin: a little under the printed size so they stay out of the eye's way, in the middle of the margin, and never off the paper */
  function frames(p){const L=p.L,D=(p.dressLabels?.()||[]).filter(d=>d.label=='margin_mark');if(!D.length)return[];const u=v=>(v-L.offsetX)/L.scale,y=v=>(v-L.offsetY)/L.scale,left=u(D[0].x0)<100,edge=left?u(-L.fitX/L.fitScale):u((PW-L.fitX)/L.fitScale),text=left?7.2:335.5,room=Math.abs(text-edge),k=Math.min(.8,(room-(phone?8:19))/43);
   return D.map(d=>({x0:(u(d.x0)+u(d.x1))/2,x:(edge+text)/2-(left?-1:1)*1,y:(y(d.ink.y0)+y(d.ink.y1))/2,k,d:0}))}
@@ -86,22 +86,22 @@ window.Mushaf=async(box,O={})=>{
 
  /* ---- BOOK */
  box.classList.add('mf');box.innerHTML='<div class="mf-b" dir="rtl" tabindex="0" role="region" aria-label="มุศฮัฟ"></div><canvas class="mf-z" hidden></canvas>';
- const B=box.firstChild,Z=box.lastChild,secs=new Map();let two,phone,tall,W,H,PW,PH,at=O.page||1,N;
+ const B=box.firstChild,Z=box.lastChild,secs=new Map();let two,phone,tall,RIM=1,W,H,PW,PH,at=O.page||1,N;
  const DPR=()=>Math.min(3,Math.max(2,devicePixelRatio||1));
  function build(){W=box.clientWidth;H=box.clientHeight;/* a phone on its side: one page as wide as the screen, read by scrolling, for a whole page would be too small */tall=O.tall!==false&&H<440&&innerWidth>innerHeight;two=!tall&&(opt.spread=='two'||(opt.spread=='auto'&&W/H>1.12));phone=tall||!two&&W<600&&innerWidth<600;const R=full()?.655:.69;
   PW=phone?W:Math.min(two?W/2:W,H*R);if(!two&&PW>W*.93)PW=W;PH=two?Math.min(H,PW/R*1.04):H;if(!phone&&!two)PH=Math.min(H,PW/R*1.06);
   if(tall){PW=Math.round(Math.min(W,760,Math.max(470,H*1.62)));PH=Math.round(PW/.655)}box.classList.toggle('tall',tall);box.classList.toggle('two',two);box.classList.toggle('phone',phone);box.classList.toggle('full',full());box.style.setProperty('--pw',PW+'px');box.style.setProperty('--ph',PH+'px');
-  end(true);secs.clear();B.textContent='';N=two?TOTAL/2:TOTAL;jump(at)}
+  RIM=two?1:2;end(true);secs.clear();B.textContent='';N=two?TOTAL/2:TOTAL;jump(at)}
  const idx=n=>two?(n-1)>>1:n-1,first=i=>two?i*2+1:i+1;
- /* only this opening and its two neighbours exist; the neighbours lie drawn and unseen, ready to be turned to */
+ /* only this opening and its neighbours exist (two leaves on either side of a single page, so that quick turns never meet an empty one); they lie drawn and unseen */
  const sheet=i=>{if(i<0||i>=N)return null;let s=secs.get(i);if(!s){s=document.createElement('section');const n=first(i);s.innerHTML=`<div class="mf-i">${(two?[n,n+1]:[n]).map(n=>`<div class="mf-p ${n%2?'odd':'even'}" data-n="${n}" role="img" aria-label="หน้า ${n}"></div>`).join('')}</div>`;secs.set(i,s);B.append(s)}return s};
  const lay=()=>{const i=idx(at);sheet(i);for(const[k,s]of secs)s.className=k==i?'cur':''};
  function jump(n){end(true);at=first(idx(n));lay();if(tall)B.scrollTop=0;near()}
- async function near(){const i=idx(at);for(const[d,s]of secs)if(Math.abs(d-i)>1){s.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});s.remove();secs.delete(d)}
-  for(const [n]of pages)if(Math.abs(idx(n)-i)>3){const p=pages.get(n);pages.delete(n);ready.delete(n);p.then(p=>p.free(),()=>{})}
-  for(const d of[i,i+1,i-1]){const s=sheet(d);if(s)for(const e of s.firstChild.children)await show(e);if(idx(at)!=i)return}}
+ async function near(){const i=idx(at);for(const[d,s]of secs)if(Math.abs(d-i)>RIM){s.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});s.remove();secs.delete(d)}
+  for(const [n]of pages)if(Math.abs(idx(n)-i)>4){const p=pages.get(n);pages.delete(n);ready.delete(n);p.then(p=>p.free(),()=>{})}
+  for(const d of two?[i,i+1,i-1]:[i,i+1,i-1,i+2,i-2]){while(T)await new Promise(r=>setTimeout(r,40));if(idx(at)!=i)return;const s=sheet(d);if(s)for(const e of s.firstChild.children)await show(e);if(idx(at)!=i)return}}
  async function show(e,again){const n=+e.dataset.n;let c=e.querySelector('canvas');if(c&&!again&&c.p===ready.get(n))return;const w=W,s=PW;
-  try{const p=await load(n);if(!e.isConnected||w!=W||s!=PW||Math.abs(idx(n)-idx(at))>1)return;ready.set(n,p);p.rw=null;e.classList.remove('bad');e.querySelector('button')?.remove();if(!W)return;
+  try{const p=await load(n);if(!e.isConnected||w!=W||s!=PW||Math.abs(idx(n)-idx(at))>RIM)return;ready.set(n,p);p.rw=null;e.classList.remove('bad');e.querySelector('button')?.remove();if(!W)return;
    if(!c){c=document.createElement('canvas');e.append(c)}const k=DPR();const cw=Math.round(PW*k),ch=Math.round(PH*k);if(c.width!=cw||c.height!=ch){c.width=cw;c.height=ch}
    const key=[PW,PH,phone,opt.theme,opt.page].join();if(p.fitKey!=key){p.undress();p.L=p.layout(spec(p,PW,PH,phone));dress(p,phone);p.L=p.layout(spec(p,PW,PH,phone));p.fitKey=key}
    veil(p);c.p=p;c.view={scale:p.L.fitScale,offsetX:p.L.fitX,offsetY:p.L.fitY};redraw(c)
@@ -116,20 +116,20 @@ window.Mushaf=async(box,O={})=>{
  let T=null;const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  function begin(d){end(true);const i=idx(at),u=d>0?i:i-1,up=sheet(u),un=sheet(u+1);if(u<0||!un)return null;
   const f=document.createElement('div');f.className='mf-f';f.innerHTML='<i class="mf-s1"></i><div class="mf-c"><div class="mf-p '+(two?'odd':'mf-bk')+'"></div><i></i></div><i class="mf-s2"></i>';
-  const src=(two?un:up).firstChild.children[0].querySelector('canvas');if(src?.width){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);f.children[1].firstChild.append(c)}
-  up.className='cur up';un.className='cur';B.append(f);T={d,i,up,un,f,t:d>0?0:1,L:(W-(two?2*PW:PW))/2,y:tall?0:(H-PH)/2};f.style.cssText=`top:${T.y}px;height:${PH}px`;bend(T.t);return T}
+  const src=(two?un:up).firstChild.children[0].querySelector('canvas');if(src?.width){/* alone, the back is a faint shadow of the ink: a small copy is enough, and quick */const c=document.createElement('canvas'),k=two?1:.4;c.width=src.width*k;c.height=src.height*k;c.getContext('2d').drawImage(src,0,0,c.width,c.height);f.children[1].firstChild.append(c)}
+  up.className='cur up';un.className='cur';B.append(f);on('turn',d);T={d,i,up,un,f,t:d>0?0:1,L:(W-(two?2*PW:PW))/2,y:tall?0:(H-PH)/2};f.style.cssText=`top:${T.y}px;height:${PH}px`;bend(T.t);return T}
  function bend(t){const q=T;q.t=t=Math.max(0,Math.min(1,t));const d=PW*t,fold=q.L+d,k=Math.sin(Math.PI*Math.min(1,t*1.02)),x=(e,v)=>e.style.transform=`translate3d(${v}px,0,0)`,[s1,c,s2]=q.f.children;
   x(q.up,fold);x(q.up.firstChild,-fold);x(c,fold);x(c.firstChild,d-PW);c.lastChild.style.transform=`scaleX(${Math.max(.02,Math.min(1,d/PW))})`;c.lastChild.style.opacity=.35+.65*k;
   x(s1,fold-60);s1.style.opacity=k*.9;x(s2,fold+d);s2.style.opacity=k;if(!two)q.f.style.opacity=W>PW?Math.min(1,(1-t)*4):1}
  function run(to,ms,ease,done){const q=T,a=q.t,t0=performance.now();const f=n=>{if(T!=q)return;const p=Math.min(1,Math.max(0,(n-t0)/ms));bend(a+(to-a)*ease(p));p<1?q.raf=requestAnimationFrame(f):done()};q.raf=requestAnimationFrame(f)}
- function end(quick){const q=T;if(!q)return;T=null;cancelAnimationFrame(q.raf);q.f.remove();q.up.style.transform=q.up.firstChild.style.transform='';lay();if(q.gone){if(tall)B.scrollTo({top:0,behavior:quick?'instant':'smooth'});near();if(hid)veils();on('rest',at)}}
+ function end(quick){const q=T;if(!q)return;T=null;cancelAnimationFrame(q.raf);q.f.remove();q.up.style.transform=q.up.firstChild.style.transform='';lay();if(q.gone){if(tall)B.scrollTo({top:0,behavior:quick?'instant':'smooth'});near();if(hid)veils()}on('rest',at)}
  const out=p=>1-Math.pow(1-p,3),both=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
  /* the reader's place changes the moment the leaf is let go; the heavy work waits until it lies flat */
  function fall(go,ms,ease){const q=T;if(go){q.gone=true;at=first(q.i+q.d);on('page',at)}if(T==q)run((q.d>0)==go?1:0,ms,ease,()=>end())}
  function turnTo(d){const i=idx(at)+d;if(i<0||i>=N)return;if(z)unzoom();if(calm()||!begin(d)){at=first(i);lay();on('page',at);near();if(hid)veils();on('rest',at);return}fall(true,680,both)}
- function swipe(x,y,e){if(!g||g.hold||z||pin)return false;const dx=x-g.x,dy=y-g.y;if(!g.turn){if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.15)return false;const d=dx>0?1:-1;if(!begin(d)){g.turn=9;return false}g.turn=d;g.x1=x;g.v=0;g.tm=performance.now()}
-  if(g.turn==9||!T)return false;if(e?.cancelable)e.preventDefault();const n=performance.now(),dt=Math.max(1,n-g.tm);g.v=g.v*.6+(x-g.x1)/dt*.4;g.x1=x;g.tm=n;const w=PW*(two?2:1.35),p=(x-g.x-(g.turn>0?10:-10))/w;bend(g.turn>0?p:1+p);return true}
- function drop(q,cancel){if(!T)return;const v=performance.now()-q.tm>90?0:q.v*q.turn,far=q.turn>0?T.t:1-T.t,go=!cancel&&(v>.25||far>.33&&v>-.15);fall(go,Math.max(200,Math.min(520,(go?1-far:far)*(v>1?420:640))),out)}
+ function swipe(x,y,e){if(!g||g.hold||z||pin)return false;const dx=x-g.x,dy=y-g.y;if(!g.turn){if(Math.abs(dx)<7||Math.abs(dx)<Math.abs(dy)*(tall?1.3:.8))return false;const d=dx>0?1:-1;if(!begin(d)){g.turn=9;return false}g.turn=d;g.x1=x;g.v=0;g.tm=performance.now()}
+  if(g.turn==9||!T)return false;if(e?.cancelable)e.preventDefault();const n=performance.now(),dt=Math.max(1,n-g.tm);g.v=g.v*.6+(x-g.x1)/dt*.4;g.x1=x;g.tm=n;const w=PW*(two?2:1.35),p=(x-g.x-(g.turn>0?7:-7))/w;bend(g.turn>0?p:1+p);return true}
+ function drop(q,cancel){if(!T)return;const v=performance.now()-q.tm>90?0:q.v*q.turn,far=q.turn>0?T.t:1-T.t,go=!cancel&&(v>.12||far>.16&&v>-.12);fall(go,Math.max(200,Math.min(520,(go?1-far:far)*(v>1?420:640))),out)}
  new ResizeObserver(()=>{if(box.clientWidth!=W||box.clientHeight!=H){if(z)unzoom();build()}}).observe(box);
 
  /* ---- what is chosen: a band behind the words and nothing else, so nothing can move */
@@ -145,13 +145,16 @@ window.Mushaf=async(box,O={})=>{
  const same=(h,s)=>s&&s.kind=='word'&&(s.rule??null)===h.rule&&s.keys.has(h.w.surah+':'+h.w.ayah+':'+h.w.word);
  function tapWord(h){if(h&&api.tap?.(h.w.surah,h.w.ayah,h.w.word))return;if(hid)return api.hideTap?api.hideTap(h):h&&flip([h.w]);if(!h||same(h,sel))return pick(null);const k=h.w.surah+':'+h.w.ayah,m=ours(k,h.w.word);pick('word',h.p.words.filter(w=>w.surah==h.w.surah&&w.ayah==h.w.ayah&&theirs(k,m).includes(w.word)),{page:h.p.n,rule:h.rule})}
 
- /* ---- hiding: the ink goes clear and its place stays. hid={keys:null for whole pages, open: words shown again, cue: first words of an ayah left in sight} */
- let hid=null;const id=w=>w.surah+':'+w.ayah+':'+w.word,dark=w=>hid&&(!hid.keys||hid.keys.has(id(w)))&&!hid.open.has(id(w))&&w.word>hid.cue;
+ /* ---- hiding: the ink goes clear and its place stays. hid={keys:null for whole pages, open: words shown again, cue: first words of an ayah left in sight, a number or k=>number in our numbering} */
+ let hid=null;const id=w=>w.surah+':'+w.ayah+':'+w.word,dark=w=>hid&&(!hid.keys||hid.keys.has(id(w)))&&!hid.open.has(id(w))&&!led(w),led=w=>{const c=hid.cue;if(typeof c!='function')return w.word<=c;const k=w.surah+':'+w.ayah,n=hid.led[k]??=Math.max(0,...theirs(k,c(k)||0));return w.word<=n};
  const open2=()=>[at,...(two?[at+1]:[])].map(n=>ready.get(n)).filter(Boolean);
  function veil(p){p.unmask();if(p.nx!=null){p.removeHighlight(p.nx);p.nx=null}if(!hid)return;const I=p.words.filter(dark).map(w=>w.index);if(I.length)p.mask({target:2,words:I},'hide');
   const first=open2().flatMap(q=>q.words.filter(dark).map(w=>[q,w]))[0];if(first&&first[0]===p)p.nx=p.highlight({target:2,words:[first[1].index]},{mode:'band',band:THEMES[opt.theme].sel,height:'lineSpacing',padX:1.2,radius:2.5,ms:0})}
- function veils(){for(const[,p]of ready)veil(p);refresh();const V=open2().flatMap(p=>p.words.filter(w=>!hid?.keys||hid.keys.has(id(w))));on('hide',hid&&{left:V.filter(dark).length,all:V.length,cue:hid.cue})}
- function flip(ws){const o=ws.some(dark);for(const w of ws){if(w.word<=hid.cue)continue;o?hid.open.add(id(w)):hid.open.delete(id(w))}if(!o&&hid.keys)ws.forEach(w=>hid.keys.add(id(w)));veils()}
+ const told=()=>{const V=open2().flatMap(p=>p.words.filter(w=>!hid?.keys||hid.keys.has(id(w))));on('hide',hid&&{left:V.filter(dark).length,all:V.length,cue:hid.cue})};
+ function veils(){for(const[,p]of ready)veil(p);refresh();told()}
+ /* what the voice has passed comes back into sight, if the host asks for it */
+ function along(k,w){let n=0;const[s,a]=k.split(':').map(Number);for(const c of shown()){const L=c.p.words.filter(x=>x.surah==s&&x.ayah==a&&(!w||x.word<=w)&&dark(x));if(L.length){L.forEach(x=>hid.open.add(id(x)));n=1}}if(n){for(const c of front()){veil(c.p);redraw(c)}told()}}
+ function flip(ws){const o=ws.some(dark);for(const w of ws){if(led(w))continue;o?hid.open.add(id(w)):hid.open.delete(id(w))}if(!o&&hid.keys)ws.forEach(w=>hid.keys.add(id(w)));veils()}
 
  /* ---- following the recitation: a band behind the word (or the ayah), and the letter in its own ink */
  let now='';function follow(k,w,nth,all){const key=[k,w,nth].join();if(key==now)return true;const T=THEMES[opt.theme],[s,a]=(k||':').split(':').map(Number);let found=!k;
@@ -160,7 +163,7 @@ window.Mushaf=async(box,O={})=>{
    if(p.rl!=null){p.removeStyle(p.rl);p.rl=null;ch=true}
    if(ws.length){found=true;if(w&&nth){const l=letterOf(p,ws[0],nth,all);if(l){p.rl=p.style(l,T.letter,{layer:LAYER.TOP-1});ch=true}}}
    if(ch){redraw(c);if(z&&z.c==c){if(ws.length)keepIn(p,ws[0]);zdraw()}}}
-  now=found?key:'';return found}
+  now=found?key:'';if(found&&k&&hid&&api.along)along(k,w);return found}
  /* the timings number the letters of another spelling (tatweel counted, small waw and ya not). Checked on the whole Quran: the count agrees for 77,394 of 77,407 words; where it does not, no letter is marked. */
  const NJ='ٱاأإآدذرزوؤةىء',isL=c=>/\p{L}/u.test(c||'');
  const slots=t=>{const c=[...t],o=[],small=x=>x=='ۥ'||x=='ۦ',prev=i=>{while(--i>=0&&!isL(c[i]));return c[i]||''},more=i=>{while(++i<c.length)if(isL(c[i])&&!small(c[i]))return true;return false};
@@ -171,10 +174,10 @@ window.Mushaf=async(box,O={})=>{
  /* ---- fingers: tap a word · hold an ayah, go on dragging for a range · two fingers or a double tap to enlarge */
  let g=null,z=null,last=0,lx=0,ly=0;
  const span=(a,b)=>{const p=a.p.n<=b.p.n?[a,b]:[b,a];if(a.p===b.p&&a.w.index>b.w.index)p.reverse();const A=p[0],Q=p[1];return A.p===Q.p?A.p.words.slice(A.w.index,Q.w.index+1):[...A.p.words.slice(A.w.index),...Q.p.words.slice(0,Q.w.index+1)]};
- const down=(x,y,mouse)=>{g={x,y,mouse,t:setTimeout(()=>{if(!g||g.moved)return;const h=hit(x,y);if(!h)return;g.hold=h;navigator.vibrate?.(8);if(hid){g.done=true;flip(inAyah(h.w.surah+':'+h.w.ayah));return}pick('ayah',inAyah(h.w.surah+':'+h.w.ayah),{page:h.p.n})},380)}};
+ const down=(x,y,mouse)=>{g={x,y,mouse,t:setTimeout(()=>{if(!g||g.moved)return;const h=hit(x,y);if(!h)return;g.hold=h;navigator.vibrate?.(8);if(hid){g.done=true;flip(inAyah(h.w.surah+':'+h.w.ayah));return}pick('ayah',inAyah(h.w.surah+':'+h.w.ayah),{page:h.p.n})},450)}};
  const move=(x,y)=>{if(!g)return false;const far=Math.hypot(x-g.x,y-g.y)>9;if(g.mouse&&far&&!g.hold&&!z&&!hid)g.hold=hit(g.x,g.y);
   if(g.hold){if(far&&!g.done&&!hid){const h=hit(x,y);if(h&&h.w!==g.end){g.end=h.w;g.range=true;pick('range',span(g.hold,h),{page:g.hold.p.n})}}return true}
-  if(far){g.moved=true;clearTimeout(g.t)}return false};
+  if(Math.hypot(x-g.x,y-g.y)>6)clearTimeout(g.t);if(far)g.moved=true;return false};
  const up=(x,y)=>{if(!g)return;clearTimeout(g.t);const q=g;g=null;if(q.turn)return drop(q);if(q.hold||q.moved)return;const n=performance.now();
   if(n-last<300&&Math.hypot(x-lx,y-ly)<28&&!hid){last=0;pick(null);z?unzoom():zoomAt(x,y,2.1);return}last=n;lx=x;ly=y;const num=api.mark&&!hid&&!z&&markAt(x,y);if(num){last=0;return api.mark(num)}const h=hit(x,y);tapWord(h);if(!h)on('blank')};
  /* the ring with an ayah's number, a little wider than it is drawn */
@@ -215,12 +218,12 @@ window.Mushaf=async(box,O={})=>{
   get legend(){return tj?.header.legend.map(g=>({...g,color:tjInk(g.color)}))},needTajweed:needTj,
   ayahs:()=>[...new Set(open2().flatMap(p=>p.words.map(w=>w.surah+':'+w.ayah)))],
   /* hide('page') every page as it opens · hide('sel') what is chosen · hide(null) ends it */
-  hide(k){hid=k?{keys:k=='sel'&&sel?new Set(sel.keys):null,open:new Set(),cue:0}:null;if(k)pick(null);veils()},
+  hide(k){hid=k?{keys:k=='sel'&&sel?new Set(sel.keys):null,open:new Set(),cue:0,led:{}}:null;if(k)pick(null);veils()},
   /* the last thing opened is covered again */
   back(all){if(!hid||!hid.open.size)return;const L=[...hid.open],x=L.at(-1),k=x.replace(/:\d+$/,'');for(let i=L.length;i--;){if(i<L.length-1&&!(all&&L[i].replace(/:\d+$/,'')==k))break;hid.open.delete(L[i])}veils()},
   revealAyah(){if(!hid)return;const L=open2().flatMap(p=>p.words.filter(dark)),f=L[0];if(f)L.filter(w=>w.surah==f.surah&&w.ayah==f.ayah).forEach(w=>hid.open.add(id(w)));veils()},
   reveal(n){if(!hid)return;const L=open2().flatMap(p=>p.words.filter(dark));L.slice(0,n).forEach(w=>hid.open.add(id(w)));veils()},
-  cover(){if(hid){hid.open.clear();veils()}},cue(n){if(hid){hid.cue=n;veils()}},get hiding(){return!!hid},
+  cover(){if(hid){hid.open.clear();veils()}},cue(n){if(hid){hid.cue=n;hid.led={};veils()}},/* the ayah of the first word still hidden */get next(){const w=hid&&open2().flatMap(p=>p.words.filter(dark))[0];return w?w.surah+':'+w.ayah:''},get hiding(){return!!hid},
   /* for tests: every page's boxes, and what is ready */
   _:{ready,engine,orn,hit,shown,front,markOf:k=>{for(const c of front())for(const d of c.p.ayahMarksView())if(d.surah+':'+d.ayah==k){const r=c.getBoundingClientRect();return[r.left+c.view.offsetX+c.view.scale*d.cx,r.top+c.view.offsetY+c.view.scale*d.cy]}},get turning(){return T?.t},boxOf:(n,k)=>{const c=shown().find(c=>c.p.n==n),w=c.p.words.find(w=>w.surah+':'+w.ayah+':'+w.word==k),b=c.p.wordBoundsView(w.index),r=c.getBoundingClientRect();return[r.left+c.view.offsetX+c.view.scale*(b.x0+b.x1)/2,r.top+c.view.offsetY+c.view.scale*(b.y0+b.y1)/2]}}};
  theme();build();await load(at).catch(()=>{});return api};

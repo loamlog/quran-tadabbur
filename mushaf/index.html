@@ -83,7 +83,7 @@ $('go').onclick=()=>L.toggle();$('now').onclick=()=>L.back();$('off').onclick=()
 /* hiding */
 $('bh').onclick=()=>m.hide('page');$('ph').onclick=()=>m.hide('sel');$('next').onclick=()=>m.reveal(1);$('cue').onclick=()=>m.cue((hid.cue+1)%4);$('flip').onclick=()=>hid.left?m.reveal(1e4):m.cover();$('done').onclick=()=>m.hide(null);
 /* tajweed: Thai names for the printed legend, in its order */
-const RULE=['มัดด์จำเป็น 6 หะ\u2060เราะ\u2060กะฮ์','มัดด์วาญิบ 4 หรือ 5 หะ\u2060เราะ\u2060กะฮ์','มัดด์ญาอิซ 2 4 หรือ 6 หะ\u2060เราะ\u2060กะฮ์','มัดด์ 2 หะ\u2060เราะ\u2060กะฮ์','อิดฆอม และอักษรที่ไม่\u2060ออก\u2060เสียง','อิคฟาอ์ และที่ออกฆุนนะฮ์ 2 หะ\u2060เราะ\u2060กะฮ์','รออ์เสียงหนา','ก็อลเกาะละฮ์'];
+const RULE=['มัดลาซิม 6 หะ\u2060เราะ\u2060กะฮ์','มัดวาญิบ 4 หรือ 5 หะ\u2060เราะ\u2060กะฮ์','มัดญาอิซ 2 4 หรือ 6 หะ\u2060เราะ\u2060กะฮ์','มัด 2 หะ\u2060เราะ\u2060กะฮ์','อิดฆอม และอักษรที่ไม่\u2060ออก\u2060เสียง','อิคฟาอ์ และที่มีฆุน\u2060นะฮ์ 2 หะ\u2060เราะ\u2060กะฮ์','ตัฟคีมรออ์ (เสียงหนา)','ก็อลเกาะละฮ์'];
 async function legend(){try{await m.needTajweed()}catch{return toast('โหลดสีตัจวีดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่')}$('kl').innerHTML=m.legend.map((g,i)=>`<button data-i="${i}" aria-pressed="${!m.opt.tjOff.includes(i)}"><b style="background:${g.color}"></b><span>${RULE[i]}</span><q>${g.label.ar}</q></button>`).join('')}
 $('lg').onclick=async()=>{await legend();$('look').hidden=true;$('key').hidden=false;open='key'};
 $('kl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,O=m.opt.tjOff;await m.set({tajweed:1,tjOff:O.includes(i)?O.filter(x=>x!=i):[...O,i]});S.set={...m.opt};keep();document.body.classList.add('tj');legend()};
