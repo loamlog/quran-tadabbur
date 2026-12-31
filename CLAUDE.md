@@ -20,6 +20,8 @@ Readers' notes live in their browser: localStorage `td-*` plus IndexedDB `td-not
 `fonts/ar-*.woff2` Amiri (OFL), only for Arabic and ﷺ inside Thai text
 `data/` text and word data · `bk/0-60.json` book pages, ten each · `au/SSSAAA.mp3` recitation · `qpc.woff2` mushaf font
 
+`data/waqf.json` where Sheikh al-Husary stopped and went on: built from `waqf/` by `python3 tools/waqf.py`, never by hand or by guess; run it before every push to `main` (the source's terms: an app must follow its versions)
+
 Tafsir (field `m` in `data/q*.json`, version in `tf` of `data/meta.json`) is QuranEnc.com's `thai_mokhtasar`, word for word: never edit, respell or shorten it. Update only with `python3 tools/tafsir.py`, which stops if anything is missing; `new` asks for a newer version, `check` compares.
 
 ## App install

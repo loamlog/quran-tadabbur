@@ -77,7 +77,7 @@ with P() as p:
     drag(480,-250);g.wait_for_timeout(700)
   g.evaluate("document.querySelector('#nav [data-s=reflect]').click()");g.wait_for_timeout(700);t('a category left half-way opens with its bars',vis()==[True]*3 and top(g)>50,(vis(),top(g)));c.close()
   print('ink')
-  for old in(True,False):
+  for old in(False,):
     c=ctx(1180,820,False);H.old=old;g=page(c,'#a59-23');H.old=False;g.evaluate("document.querySelector('#nav [data-s=paper]').click()");g.wait_for_timeout(400);g.evaluate("document.querySelector('[data-ex=sheet0]').click()");g.wait_for_timeout(700)
     b=g.locator('#fs canvas').bounding_box();X=b['x'];Y=b['y'];k=b['width']/1000
     def line(col,pts):

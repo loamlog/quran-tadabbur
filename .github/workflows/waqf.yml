@@ -1,0 +1,24 @@
+# The source of the stopping places asks apps to follow its versions. Once a week: is there a newer one?
+# It never changes the site by itself: a new version that passes every check waits on the branch waqf-update, with an issue to say so.
+name: waqf
+on:
+  schedule: [{cron: '17 20 * * 5'}]
+  workflow_dispatch:
+permissions: {contents: write, issues: write}
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "data\ntools\nwaqf"}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python3 tools/waqf.py
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          git diff --quiet -- waqf data/waqf.json && exit 0
+          V=$(python3 -c "import json;print(json.load(open('waqf/sources.json'))['H']['version'])")
+          git switch -c waqf-update && git add waqf data/waqf.json
+          git -c user.name=waqf -c user.email=noreply@github.com commit -m "Stopping places $V"
+          git push -f origin waqf-update
+          gh issue create --title "Stopping places: version $V is ready to look at" --body "Branch waqf-update. All checks passed. Merge when accepted."

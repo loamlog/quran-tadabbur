@@ -1,7 +1,7 @@
 /* The mushaf reader. Quran Engine (quran.ws) draws the printed page; nothing here touches the text or moves a word.
    Layers: DATA (files) · PAGE (one drawn page) · BOOK (pages side by side, turning, zoom) · the host builds its own controls.
    const m=await Mushaf(box,{...}); m.go(548); m.select('59:23'); m.hide('page'); m.follow('59:23',8); m.on=(what,value)=>{}
-   Colours never share a meaning: ink = names or tajweed (one at a time) · sand band = chosen · rose band = being recited. */
+   Colours never share a meaning: ink = names or tajweed (one at a time) · sand band = chosen · rose band = being recited · violet shade = where a reciter stopped and what he read again. */
 {
 const {QvpEngine,CanvasRenderer,Sel,LAYER}=QVP;
 const here=document.currentScript.src.replace(/[^/]*$/,'');
@@ -12,11 +12,11 @@ const TOTAL=604;
 /* ---- colours: chosen by the owner, see docs/ROUND12.md */
 const BAND=75,RING=47,MARGIN=57,LETTER=76;                  /* Warsh 1440 · Sousi 1437 · Warsh margin frame · Hafs 1441 lettering */
 const THEMES={
- rose:{paper:'#fbf7ee',ink:'#1c1916',desk:'#ece4d6',head:'#a3606b',title:'#7a2f45',num:'#6d2d3c',foot:'#75503f',allah:'#b03a52',name:'#3f7055',sel:'#e9c46a4d',now:'#e08a9a4d',letter:'#c2185b',
+ rose:{paper:'#fbf7ee',ink:'#1c1916',desk:'#ece4d6',head:'#a3606b',title:'#7a2f45',num:'#6d2d3c',foot:'#75503f',allah:'#b03a52',name:'#3f7055',sel:'#e9c46a4d',now:'#e08a9a4d',letter:'#c2185b',stop:'#8468ad',
   orn:{paper:'#fffaf5',c:['#f7e6e4','#cfdac6','#e7b9bf','#dcc8a8','#9fb597','#8a5a63'],ring:['#f3cfcb','#e7b9bf','#b0606f','#8a5a63'],mg:['#fbecea','#dcc8a8','#e7b9bf','#c06f80','#8a5a63']}},
- sepia:{paper:'#f3e8d2',ink:'#2b2118',desk:'#e2d3b8',head:'#96584f',title:'#743342',num:'#6b3038',foot:'#6f4d38',allah:'#a8324a',name:'#37664c',sel:'#d9a4414d',now:'#cf6f7a47',letter:'#b01650',
+ sepia:{paper:'#f3e8d2',ink:'#2b2118',desk:'#e2d3b8',head:'#96584f',title:'#743342',num:'#6b3038',foot:'#6f4d38',allah:'#a8324a',name:'#37664c',sel:'#d9a4414d',now:'#cf6f7a47',letter:'#b01650',stop:'#7a5c9c',
   orn:{paper:'#f9efdc',c:['#f0dccb','#c9cfae','#dfae9f','#d3b98d','#96a67e','#815548'],ring:['#ecc7b4','#dfae9f','#a65a58','#815548'],mg:['#f3dccb','#d3b98d','#dfae9f','#b56a62','#815548']}},
- dark:{paper:'#1f1b19',ink:'#ebe2d6',desk:'#151210',head:'#c9929b',title:'#f0c9cd',num:'#f0d3d4',foot:'#b99a86',allah:'#f08ea0',name:'#97c9a6',sel:'#e9c46a33',now:'#e58a9b4a',letter:'#ff9db3',dark:true,
+ dark:{paper:'#1f1b19',ink:'#ebe2d6',desk:'#151210',head:'#c9929b',title:'#f0c9cd',num:'#f0d3d4',foot:'#b99a86',allah:'#f08ea0',name:'#97c9a6',sel:'#e9c46a33',now:'#e58a9b4a',letter:'#ff9db3',stop:'#bda3e6',dark:true,
   orn:{paper:'#2a2321',c:['#3d2c2d','#3c4637','#71464e','#6b5a40','#63775b','#c79aa0'],ring:['#4a3033','#71464e','#b5727e','#c79aa0'],mg:['#3d2c2d','#6b5a40','#71464e','#b5727e','#c79aa0']}}};
 const palette=t=>[[BAND,1,t.orn.paper],...t.orn.c.map((c,i)=>[BAND,i+2,c]),[RING,1,t.orn.paper],...t.orn.ring.map((c,i)=>[RING,i+2,c]),
  [LETTER,0,t.head]];
@@ -82,7 +82,24 @@ window.Mushaf=async(box,O={})=>{
   return D.map(d=>({x0:(u(d.x0)+u(d.x1))/2,x:(edge+text)/2-(left?-1:1)*1,y:(y(d.ink.y0)+y(d.ink.y1))/2,k,d:0}))}
  const place=(o,f)=>{const T=o.transform,k=f.k;return{...o,transform:[T[0]*k,T[1]*k,T[2]*k,T[3]*k,(T[4]-f.x0)*k+f.x,(T[5]-f.y)*k+f.y+f.d]}};
  function drawInto(p,canvas,view,dpr){const r=canvas.r||(canvas.r=new CanvasRenderer(canvas));p.tick(performance.now());r.draw(p,view,dpr);const t=THEMES[opt.theme],c=r.ctx;
-  for(const b of p.bas){r.setGroupTransform(c,p,view,b.line-1>=0?p.pathLine(b.path):0,dpr);c.fillStyle=t.ink;c.fill(b.s[0],'evenodd');c.fillStyle=opt.names&&!opt.tajweed?t.allah:t.ink;c.fill(b.s[1],'evenodd')}}
+  for(const b of p.bas){r.setGroupTransform(c,p,view,b.line-1>=0?p.pathLine(b.path):0,dpr);c.fillStyle=t.ink;c.fill(b.s[0],'evenodd');c.fillStyle=opt.names&&!opt.tajweed?t.allah:t.ink;c.fill(b.s[1],'evenodd')}
+  folds(p,c,view,dpr)}
+
+ /* ---- where the reciter stopped (data/waqf.json). Like a fold in the paper: a shade that ends sharply after the word he stopped at. Where he read again, the shade reaches back to the word he began from.
+    It is laid under the ink that is already drawn, never over it, and has no dot or stroke that could be taken for a mark of the script. Without WQ nothing at all is drawn.
+    One stop chosen: its words again are deep, what is read next up to the following stop is faint, and the other folds step back. */
+ let WQ=null,wp=null;
+ const wnext=(k,s)=>{const L=WQ?.w[k],i=L?L.findIndex(x=>x[0]==s):-1;return i<0?null:{k,stop:s,start:L[i][1],end:WQ.held.includes(k)?null:L[i+1]?.[0]??WQ.n[k]}};
+ const wbands=(p,k,a,b)=>{const I=[];for(let i=a;i<=b;i++)for(const x of theirs(k,i)){const j=p.wx[k]?.[x];if(j==null)return[];I.push(j)}return I.length?p.wordBandsView(I,{height:'lineSpacing',padX:0,padY:0}):[]};
+ const wgeo=p=>{const key=p.fitKey+WQ.v;if(p.wk==key)return p.wg;p.wk=key;p.wx={};for(const w of p.words)(p.wx[w.surah+':'+w.ayah]??={})[w.word]=w.index;p.wg=[];
+  for(const k in p.wx)for(const[s,b]of WQ.w[k]||[]){const e=wbands(p,k,s,s),q=wbands(p,k,Math.min(b,s),s);if(e.length&&q.length)p.wg.push({k,s,again:b<=s,e:e.at(-1),q})}return p.wg};
+ function folds(p,c,view,dpr){if(!WQ||hid)return;const G=wgeo(p),V=THEMES[opt.theme].stop,A=n=>V+Math.round(n*255).toString(16).padStart(2,'0'),D=THEMES[opt.theme].dark?1.35:1;
+  const box=(b,x0,x1,l,r,a)=>{const h=b.y1-b.y0;c.fillStyle=A(a*D);c.beginPath();c.roundRect(x0,b.y0+h*.1,x1-x0,h*.84,[l,r,r,l]);c.fill()};
+  c.save();c.globalCompositeOperation='destination-over';c.setTransform(dpr*view.scale,0,0,dpr*view.scale,dpr*view.offsetX,dpr*view.offsetY);
+  for(const g of G){const on=wp&&wp.k==g.k&&wp.stop==g.s,m=on?1.5:wp?.4:1,b=g.e,h=b.y1-b.y0,x=b.x0-1,F=c.createLinearGradient(x,0,x+11,0);F.addColorStop(0,A(.36*m*D));F.addColorStop(1,A(0));c.fillStyle=F;c.fillRect(x,b.y0+h*.1,11,h*.84);
+   if(g.again)g.q.forEach((b,i,q)=>{const z=i==q.length-1;box(b,z?x:b.x0,b.x1+.8,0,i?0:5,on?.27:.15*m)})}
+  if(wp?.end&&p.wx[wp.k]){const a=Math.max(wp.start,wp.stop+1);if(a<=wp.end)for(const b of wbands(p,wp.k,a,wp.end))box(b,b.x0,b.x1,0,0,.09)}
+  c.restore()}
 
  /* ---- BOOK */
  box.classList.add('mf');box.innerHTML='<div class="mf-b" dir="rtl" tabindex="0" role="region" aria-label="มุศฮัฟ"></div><canvas class="mf-z" hidden></canvas>';
@@ -135,7 +152,7 @@ window.Mushaf=async(box,O={})=>{
  /* ---- what is chosen: a band behind the words and nothing else, so nothing can move */
  let sel=null;
  const wordsOf=(p,s)=>s.keys?p.words.filter(w=>s.keys.has(w.surah+':'+w.ayah+':'+w.word)):[];
- function mark(){for(const [,p]of ready){if(p.hl!=null){p.removeHighlight(p.hl);p.hl=null}if(!sel)continue;const ws=wordsOf(p,sel);if(ws.length)p.hl=p.highlight({target:2,words:ws.map(w=>w.index)},{mode:'band',band:THEMES[opt.theme].sel,height:'lineSpacing',padX:1.6,radius:2.5,ms:0})}refresh();}
+ function mark(){for(const [,p]of ready){if(p.hl!=null){p.removeHighlight(p.hl);p.hl=null}if(!sel||wp&&sel.kind=='word')continue;const ws=wordsOf(p,sel);if(ws.length)p.hl=p.highlight({target:2,words:ws.map(w=>w.index)},{mode:'band',band:THEMES[opt.theme].sel,height:'lineSpacing',padX:1.6,radius:2.5,ms:0})}refresh();}
  const pick=(kind,ws,more)=>{sel=ws&&ws.length?{kind,keys:new Set(ws.map(w=>w.surah+':'+w.ayah+':'+w.word)),...more}:null;mark();
   on('select',sel&&{kind,ayah:ws[0].surah+':'+ws[0].ayah,to:ws.at(-1).surah+':'+ws.at(-1).ayah,word:ours(ws[0].surah+':'+ws[0].ayah,ws[0].word),count:ws.length,page:more?.page,rule:more?.rule,last:[ws.at(-1).surah,ws.at(-1).ayah,ws.at(-1).word],names:[...new Set(ws.flatMap(w=>(NM.names[w.surah+':'+w.ayah]||[]).filter(x=>x[0]==w.word).map(x=>x[1])))]})};
  const inAyah=k=>[...ready.values()].sort((a,b)=>a.n-b.n).flatMap(p=>p.words.filter(w=>w.surah+':'+w.ayah==k));
@@ -206,14 +223,15 @@ window.Mushaf=async(box,O={})=>{
 
  B.addEventListener('keydown',e=>{const d={ArrowLeft:1,PageDown:1,ArrowRight:-1,PageUp:-1}[e.key];if(d){e.preventDefault();api.turn(d)}else if(e.key=='Escape'){z?unzoom():pick(null)}});
  const theme=()=>{const t=THEMES[opt.theme];for(const k of['paper','desk','ink','head','foot','allah','name'])document.documentElement.style.setProperty('--m-'+k,t[k]);document.documentElement.dataset.mushaf=opt.theme};
- const api={get page(){return at},get two(){return two},get tall(){return tall},
+ const api={/* the stopping places: data, or null for none · one of them chosen by its word, in our numbering */
+  stops(d){WQ=d||null;wp=null;refresh()},stop(k,w){const n=k?wnext(k,w):null;if(n||wp){wp=n;mark()}return n},get page(){return at},get two(){return two},get tall(){return tall},
   /* sideways on a phone: bring an ayah, or the word being recited, into the window */
   into(k){if(!tall||T)return;const r=k=='now'?api.spot('now'):api.rect(k),b=box.getBoundingClientRect();if(!r)return;const y0=r.top-b.top,y1=r.bottom-b.top;if(y0<8||y1>H-14&&y0>H*.45||y0>H-60)B.scrollTo({top:B.scrollTop+y0-H*.2,behavior:calm()?'instant':'smooth'})},get zoomed(){return!!z},opt,total:TOTAL,ours,theirs,unzoom,
   go(n){n=Math.max(1,Math.min(TOTAL,n));if(z)unzoom();jump(n);on('page',at);if(hid)veils();on('rest',at)},
   turn:turnTo,
   async set(o){if(o.tajweed&&!tj)await needTj();Object.assign(opt,o);theme();if('spread'in o||'page'in o){if(z)unzoom();build();return}for(const[,p]of ready)paint(p);if('theme'in o){for(const c of shown())c.p.fitKey='';for(const c of shown())await show(c.parentNode,true);mark();now='';for(const[,p]of ready){p.rw=null;if(p.rh!=null){p.removeHighlight(p.rh);p.rh=null}}if(hid)veils();return}refresh()},
   select(k){pick(k?'ayah':null,k&&inAyah(k),{page:at})},clear(){pick(null)},follow,slots,/* where an ayah stands on the screen now */
-  rect(k){for(const c of front()){const b=c.p.words.filter(w=>w.surah+':'+w.ayah==k).map(w=>c.p.wordBoundsView(w.index));if(b.length){const r=c.getBoundingClientRect(),v=c.view,X=x=>r.left+v.offsetX+v.scale*x,Y=y=>r.top+v.offsetY+v.scale*y;return{left:X(Math.min(...b.map(x=>x.x0))),right:X(Math.max(...b.map(x=>x.x1))),top:Y(Math.min(...b.map(x=>x.y0))),bottom:Y(Math.max(...b.map(x=>x.y1)))}}}return null},shows:n=>n==at||(two&&n==at+1),/* where the first line of what is chosen, or of the word being recited, stands on the screen now */
+  rect(k){for(const c of front()){const b=c.p.words.filter(w=>w.surah+':'+w.ayah==k).map(w=>c.p.wordBoundsView(w.index));if(b.length){const r=c.getBoundingClientRect(),v=c.view,X=x=>r.left+v.offsetX+v.scale*x,Y=y=>r.top+v.offsetY+v.scale*y;return{left:X(Math.min(...b.map(x=>x.x0))),right:X(Math.max(...b.map(x=>x.x1))),top:Y(Math.min(...b.map(x=>x.y0))),bottom:Y(Math.max(...b.map(x=>x.y1)))}}}return null},wordRect(k,n){for(const c of front()){const b=c.p.words.filter(w=>w.surah+':'+w.ayah==k&&theirs(k,n).includes(w.word)).map(w=>c.p.wordBoundsView(w.index));if(b.length){const r=c.getBoundingClientRect(),v=c.view,X=x=>r.left+v.offsetX+v.scale*x,Y=y=>r.top+v.offsetY+v.scale*y;return{left:X(Math.min(...b.map(x=>x.x0))),right:X(Math.max(...b.map(x=>x.x1))),top:Y(Math.min(...b.map(x=>x.y0))),bottom:Y(Math.max(...b.map(x=>x.y1)))}}}return null},shows:n=>n==at||(two&&n==at+1),/* where the first line of what is chosen, or of the word being recited, stands on the screen now */
   spot(what){const f=front();for(const c of f){const p=c.p,ws=what=='now'?p.words.filter(w=>p.rw&&(p.rw.endsWith(':')?w.surah+':'+w.ayah+':'==p.rw:w.surah+':'+w.ayah+':'+w.word==p.rw)):sel?wordsOf(p,sel):[];if(!ws.length)continue;const l=ws.filter(w=>w.line==ws[0].line).map(w=>p.wordBoundsView(w.index)),a=ws.map(w=>p.wordBoundsView(w.index)),r=c.getBoundingClientRect(),v=c.view,X=x=>r.left+v.offsetX+v.scale*x,Y=y=>r.top+v.offsetY+v.scale*y;return{left:X(Math.min(...l.map(x=>x.x0))),right:X(Math.max(...l.map(x=>x.x1))),top:Y(Math.min(...l.map(x=>x.y0))),bottom:Y(Math.max(...a.map(x=>x.y1)))}}return null},
   get legend(){return tj?.header.legend.map(g=>({...g,color:tjInk(g.color)}))},needTajweed:needTj,
   ayahs:()=>[...new Set(open2().flatMap(p=>p.words.map(w=>w.surah+':'+w.ayah)))],
