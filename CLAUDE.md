@@ -21,6 +21,7 @@ Readers' notes live in their browser: localStorage `td-*` plus IndexedDB `td-not
 `data/` text and word data · `bk/0-60.json` book pages, ten each · `au/SSSAAA.mp3` recitation · `qpc.woff2` mushaf font
 
 `data/waqf.json` where Sheikh al-Husary stopped and went on: built from `waqf/` by `python3 tools/waqf.py`, never by hand or by guess; run it before every push to `main` (the source's terms: an app must follow its versions)
+`data/waqf-app.json` the few stops this app found itself, apart from the source's; add one only with the evidence written in `docs/waqf-check.md` (`tools/waqf_listen.py`)
 
 `data/ruku.json` where a matter (ruku', Tanzil CC BY) and a part (this app's own rule) begin: `python3 tools/ruku.py` · `fonts/surah.woff2` `mushaf/band.svg` copied outlines: `tools/mushaf/plates.*`
 
