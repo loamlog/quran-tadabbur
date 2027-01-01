@@ -1,7 +1,7 @@
 /* The mushaf reader. Quran Engine (quran.ws) draws the printed page; nothing here touches the text or moves a word.
    Layers: DATA (files) · PAGE (one drawn page) · BOOK (pages side by side, turning, zoom) · the host builds its own controls.
    const m=await Mushaf(box,{...}); m.go(548); m.select('59:23'); m.hide('page'); m.follow('59:23',8); m.on=(what,value)=>{}
-   Colours never share a meaning: ink = names or tajweed (one at a time) · sand band = chosen · rose band = being recited · violet shade = where a reciter stopped and what he read again. */
+   Colours never share a meaning: ink = names or tajweed (one at a time) · sage (cream) or yellow (sepia) band = chosen · rose band = being recited · violet shade = where a reciter stopped and what he read again. */
 {
 const {QvpEngine,CanvasRenderer,Sel,LAYER}=QVP;
 const here=document.currentScript.src.replace(/[^/]*$/,'');
@@ -12,10 +12,10 @@ const TOTAL=604;
 /* ---- colours: chosen by the owner, see docs/ROUND12.md */
 const BAND=75,RING=47,MARGIN=57,LETTER=76;                  /* Warsh 1440 · Sousi 1437 · Warsh margin frame · Hafs 1441 lettering */
 const THEMES={
- rose:{paper:'#fbf7ee',ink:'#1c1916',desk:'#ece4d6',head:'#a3606b',title:'#7a2f45',num:'#6d2d3c',foot:'#75503f',allah:'#b03a52',name:'#3f7055',sel:'#e9c46a4d',now:'#e08a9a4d',letter:'#c2185b',stop:'#8468ad',
+ rose:{paper:'#fbf7ee',ink:'#1c1916',desk:'#ece4d6',head:'#a3606b',title:'#7a2f45',num:'#6d2d3c',foot:'#75503f',allah:'#b03a52',name:'#3f7055',sel:'#a5bf864a',now:'#e08a9a4d',letter:'#c2185b',stop:'#8468ad',
   keep:{1:'#a04a5c',2:'#a85667',3:'#a04a5c',4:'#f3d9d6',5:'#fffaf5'},orn:{paper:'#fffaf5',c:['#f7e6e4','#cfdac6','#e7b9bf','#dcc8a8','#9fb597','#8a5a63'],ring:['#f3cfcb','#e7b9bf','#b0606f','#8a5a63'],mg:['#fbecea','#dcc8a8','#e7b9bf','#c06f80','#8a5a63']}},
- sepia:{paper:'#f3e8d2',ink:'#2b2118',desk:'#e2d3b8',head:'#96584f',title:'#743342',num:'#6b3038',foot:'#6f4d38',allah:'#a8324a',name:'#37664c',sel:'#d9a4414d',now:'#cf6f7a47',letter:'#b01650',stop:'#7a5c9c',
-  keep:{1:'#9c4657',2:'#a45263',3:'#9c4657',4:'#eed3bd',5:'#f9efdc'},orn:{paper:'#f9efdc',c:['#f0dccb','#c9cfae','#dfae9f','#d3b98d','#96a67e','#815548'],ring:['#ecc7b4','#dfae9f','#a65a58','#815548'],mg:['#f3dccb','#d3b98d','#dfae9f','#b56a62','#815548']}},
+ sepia:{paper:'#f4edde',ink:'#2b2118',desk:'#e6dccb',head:'#96584f',title:'#743342',num:'#6b3038',foot:'#6f4d38',allah:'#a8324a',name:'#37664c',sel:'#e6c25a45',now:'#cf6f7a47',letter:'#b01650',stop:'#7a5c9c',
+  keep:{1:'#9c4657',2:'#a45263',3:'#9c4657',4:'#eed3bd',5:'#faf4e6'},orn:{paper:'#faf4e6',c:['#f0dccb','#c9cfae','#dfae9f','#d3b98d','#96a67e','#815548'],ring:['#ecc7b4','#dfae9f','#a65a58','#815548'],mg:['#f3dccb','#d3b98d','#dfae9f','#b56a62','#815548']}},
  dark:{paper:'#1f1b19',ink:'#ebe2d6',desk:'#151210',head:'#c9929b',title:'#f0c9cd',num:'#f0d3d4',foot:'#b99a86',allah:'#f08ea0',name:'#97c9a6',sel:'#d6a56a38',now:'#e58a9b4a',letter:'#ff9db3',stop:'#8a6fc4',dark:true,
   keep:{1:'#e3a3ad',2:'#dc98a3',3:'#e3a3ad',4:'#8a4a56',5:'#3a1f24'},orn:{paper:'#2a2321',c:['#3d2c2d','#3c4637','#71464e','#6b5a40','#63775b','#c79aa0'],ring:['#4a3033','#71464e','#b5727e','#c79aa0'],mg:['#3d2c2d','#6b5a40','#71464e','#b5727e','#c79aa0']}}};
 const palette=t=>[[BAND,1,t.orn.paper],...t.orn.c.map((c,i)=>[BAND,i+2,c]),[RING,1,t.orn.paper],...t.orn.ring.map((c,i)=>[RING,i+2,c]),

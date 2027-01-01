@@ -1,0 +1,7 @@
+// Reads the topics (title, from, to, subs) and the Thai surah names out of the owner's own app, and checks that every ayah is covered: node tools/topics.js <clone of loamlog/juz-amma-tracker-plus>/index.html
+const fs=require('fs'),vm=require('vm');const s=fs.readFileSync(process.argv[2],'utf8');
+const cut=(a,o)=>{let i=s.indexOf(a);i=s.indexOf(o,i);let d=0,q='',j=i;for(;;j++){const c=s[j];if(q){if(c=='\\')j++;else if(c==q)q='';continue}if(c=="'"||c=='"'||c=='`'){q=c;continue}if(c=='/'&&s[j+1]=='/'){j=s.indexOf('\n',j);continue}if('{['.includes(c))d++;if('}]'.includes(c)&&!--d)break}return vm.runInNewContext('('+s.slice(i,j+1)+')')};
+const G=cut('const _DEFAULT_GROUPS=','{'),A=cut('const ALL_SURAHS =','[');const n=Object.fromEntries(A.map(x=>[x.n,x.ayah]));
+let top=0,sub=0,ss=0,bad=[],gap=[],miss=[];for(let k=1;k<=114;k++){const g=G[k];if(!g){miss.push(k);continue}let e=0;g.forEach(x=>{top++;if(x.f!=e+1)gap.push(k+':'+x.f+' after '+e);e=x.to;(x.subs||[]).forEach(y=>{sub++;if(y.f<x.f||y.to>x.to)bad.push(k+':'+y.f+'-'+y.to);(y.subs||[]).forEach(z=>ss++)})});if(e!=n[k])gap.push(k+' ends '+e+'/'+n[k])}
+console.log({surahs:Object.keys(G).length,miss,top,sub,ss,bad,gap:gap.length,gaps:gap.slice(0,40),names:A.length});console.log(JSON.stringify(G[2]).slice(0,900));console.log(JSON.stringify(G[12]).slice(0,700));
+const i=s.indexOf('const _DEFAULT_GROUPS=');console.log(A.slice(0,6).map(x=>x.name).join(' | '),'|',A.slice(-8).map(x=>x.name).join(' | '));
