@@ -1,0 +1,47 @@
+/* Comparing two ayat word by word. One engine for the browser and for tools/twin.js, which builds data/twin.json with it, so what is counted and what is shown can never differ.
+   It reads the words the notebook already has ([arabic, thai, root, kind, form]) and never changes a letter of them. Nothing here is a statement about meaning: it only says which words are the same, which are not, and where they stand. */
+(function(g){
+/* the word as it is pronounced alone: pause signs, tajweed signs and the small differences that come from the word next to it are left out */
+const clean=s=>s.replace(/[\u06d6-\u06de\u06e9\u06e2\u06ed\u06df\u06e0\u06e1\u0652\u0653\u0640\s]/g,'').replace(/^(.[\u064b-\u0650\u0670]*)\u0651/,'$1').replace(/[\u0657\u08f0]/g,'\u064b').replace(/[\u065e\u08f1]/g,'\u064c').replace(/[\u0656\u08f2]/g,'\u064d').replace(/\u06e5/g,'').replace(/\u06e6/g,'');
+const bare=s=>s.replace(/\u0670/g,'').replace(/[^\u0621-\u064a\u0671]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'');
+/* the last vowel may only be there to join the next word (هُمُ for هُمۡ): one without and one with it are the same word */
+const V=/[\u064b-\u0650]$/,sameV=(a,b)=>a==b||a.replace(V,'')==b.replace(V,'')&&(!V.test(a)||!V.test(b));
+/* spelling only: the small alif and the written one sound alike */
+const say=s=>s.replace(/\u064e?\u0670/g,'\u064eا').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي');
+const stem=b=>{const k=b.replace(/^[وف](?=...)/,'');const z=k.replace(/(كما|هما|كم|هم|هن|كن|نا|ها|ك|ه)$/,'');return z.length>2?z:k};
+const tok=w=>{const c=clean(w[0]),b=bare(w[0]);return{c,b,y:say(c),r:w[2]||'',k:b.replace(/^[وف](?=...)/,''),z:stem(b)}};
+/* 3 same word · 2.6 same letters, other vowels · 1.5 same root, or the same word but for a و / ف before it or a pronoun after it · 0 not the same */
+const like=(a,b)=>a.b&&a.b==b.b?(sameV(a.y,b.y)?3:2.6):sameV(a.y,b.y)?3:a.r&&a.r==b.r?1.5:a.k.length>2&&(a.k==b.k||a.z.length>2&&a.z==b.z)?1.5:0;
+/* the best way to lay one over the other, in order. Rare words pull harder than common ones, and words in a run harder than words alone */
+function align(A,B,idf){const n=A.length,m=B.length,S=Array.from({length:n+1},()=>new Float64Array(m+1)),T=Array.from({length:n+1},()=>new Uint8Array(m+1)),R=Array.from({length:n+1},()=>new Uint8Array(m+1));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const l=like(A[i-1],B[j-1]);let v=-1;if(l){const w=Math.min(idf(A[i-1].b),idf(B[j-1].b));v=S[i-1][j-1]+l*(.4+w/3)+(R[i-1][j-1]?1.5:0)}
+    const u=S[i-1][j],h=S[i][j-1];if(l&&v>=u&&v>=h){S[i][j]=v;T[i][j]=1;R[i][j]=1}else if(u>=h){S[i][j]=u;T[i][j]=2}else{S[i][j]=h;T[i][j]=3}}
+  const P=[];let i=n,j=m;while(i&&j){if(T[i][j]==1){P.push([i-1,j-1,like(A[i-1],B[j-1])]);i--;j--}else if(T[i][j]==2)i--;else j--}return P.reverse()}
+/* lone small words far from the rest are chance, not likeness: what stays is the run of matches that belong together */
+function core(P,A,B,idf){const L=[];let c=null;for(const p of P){if(c&&Math.max(p[0]-c.at(-1)[0],p[1]-c.at(-1)[1])<=7)c.push(p);else L.push(c=[p])}
+  const w=c=>c.reduce((s,[i,j,l],x)=>s+(l>=2.6?1:.35)*Math.min(idf(A[i].b),idf(B[j].b))+(x&&c[x-1][0]==i-1&&c[x-1][1]==j-1?.8:0),0);
+  const g=L.map(c=>[w(c),c]).filter(([s,c],_,a)=>c.length>1||a.length==1);if(!g.length)return{P:[],s:0};const top=Math.max(...g.map(x=>x[0]));const k=g.filter(([s,c])=>s>=Math.max(4,top*.18)||s==top);return{P:k.flatMap(x=>x[1]),s:k.reduce((n,x)=>n+x[0],0)}}
+/* parts said in the other order: a run left over on one side that stands elsewhere on the other */
+function moved(A,B,P,idf){const ua=new Set(A.map((_,i)=>i)),ub=new Set(B.map((_,i)=>i)),out=[];for(const p of P){ua.delete(p[0]);ub.delete(p[1])}
+  for(const i of [...ua]){if(!ua.has(i))continue;let best=null;for(const j of ub){let e=0;while(ua.has(i+e)&&ub.has(j+e)&&like(A[i+e],B[j+e])>=1.5)e++;if(e&&A.slice(i,i+e).some(t=>idf(t.b)>2.6)&&(!best||e>best[2]))best=[i,j,e]}
+    if(best&&(best[2]>1||idf(A[i].b)>3.2||like(A[i],B[best[1]])>=3&&A[i].b.length>2)){out.push(best);for(let x=0;x<best[2];x++){ua.delete(best[0]+x);ub.delete(best[1]+x)}}}return out}
+const PR=[['كم','هم'],['كم','نا'],['هم','نا'],['ك','ه'],['ها','ه']],tail=(a,b)=>{for(const[x,y]of PR){if(a.endsWith(x)&&b.endsWith(y)&&a.slice(0,-x.length)==b.slice(0,-y.length))return x+y;if(a.endsWith(y)&&b.endsWith(x)&&a.slice(0,-y.length)==b.slice(0,-x.length))return y+x}return''};
+/* a = words of one ayah, b = of the other. Answers:
+   ma mb  what each word is: 0 outside the shared part · 1 the same · 2 only here, or another word there · 3 same letters, other vowels · 4 same root, other form · 5 the same but elsewhere
+   to fro the word it stands against · D the places where they part: [a0,a1,b0,b1,kind] · span the shared part on each side · same how many words are the same · swap two pronouns change places · s the weight */
+function compare(aw,bw,idf,whole){const A=aw.map(tok),B=bw.map(tok);idf??=()=>4;const C=core(align(A,B,idf),A,B,idf),P=C.P,ma=Array(A.length).fill(0),mb=Array(B.length).fill(0),to=Array(A.length).fill(-1),fro=Array(B.length).fill(-1);
+  const out={ma,mb,to,fro,D:[],span:null,same:0,swap:0,move:0,s:C.s};if(!P.length)return out;
+  const M=moved(A,B,P,idf);let a0=P[0][0],a1=P.at(-1)[0]+1,b0=P[0][1],b1=P.at(-1)[1]+1;for(const[i,j,e]of M)if(i>=a0-6&&i+e<=a1+6&&j>=b0-6&&j+e<=b1+6){a0=Math.min(a0,i);a1=Math.max(a1,i+e);b0=Math.min(b0,j);b1=Math.max(b1,j+e);for(let x=0;x<e;x++){ma[i+x]=mb[j+x]=5;to[i+x]=j+x;fro[j+x]=i+x}out.move+=e}
+  /* a word or two that goes before or after belongs to the picture when the whole ayah is short */
+  if(whole||a0<=2&&b0<=2)a0=b0=0;if(whole||A.length-a1<=2&&B.length-b1<=2){a1=A.length;b1=B.length}
+  for(const[i,j,l]of P){ma[i]=mb[j]=l>=3?1:l>=2.6?3:4;to[i]=j;fro[j]=i;if(l>=3)out.same++}
+  for(let i=a0;i<a1;i++)if(!ma[i])ma[i]=2;for(let j=b0;j<b1;j++)if(!mb[j])mb[j]=2;out.span=[a0,a1,b0,b1];
+  /* the places where they part, in reading order of the first */
+  const Q=P.filter(p=>p[2]>=3);let i=a0,j=b0;const put=(x,y)=>{if(x>i||y>j){/* forms that answer each other one by one are told one by one */let s=[i,j];const z=P.filter(p=>p[2]<3&&p[0]>=i&&p[0]<x&&p[1]>=j&&p[1]<y);const cut=(u,v,k)=>{if(u>s[0]||v>s[1])out.D.push([s[0],u,s[1],v,k||(u==s[0]?'add':v==s[1]?'less':'other')]);s=[u,v]};for(const[u,v,l]of z){cut(u,v);cut(u+1,v+1,l>=2.6?'vowel':'form')}cut(x,y)}i=x;j=y};
+  for(const[x,y]of Q){put(x,y);i=x+1;j=y+1}put(a1,b1);
+  const t=P.filter(p=>p[2]<3).map(p=>tail(A[p[0]].b,B[p[1]].b)).filter(Boolean);out.swap=t.some(x=>t.includes(x.slice(x.length/2)+x.slice(0,x.length/2))&&x.slice(0,x.length/2)!=x.slice(x.length/2))?1:0;
+  return out}
+/* what may be said of a pair from the words alone */
+const dens=c=>c.ma.reduce((t,x)=>t+(x==1||x==3||x==5?1:x==4?.5:0),0)/((c.span[1]-c.span[0]+c.span[3]-c.span[2])/2);
+const kind=(c,n,m)=>!c.span?'':!c.D.length&&c.same==n&&n==m?'same':(c.swap||c.move)&&dens(c)>=.55?'order':!c.D.length?'part':c.D.length<=3&&c.span[1]-c.span[0]>=n*.7&&c.span[3]-c.span[2]>=m*.7?'near':'phrase';
+g.TwinCore={compare,kind,tok,bare,clean,like};if(typeof module!='undefined')module.exports=g.TwinCore})(typeof globalThis!='undefined'?globalThis:this);

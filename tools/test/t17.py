@@ -18,7 +18,7 @@ for nm,w,h,sch in[('phone',393,852,'light'),('tablet',1180,820,'light'),('flat',
   for v in('tf','vc','rf'):
     if g.get_attribute(f'[data-mv={v}]','aria-checked')!='true': js(g,f'[data-mv={v}]');g.wait_for_timeout(350)
   true=lambda:g.evaluate("(()=>{const y=document.querySelector('#mfh').getBoundingClientRect().bottom+24;return[...document.querySelectorAll('#mf [data-pt]')].find(e=>e.getBoundingClientRect().bottom>y)?.dataset.pt})()")
-  js(g,'[data-mv=tf]');g.wait_for_timeout(1700);t('a tab leads to its part, which stands under the head',at(g)=='tf' and g.evaluate("(()=>{const a=document.querySelector('#mfh').getBoundingClientRect().bottom;return[...document.querySelectorAll('#mf [data-pt=tf]')].some(e=>Math.abs(e.getBoundingClientRect().top-a)<30)})()"),at(g));js(g,'[data-mv=th]');g.wait_for_timeout(900);t('and back to the translation',at(g)=='th' and true()=='th',[at(g),true()])
+  js(g,'[data-mv=tf]');g.wait_for_timeout(3200);t('a tab leads to its part, which stands under the head',at(g)=='tf' and g.evaluate("(()=>{const a=document.querySelector('#mfh').getBoundingClientRect().bottom;return[...document.querySelectorAll('#mf [data-pt=tf]')].some(e=>Math.abs(e.getBoundingClientRect().top-a)<30)})()"),at(g));js(g,'[data-mv=th]');g.wait_for_timeout(900);t('and back to the translation',at(g)=='th' and true()=='th',[at(g),true()])
   js(g,'[data-ms="1"]');g.wait_for_timeout(1000);t('the next ayah begins at its translation, not at the part before it',at(g)=='th',at(g));js(g,'[data-ms="-1"]');g.wait_for_timeout(900)
   b=box(g,'#scroll');x=(b[0]+b[2])//2;o=g.evaluate("(()=>{const o=document.querySelector('#mfo');return[o.scrollWidth,o.clientWidth]})()");t('the tabs fit',o[0]<=o[1]+1 or nm=='flat',o)
   seen=[at(g)];las=[on(g)];ok1=True

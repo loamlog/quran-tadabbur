@@ -1,0 +1,18 @@
+/* data/twin.json against the notebook's own text, ayah by ayah and word by word. node tools/test/twin-data.js */
+const fs=require('fs'),p=require('path'),R=p.join(__dirname,'../..'),C=require(R+'/twin/core.js'),J=f=>JSON.parse(fs.readFileSync(p.join(R,f)));const A=[];for(let i=0;i<31;i++){const q=J(`data/q${i}.json`);for(const g in q)A.push(...q[g])}
+const o=k=>{const[s,v]=k.split(':').map(Number);return s*1000+v};A.sort((a,b)=>o(a.k)-o(b.k));const M=new Map(A.map(a=>[a.k,a])),D=J('data/twin.json'),idf=b=>D.idf[b]??7.6;let bad=0,ok=0;const t=(n,c,x='')=>{c?ok++:bad++;console.log(c?'  ok ':'FAIL ',n,c?'':x)};
+t('6236 ayat, each once',A.length==6236&&M.size==6236);
+const P=new Set;let miss=[],sym=[],cover=[],diff=[],kind=[],places=[],runs=[];for(const k in D.r)for(const r of D.r[k]){if(!M.has(k)||!M.has(r[0])||k==r[0])miss.push(k+r[0]);if(!D.r[r[0]]?.some(q=>q[0]==k))sym.push(k+' '+r[0]);if(r[5]!=null&&r[6]){const f=(z,n)=>{const[s,v]=z.split(':').map(Number);return s+':'+(v+n)};if(!M.has(f(k,-r[5]))||!M.has(f(r[0],r[6]-r[5]-1)))runs.push(k+r[0])}const key=o(k)<o(r[0])?k+'|'+r[0]:r[0]+'|'+k;if(P.has(key))continue;P.add(key);
+  const[x,y]=key.split('|'),a=M.get(x).w,b=M.get(y).w,c=C.compare(a,b,idf);if(!c.span){miss.push(key);continue}
+  /* every word of the shared part is either the same word on the other side, or inside one place of difference: nothing is lost and nothing is told twice */
+  const[a0,a1,b0,b1]=c.span,sa=Array(a.length).fill(0),sb=Array(b.length).fill(0);for(const d of c.D){for(let i=d[0];i<d[1];i++)sa[i]++;for(let j=d[2];j<d[3];j++)sb[j]++}for(let i=0;i<a.length;i++)if(c.ma[i]==1)sa[i]++;for(let j=0;j<b.length;j++)if(c.mb[j]==1)sb[j]++;
+  if(sa.some((v,i)=>v!=(i>=a0&&i<a1?1:0))||sb.some((v,j)=>v!=(j>=b0&&j<b1?1:0)))cover.push(key);
+  for(let i=0;i<a.length;i++)if(c.ma[i]==1&&C.bare(a[i][0])!=C.bare(b[c.to[i]][0])&&C.like(C.tok(a[i]),C.tok(b[c.to[i]]))<3)diff.push(key+'.'+i);
+  const same=a.length==b.length&&a.every((w,i)=>C.like(C.tok(w),C.tok(b[i]))>=3);if((D.r[x].find(r=>r[0]==y)||D.r[y].find(r=>r[0]==x))[1]=='s'!==same)kind.push(key)}
+t(P.size+' pairs, both ayat exist',!miss.length,miss.slice(0,4));t('words called the same are the same',!diff.length,diff.slice(0,4));t('every word of the shared part told exactly once',!cover.length,cover.slice(0,4));t('"the same throughout" only where it is',!kind.length,kind.slice(0,6));t('runs stay within their surahs',!runs.length,runs.slice(0,4));
+console.log('      one-sided (left out by the limit of 32 on the other side):',sym.length);
+/* the list people made, its numbers counted from 0; one from 1 would fit far fewer */
+const W=J('tools/twin-src/waqar.json');const fit=off=>{let n=0,all=0;for(const s in W)for(const e of W[s]){const S=[].concat(e.src.ayah);for(const m of e.muts){const T=[].concat(m.ayah);all++;const a=A[S[0]-off],b=A[T[0]-off];if(a&&b){const c=C.compare(a.w,b.w,idf);if(c.same>1)n++}}}return[n,all]};const z=fit(0),u=fit(1);t(`list: counted from 0 fits ${z}, from 1 ${u}`,z[0]/z[1]>.93&&u[0]/u[1]<.5);
+let inl=0,tot=0;for(const s in W)for(const e of W[s]){const S=[].concat(e.src.ayah);for(const m of e.muts){const T=[].concat(m.ayah),n=Math.max(S.length,T.length);for(let i=0;i<n;i++){const a=A[S[Math.min(i,S.length-1)]].k,b=A[T[Math.min(i,T.length-1)]].k;if(a==b)continue;tot++;if(D.r[a]?.some(r=>r[0]==b)||D.r[b]?.some(r=>r[0]==a))inl++}}}t(`list: ${inl} of ${tot} pairs are there, ranges ayah by ayah`,inl/tot>.97);
+for(const[a,b]of[['6:151','17:31'],['2:58','7:161'],['55:13','55:16'],['2:5','31:5'],['2:62','5:69'],['2:48','2:123'],['6:32','29:64'],['23:83','27:68'],['28:20','36:20'],['2:35','7:19']])t(`${a} ↔ ${b}`,D.r[a]?.some(r=>r[0]==b&&r[2]>=D.show));
+console.log(ok,'ok',bad,'bad');process.exit(bad?1:0);
