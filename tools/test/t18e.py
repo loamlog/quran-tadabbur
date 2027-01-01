@@ -1,7 +1,7 @@
 """Round 18, 5: the search page. SHOT=dir"""
 from h import *
 D=os.environ.get('SHOT');shot=lambda g,n:D and g.screenshot(path=f'{D}/{n}.png')
-for nm,w,h,sch in[('phone',393,852,'light'),('small',360,640,'light'),('tablet',1180,820,'light'),('phone-dark',393,852,'dark'),('tablet-dark',1180,820,'dark')]:
+for nm,w,h,sch in[('phone',393,852,'light'),('small',360,640,'light'),('tablet',1180,820,'light'),('flat',780,346,'light'),('upright',820,1180,'light'),('phone-dark',393,852,'dark'),('tablet-dark',1180,820,'dark')]:
   print(nm);c=ctx(w,h,scheme=sch);g=page(c,'#a12-4');js(g,'#bFind');g.wait_for_timeout(900);shot(g,nm+'-sk0')
   g.fill('#skq','อดทน');g.wait_for_function("document.querySelector('#skt [data-ss=tf]')&&document.querySelector('#skt [data-ss=tp]')",timeout=30000);g.wait_for_timeout(700);shot(g,nm+'-sk1')
   z=g.evaluate("(()=>{const L=document.querySelector('#skl');return[L.scrollWidth-L.clientWidth,[...L.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().height<40).length,L.querySelectorAll('.skc').length,L.querySelectorAll('mark').length]})()");t('fits, all easy to press, in cards',z[0]<=0 and z[1]==0 and z[2]>=3 and z[3]>5,z)
