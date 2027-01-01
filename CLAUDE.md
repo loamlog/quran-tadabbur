@@ -23,7 +23,7 @@ Readers' notes live in their browser: localStorage `td-*` plus IndexedDB `td-not
 `data/waqf.json` where Sheikh al-Husary stopped and went on: built from `waqf/` by `python3 tools/waqf.py`, never by hand or by guess; run it before every push to `main` (the source's terms: an app must follow its versions)
 `data/waqf-app.json` the few stops this app found itself, apart from the source's; add one only with the evidence written in `docs/waqf-check.md` (`tools/waqf_listen.py`)
 
-`data/ruku.json` where a matter (ruku', Tanzil CC BY) and a part (this app's own rule) begin: `python3 tools/ruku.py` · `fonts/surah.woff2` `mushaf/band.svg` copied outlines: `tools/mushaf/plates.*`
+`data/topics.json` the division by story, titles and limits copied from the owner's own app, and the parts this app cuts long ones into: `node tools/topics.js <clone of juz-amma-tracker-plus>/index.html`, never by hand · `fonts/surah.woff2` `mushaf/band.svg` copied outlines: `tools/mushaf/plates.*`
 
 Tafsir (field `m` in `data/q*.json`, version in `tf` of `data/meta.json`) is QuranEnc.com's `thai_mokhtasar`, word for word: never edit, respell or shorten it. Update only with `python3 tools/tafsir.py`, which stops if anything is missing; `new` asks for a newer version, `check` compares.
 

@@ -89,13 +89,13 @@ window.Mushaf=async(box,O={})=>{
  /* the ground inside the filled ring, under its number */
  function disc(p,c,view,dpr){const d=p.km&&p.ayahMarksView().find(d=>d.decoration==p.km.decoration);if(!d)return;c.save();c.globalCompositeOperation='destination-over';c.setTransform(dpr*view.scale,0,0,dpr*view.scale,dpr*view.offsetX,dpr*view.offsetY);c.fillStyle=THEMES[opt.theme].keep[1];c.beginPath();c.arc(d.cx,d.cy,d.r*.745,0,7);c.fill();c.restore()}
 
- /* ---- the parts a page is memorised in: three faint grounds that take turns, so that one part is told from the next. TN(ayah) = 0-2, or null for none; laid under everything that is already drawn */
- let TN=null,tv=0;const TINT=['#6f93b8','#c08790','#b98a5c'];
+ /* ---- the parts a page is memorised in: the colour of its topic, deeper and lighter by turns, so that one part is told from the next. TN(ayah) = colour 0-9 * 2 + 0 or 1, or null for none; laid under everything that is already drawn */
+ let TN=null,tv=0;const TINT=['#6B5B7A','#7A9E9F','#C4867B','#8B9DC3','#B8956B','#D4738C','#8FAE8B','#9B8AA8','#A89078','#6B8E9F'];
  function tints(p,c,view,dpr){if(!TN)return;const key=p.fitKey+tv;if(p.tk!=key){p.tk=key;const by=new Map;for(const w of p.words){const t=TN(w.surah+':'+w.ayah);if(t!=null)(by.get(t)||by.set(t,[]).get(t)).push(w.index)}const A=[...by].flatMap(([t,I])=>[...p.wordBandsView(I,{height:'lineSpacing',padX:.6,padY:0})].map(b=>({t,x0:b.x0,x1:b.x1,y0:b.y0,y1:b.y1})));
    /* the ring of an ayah's number belongs to the words before it: the ground runs on under it, to the next band or to the edge of the text */
    const l=Math.min(...A.map(b=>b.x0)),r=Math.max(...A.map(b=>b.x1)),near=(r-l)*.14,rows=new Map;for(const b of A){const y=Math.round((b.y0+b.y1)/8);const q=rows.get(y)||rows.get(y-1)||rows.get(y+1);q?q.push(b):rows.set(y,[b])}
    for(const q of rows.values()){q.sort((a,b)=>b.x0-a.x0);if(r-q[0].x1<near)q[0].x1=r;q.forEach((b,i)=>{const to=q[i+1]?q[i+1].x1:b.x0-l<near?l:b.x0;b.x0=Math.min(b.x0,to)})}p.tg=A}
-  c.save();c.globalCompositeOperation='destination-over';c.setTransform(dpr*view.scale,0,0,dpr*view.scale,dpr*view.offsetX,dpr*view.offsetY);for(const b of p.tg){c.fillStyle=TINT[b.t]+(THEMES[opt.theme].dark?'30':'22');c.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0)}c.restore()}
+  c.save();c.globalCompositeOperation='destination-over';c.setTransform(dpr*view.scale,0,0,dpr*view.scale,dpr*view.offsetX,dpr*view.offsetY);for(const b of p.tg){c.fillStyle=TINT[b.t>>1]+(THEMES[opt.theme].dark?['33','1a']:['26','12'])[b.t&1];c.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0)}c.restore()}
 
  /* ---- where the reciter stopped (data/waqf.json). Like a fold in the paper: a shade that ends sharply after the word he stopped at. Where he read again, the shade reaches back to the word he began from.
     It is laid under the ink that is already drawn, never over it, and has no dot or stroke that could be taken for a mark of the script. Without WQ nothing at all is drawn.
