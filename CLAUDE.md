@@ -2,7 +2,7 @@
 Working on the app itself: read PROJECT_HANDOFF.md first. Translating pages: docs/TRANSLATE.md.
 
 One hand-edited `index.html`, no build. The same file runs on GitHub Pages and in the Claude artifact
-(de1f5161-8406-4c4a-8655-406f241771f5); publish changes to both. `IN` (window.claude present) tells them apart.
+(de1f5161-8406-4c4a-8655-406f241771f5); the artifact is an old version and is no longer updated (owner, 1 Jan 2027): publish to GitHub only. `IN` (window.claude present) tells them apart.
 
 Clone without the 480 MB of audio: `git clone --filter=blob:none --sparse <url>` (add `data` or `bk` with `git sparse-checkout add`).
 
