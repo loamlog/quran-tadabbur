@@ -101,10 +101,10 @@ window.Mushaf=async(box,O={})=>{
  const wbands=(p,k,a,b)=>{const I=[];for(let i=a;i<=b;i++)for(const x of theirs(k,i)){const j=p.wx[k]?.[x];if(j==null)return[];I.push(j)}return I.length?p.wordBandsView(I,{height:'lineSpacing',padX:0,padY:0}):[]};
  const wgeo=p=>{const key=p.fitKey+WQ.v;if(p.wk==key)return p.wg;p.wk=key;p.wx={};for(const w of p.words)(p.wx[w.surah+':'+w.ayah]??={})[w.word]=w.index;p.wg=[];
   for(const k in p.wx)for(const[s,b]of WQ.w[k]||[]){const e=wbands(p,k,s,s),q=wbands(p,k,Math.min(b,s),s);if(e.length&&q.length)p.wg.push({k,s,again:b<=s,e:e.at(-1),q})}return p.wg};
- function folds(p,c,view,dpr){if(!WQ||hid)return;const G=wgeo(p),V=THEMES[opt.theme].stop,A=n=>V+Math.round(n*255).toString(16).padStart(2,'0'),N=THEMES[opt.theme].dark,D=N?1.25:1;
+ function folds(p,c,view,dpr){if(!WQ)return;const G=wgeo(p),V=THEMES[opt.theme].stop,A=n=>V+Math.round(n*255).toString(16).padStart(2,'0'),N=THEMES[opt.theme].dark,D=N?1.25:1;
   const box=(b,x0,x1,l,r,a)=>{const h=b.y1-b.y0;c.fillStyle=A(a*D);c.beginPath();c.roundRect(x0,b.y0+h*.1,x1-x0,h*.84,[l,r,r,l]);c.fill()};
   c.save();c.globalCompositeOperation='destination-over';c.setTransform(dpr*view.scale,0,0,dpr*view.scale,dpr*view.offsetX,dpr*view.offsetY);
-  for(const g of G){const on=wp&&wp.k==g.k&&wp.stop==g.s,m=on?1.5:wp?.5:1,b=g.e,h=b.y1-b.y0,x=b.x0-1,F=c.createLinearGradient(x,0,x+11,0);/* at night the light ink needs a darker ground, so the edge is no brighter than the shade allows */F.addColorStop(0,A((N?.2:.27)*m*D));F.addColorStop(1,A(0));c.fillStyle=F;c.fillRect(x,b.y0+h*.1,11,h*.84);
+  for(const g of G){/* a stop says nothing about a word that is still hidden */if(hid&&p.words.some(w=>w.surah+':'+w.ayah==g.k&&theirs(g.k,g.s).includes(w.word)&&dark(w)))continue;const on=wp&&wp.k==g.k&&wp.stop==g.s,m=on?1.5:wp?.5:1,b=g.e,h=b.y1-b.y0,x=b.x0-1,F=c.createLinearGradient(x,0,x+11,0);/* at night the light ink needs a darker ground, so the edge is no brighter than the shade allows */F.addColorStop(0,A((N?.2:.27)*m*D));F.addColorStop(1,A(0));c.fillStyle=F;c.fillRect(x,b.y0+h*.1,11,h*.84);
    if(g.again)g.q.forEach((b,i,q)=>{const z=i==q.length-1;box(b,z?x:b.x0,b.x1+.8,0,i?0:5,on?.2:.1*m)})}
   if(wp?.end&&p.wx[wp.k]){const a=Math.max(wp.start,wp.stop+1);if(a<=wp.end)for(const b of wbands(p,wp.k,a,wp.end))box(b,b.x0,b.x1,0,0,.075)}
   c.restore()}
@@ -168,7 +168,7 @@ window.Mushaf=async(box,O={})=>{
   const q=p.viewToLayout(v,X,Y),h=p.hitTestView(q.x,q.y,{maxDistance:9});if(!h||h.word==null||h.word<0||h.word>=p.words.length)return null;const l=opt.tajweed&&tj&&p.hitTestLetterView(q.x,q.y),c2=l?p.tajweedClassAt(tj,l.word,l.at):null,g=c2==null?-1:tj.header.legend.findIndex(x=>x.classes.includes(c2));
   return{p,w:p.words[h.word],rule:g>=0&&!opt.tjOff.includes(g)&&l.word==h.word?g:null}}
  const same=(h,s)=>s&&s.kind=='word'&&(s.rule??null)===h.rule&&s.keys.has(h.w.surah+':'+h.w.ayah+':'+h.w.word);
- function tapWord(h){if(h&&!hid&&shaded(h.w)){hv.open=true;return veils()}if(h&&api.tap?.(h.w.surah,h.w.ayah,h.w.word))return;if(hid)return api.hideTap?api.hideTap(h):h&&flip([h.w]);if(!h||same(h,sel))return pick(null);const k=h.w.surah+':'+h.w.ayah,m=ours(k,h.w.word);pick('word',h.p.words.filter(w=>w.surah==h.w.surah&&w.ayah==h.w.ayah&&theirs(k,m).includes(w.word)),{page:h.p.n,rule:h.rule})}
+ function tapWord(h){if(h&&!hid&&shaded(h.w)){hv.open=true;return veils()}if(h&&api.tap?.(h.w.surah,h.w.ayah,h.w.word))return;if(hid&&!(sel&&!h)&&(!h||dark(h.w)))return api.hideTap?api.hideTap(h):h&&flip([h.w]);if(!h||same(h,sel))return pick(null);const k=h.w.surah+':'+h.w.ayah,m=ours(k,h.w.word);pick('word',h.p.words.filter(w=>w.surah==h.w.surah&&w.ayah==h.w.ayah&&theirs(k,m).includes(w.word)),{page:h.p.n,rule:h.rule})}
 
  /* ---- hiding: the ink goes clear and its place stays. hid={keys:null for whole pages, open: words shown again, cue: first words of an ayah left in sight, a number or k=>number in our numbering,
    only: ayat outside this set stay in sight, rnd: {seed, lv 1-4, weak(k,word)} some words only: a third, two thirds, all but the first of an ayah, all. The same seed hides the same words wherever the leaf is turned, and each level keeps what the one before it hid} */
@@ -179,7 +179,9 @@ window.Mushaf=async(box,O={})=>{
  /* words of the ayah being recited put out of sight for the reader to say them (the choice in the sheet of the voice). A touch shows them until the voice comes to the next round */
  let hv=null;const shaded=w=>!!hv&&!hv.open&&w.surah+':'+w.ayah==hv.k&&hv.W.includes(w.word);
  function veil(p){p.unmask();if(p.nx!=null){p.removeHighlight(p.nx);p.nx=null}if(!hid){const I=p.words.filter(shaded).map(w=>w.index);if(I.length)p.mask({target:2,words:I},'hide');return}const I=p.words.filter(dark).map(w=>w.index);if(I.length)p.mask({target:2,words:I},'hide');
-  if(hid.rnd)return;const first=open2().flatMap(q=>q.words.filter(dark).map(w=>[q,w]))[0];if(first&&first[0]===p)p.nx=p.highlight({target:2,words:[first[1].index]},{mode:'band',band:THEMES[opt.theme].sel,height:'lineSpacing',padX:1.2,radius:2.5,ms:0})}
+  if(hid.rnd)return;const first=queue()[0];if(first&&first[0]===p)p.nx=p.highlight({target:2,words:[first[1].index]},{mode:'band',band:THEMES[opt.theme].sel,height:'lineSpacing',padX:1.2,radius:2.5,ms:0})}
+ /* hid.fo = the part being recited (ayah => yes or no): its words come back first, then those after it, then the rest */
+ const queue=()=>{const L=open2().flatMap(p=>p.words.filter(dark).map(w=>[p,w])),f=hid?.fo;if(!f)return L;const k=([,w])=>w.surah+':'+w.ayah,a=L.filter(x=>f(k(x)));if(a.length)return[...a,...L.filter(x=>!f(k(x)))];const all=open2().flatMap(p=>p.words.map(w=>[p,w])),e=all.findLastIndex(x=>f(k(x))),i=L.findIndex(x=>all.findIndex(y=>y[1]===x[1])>e);return i>0?[...L.slice(i),...L.slice(0,i)]:L};
  const told=()=>{const V=open2().flatMap(p=>p.words.filter(w=>hid&&meant(w)));on('hide',hid&&{left:V.filter(dark).length,all:V.length,cue:hid.cue,lv:hid.rnd?.lv||0,only:hid.only})};
  function veils(){for(const[,p]of ready)veil(p);refresh();if(z)zdraw();if(hid||veils.was)told();veils.was=!!hid}
  /* what the voice has passed comes back into sight, if the host asks for it */
@@ -209,12 +211,12 @@ window.Mushaf=async(box,O={})=>{
  /* ---- fingers: tap a word · hold an ayah, go on dragging for a range · two fingers or a double tap to enlarge */
  let g=null,z=null,last=0,lx=0,ly=0;
  const span=(a,b)=>{const p=a.p.n<=b.p.n?[a,b]:[b,a];if(a.p===b.p&&a.w.index>b.w.index)p.reverse();const A=p[0],Q=p[1];return A.p===Q.p?A.p.words.slice(A.w.index,Q.w.index+1):[...A.p.words.slice(A.w.index),...Q.p.words.slice(0,Q.w.index+1)]};
- const down=(x,y,mouse)=>{g={x,y,mouse,t:setTimeout(()=>{if(!g||g.moved)return;const h=hit(x,y);if(!h)return;g.hold=h;navigator.vibrate?.(8);if(hid){g.done=true;flip(inAyah(h.w.surah+':'+h.w.ayah));return}pick('ayah',inAyah(h.w.surah+':'+h.w.ayah),{page:h.p.n})},450)}};
- const move=(x,y)=>{if(!g)return false;const far=Math.hypot(x-g.x,y-g.y)>9;if(g.mouse&&far&&!g.hold&&!z&&!hid)g.hold=hit(g.x,g.y);
-  if(g.hold){if(far&&!g.done&&!hid){const h=hit(x,y);if(h&&h.w!==g.end){g.end=h.w;g.range=true;pick('range',span(g.hold,h),{page:g.hold.p.n})}}return true}
+ const down=(x,y,mouse)=>{g={x,y,mouse,t:setTimeout(()=>{if(!g||g.moved)return;const h=hit(x,y);if(!h)return;g.hold=h;navigator.vibrate?.(8);const A=inAyah(h.w.surah+':'+h.w.ayah);if(hid&&A.some(dark)){g.done=true;A.filter(dark).forEach(w=>hid.open.add(id(w)));veils();return}pick('ayah',inAyah(h.w.surah+':'+h.w.ayah),{page:h.p.n})},450)}};
+ const move=(x,y)=>{if(!g)return false;const far=Math.hypot(x-g.x,y-g.y)>9;if(g.mouse&&far&&!g.hold&&!z){const h=hit(g.x,g.y);if(h&&!dark(h.w))g.hold=h}
+  if(g.hold){if(far&&!g.done){const h=hit(x,y);if(h&&h.w!==g.end){g.end=h.w;g.range=true;pick('range',span(g.hold,h),{page:g.hold.p.n})}}return true}
   if(Math.hypot(x-g.x,y-g.y)>6)clearTimeout(g.t);if(far)g.moved=true;return false};
  const up=(x,y)=>{if(!g)return;clearTimeout(g.t);const q=g;g=null;if(q.turn)return drop(q);if(q.hold||q.moved)return;const n=performance.now();
-  if(n-last<300&&Math.hypot(x-lx,y-ly)<28&&!hid){last=0;pick(null);z?unzoom():zoomAt(x,y,2.1);return}last=n;lx=x;ly=y;const num=api.mark&&!hid&&!z&&markAt(x,y);if(num){last=0;return api.mark(num)}const h=hit(x,y);tapWord(h);if(!h)on('blank')};
+  if(n-last<300&&Math.hypot(x-lx,y-ly)<28&&!hid){last=0;pick(null);z?unzoom():zoomAt(x,y,2.1);return}last=n;lx=x;ly=y;const num=api.mark&&!z&&markAt(x,y);if(num){last=0;return api.mark(num)}const h=hit(x,y);tapWord(h);if(!h)on('blank')};
  /* the ring with an ayah's number, a little wider than it is drawn */
  const markAt=(x,y)=>{for(const c of front()){const r=c.getBoundingClientRect(),v=c.view,p=c.p;let best=null,far=1e9;for(const d of p.ayahMarksView()){const X=r.left+v.offsetX+v.scale*d.cx,Y=r.top+v.offsetY+v.scale*d.cy,q=Math.hypot(x-X,(y-Y)*.8);if(q<far){far=q;best=d.surah+':'+d.ayah}}if(far<Math.max(15,p.L.fitScale*13))return best}return null};
  const mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2,Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)];
@@ -252,7 +254,7 @@ window.Mushaf=async(box,O={})=>{
   shade(k,W,key){if(!k&&!hv||hv&&hv.key==key)return;hv=k&&W.length?{k,W,key}:null;if(!hid)veils()},
   /* the voice is half through a word: the next one comes into the window, if the page is enlarged */
   ahead(k,w){if(!z)return;const p=z.c.p,x=p.words.find(x=>x.surah+':'+x.ayah==k&&x.word==w);if(x)keepIn(p,x.index,true)},
-  into(k,part){if(!tall||T)return;if(k=='now'){if(Date.now()-hd<2500)return;const q=api.lines(part);if(!q)return;const b=box.getBoundingClientRect(),y0=q.top-b.top,y2=(q.next??q.bottom)-b.top;if(y0>=4&&y2<=H-8)return;B.scrollTo({top:B.scrollTop+y0-Math.max(8,Math.min(H*.2,H-12-(y2-y0))),behavior:calm()?'instant':'smooth'});return}const r=k=='now'?api.spot('now'):api.rect(k),b=box.getBoundingClientRect();if(!r)return;const y0=r.top-b.top,y1=r.bottom-b.top;if(y0<8||y1>H-14&&y0>H*.45||y0>H-60)B.scrollTo({top:B.scrollTop+y0-H*.2,behavior:calm()?'instant':'smooth'})},get zoomed(){return!!z},opt,total:TOTAL,ours,theirs,unzoom,
+  get head(){const c=front()[0],D=c?.p.dressLabels?.()||[],d=D.find(d=>d.label=='juz')||D.find(d=>d.label=='surah_name');if(!d)return null;const r=c.getBoundingClientRect(),b=box.getBoundingClientRect();return r.top-b.top+c.view.offsetY+c.view.scale*d.baseline},into(k,part){if(!tall||T)return;if(k=='now'){if(Date.now()-hd<2500)return;const q=api.lines(part);if(!q)return;const b=box.getBoundingClientRect(),y0=q.top-b.top,y2=(q.next??q.bottom)-b.top;if(y0>=4&&y2<=H-8)return;B.scrollTo({top:B.scrollTop+y0-Math.max(8,Math.min(H*.2,H-12-(y2-y0))),behavior:calm()?'instant':'smooth'});return}const r=k=='now'?api.spot('now'):api.rect(k),b=box.getBoundingClientRect();if(!r)return;const y0=r.top-b.top,y1=r.bottom-b.top;if(y0<8||y1>H-14&&y0>H*.45||y0>H-60)B.scrollTo({top:B.scrollTop+y0-H*.2,behavior:calm()?'instant':'smooth'})},get zoomed(){return!!z},opt,total:TOTAL,ours,theirs,unzoom,
   go(n){n=Math.max(1,Math.min(TOTAL,n));if(z)unzoom();jump(n);on('page',at);if(hid)veils();on('rest',at)},
   turn:turnTo,
   async set(o){if(o.tajweed&&!tj)await needTj();Object.assign(opt,o);theme();if('spread'in o||'page'in o){if(z)unzoom();build();return}for(const[,p]of ready)paint(p);if('theme'in o){for(const c of shown())c.p.fitKey='';for(const c of shown())await show(c.parentNode,true);mark();now='';for(const[,p]of ready){p.rw=null;if(p.rh!=null){p.removeHighlight(p.rh);p.rh=null}}if(hid)veils();return}refresh()},
@@ -262,7 +264,9 @@ window.Mushaf=async(box,O={})=>{
   get legend(){return tj?.header.legend.map(g=>({...g,color:tjInk(g.color)}))},needTajweed:needTj,
   ayahs:()=>[...new Set(open2().flatMap(p=>p.words.map(w=>w.surah+':'+w.ayah)))],
   /* hide('page') every page as it opens · hide('sel') what is chosen · hide(null) ends it */
-  hide(k,o){hid=k?{keys:k=='sel'&&sel?new Set(sel.keys):null,open:new Set(),cue:0,led:{},...o}:null;if(k)pick(null);veils()},
+  hide(k,o={}){const T=s=>new Set([...s].flatMap(x=>{const i=x.lastIndexOf(':'),k=x.slice(0,i);return theirs(k,+x.slice(i+1)).map(w=>k+':'+w)}));hid=k?{cue:0,led:{},...o,keys:k=='sel'&&sel?new Set(sel.keys):o.keys?T(o.keys):null,open:o.open?T(o.open):new Set()}:null;if(k)pick(null);veils()},
+  /* what is hidden and what was opened, in our numbering, for the reading page to go on with */
+  get hidden(){const O=s=>new Set([...s].map(x=>{const i=x.lastIndexOf(':'),k=x.slice(0,i);return k+':'+ours(k,+x.slice(i+1))}));return hid&&{keys:hid.keys&&O(hid.keys),open:O(hid.open)}},/* the part to go on with */focus(f){if(hid){hid.fo=f;veils()}},
   /* change how it hides while hiding: {rnd, only}; what was opened is covered again */
   how(o){if(!hid)return;Object.assign(hid,o);hid.open.clear();veils()},
   /* one hidden word opened by a touch on it, or covered again. Answers [ayah, word in our numbering, opened now], or nothing where no word is hidden */
@@ -272,9 +276,9 @@ window.Mushaf=async(box,O={})=>{
   tones(f){TN=f||null;tv++;refresh()},
   /* the last thing opened is covered again */
   back(all){if(!hid||!hid.open.size)return;const L=[...hid.open],x=L.at(-1),k=x.replace(/:\d+$/,'');for(let i=L.length;i--;){if(i<L.length-1&&!(all&&L[i].replace(/:\d+$/,'')==k))break;hid.open.delete(L[i])}veils()},
-  revealAyah(){if(!hid)return;const L=open2().flatMap(p=>p.words.filter(dark)),f=L[0];if(f)L.filter(w=>w.surah==f.surah&&w.ayah==f.ayah).forEach(w=>hid.open.add(id(w)));veils()},
-  reveal(n){if(!hid)return;const L=open2().flatMap(p=>p.words.filter(dark));L.slice(0,n).forEach(w=>hid.open.add(id(w)));veils()},
-  cover(){if(hid){hid.open.clear();veils()}},cue(n){if(hid){hid.cue=n;hid.led={};veils()}},/* the ayah of the first word still hidden */get next(){const w=hid&&open2().flatMap(p=>p.words.filter(dark))[0];return w?w.surah+':'+w.ayah:''},get hiding(){return!!hid},
+  revealAyah(){if(!hid)return;const L=queue().map(x=>x[1]),f=L[0];if(f)L.filter(w=>w.surah==f.surah&&w.ayah==f.ayah).forEach(w=>hid.open.add(id(w)));veils()},
+  reveal(n){if(!hid)return;const L=queue().map(x=>x[1]);L.slice(0,n).forEach(w=>hid.open.add(id(w)));veils()},
+  cover(){if(hid){hid.open.clear();veils()}},cue(n){if(hid){hid.cue=n;hid.led={};veils()}},/* the ayah of the first word still hidden */get next(){const w=hid&&queue()[0]?.[1];return w?w.surah+':'+w.ayah:''},get hiding(){return!!hid},
   /* for tests: every page's boxes, and what is ready */
   _:{/* enlarged: where a word lies in the window, [left,top,right,bottom,width,height] */zbox:(k,w)=>{if(!z)return null;const p=z.c.p,x=p.words.find(x=>x.surah+':'+x.ayah==k&&x.word==w),b=x&&p.wordBoundsView(x.index),v=z.v;return b&&[v.offsetX+v.scale*b.x0,v.offsetY+v.scale*b.y0,v.offsetX+v.scale*b.x1,v.offsetY+v.scale*b.y1,W,H]},ready,engine,orn,hit,shown,front,markOf:k=>{for(const c of front())for(const d of c.p.ayahMarksView())if(d.surah+':'+d.ayah==k){const r=c.getBoundingClientRect();return[r.left+c.view.offsetX+c.view.scale*d.cx,r.top+c.view.offsetY+c.view.scale*d.cy]}},get turning(){return T?.t},boxOf:(n,k)=>{const c=shown().find(c=>c.p.n==n),w=c.p.words.find(w=>w.surah+':'+w.ayah+':'+w.word==k),b=c.p.wordBoundsView(w.index),r=c.getBoundingClientRect();return[r.left+c.view.offsetX+c.view.scale*(b.x0+b.x1)/2,r.top+c.view.offsetY+c.view.scale*(b.y0+b.y1)/2]}}};
  theme();build();await load(at).catch(()=>{});return api};
