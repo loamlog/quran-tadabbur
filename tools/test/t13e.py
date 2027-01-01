@@ -41,7 +41,7 @@ with P() as p:
   js=lambda g,q:g.evaluate("document.querySelector(%r).click()"%q);vis=lambda g,q:g.locator(q).count() and g.is_visible(q)
 
   ROWS="[...document.querySelectorAll('#dpi .optl,#dpi summary,#dpi .lgo,#dpi .nx')].map(e=>(e.firstElementChild||e).textContent+'|'+[...e.querySelectorAll('button')].map(b=>b.textContent+(b.className.includes('on')?'*':'')).join(','))"
-  opt=lambda g,k,v:g.click(f'#dp [data-lo={k}][data-v="{v}"]')
+  opt=lambda g,k,v:(g.evaluate("q=>{const b=document.querySelector(q);if(!b.checkVisibility())b.closest('details').open=true}",f'#dp [data-lo={k}][data-v="{v}"]'),g.click(f'#dp [data-lo={k}][data-v="{v}"]'))
   def listen(g,k): g.evaluate("k=>[...document.querySelectorAll('.pla')].find(b=>b.dataset.from==k).click()",k);g.wait_for_function("document.querySelector('.rd')",timeout=60000)
   def mushaf(g,n): js(g,'#bMu');drawn(g,n);g.wait_for_timeout(900)
   def play(g,k): g.evaluate("k=>mushaf.L.stop()",k);g.evaluate("k=>mushaf.m.mark(k)",k) if False else None;seek(g,k)
