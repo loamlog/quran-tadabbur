@@ -22,7 +22,7 @@ await p.evaluate(()=>{__au.currentTime=__au.duration-.2});await W(p,1500);t('goe
 // reader scrolls away
 await p.evaluate(()=>{const S=document.querySelector('#scroll');S.dispatchEvent(new Event('touchmove',{bubbles:true}));S.scrollTop=0});await W(p,900);const y=(await st()).y;await p.evaluate(()=>{__au.currentTime=__au.duration-.2});await W(p,1500);q=await st();t('the page is not pulled from the reader',q.y==y&&q.fol,JSON.stringify(q));await p.tap('#fol');await W(p,1200);t('one tap returns',(await st()).y>100&&!(await st()).fol);
 // repeat, follow
-await L.snd(p,'one',3);await W(p,200);t('repeat says the round',/รอบ \d\/3/.test(await p.textContent('#albl')),await p.textContent('#albl'));await L.snd(p,'one',1);await L.snd(p,'m','follow');await p.evaluate(()=>{__au.currentTime=__au.duration-.2});await W(p,700);t('recite-after says whose turn it is',(await L.cap(p))=='ตาคุณอ่าน');await L.snd(p,'m','listen');
+await L.snd(p,'one',3);await W(p,200);t('repeat says the round',/รอบ \d\/3/.test(await p.textContent('#albl')),await p.textContent('#albl'));await L.snd(p,'one',1);await p.tap('#bEye');await W(p,300);await p.tap('#dp [data-mo=way][data-v=follow]');await p.locator('#dp [data-lg]').click();await W(p,1800);await p.evaluate(()=>{__au.currentTime=__au.duration-.2});await W(p,700);t('recite-after says whose turn it is',(await L.cap(p))=='ตาคุณอ่าน');await p.tap('#bEye');await W(p,300);await p.locator('#dp [data-mo=eyx]').click();await W(p,300);await p.locator('.pla').first().click();await W(p,1200);
 // tafsir opened while listening leaves the page alone
 await W(p,300);await p.tap('#aplay');await W(p,400);if((await st()).paused)await p.tap('#aplay');await W(p,900);let k=(await st()).cap;
 // close site while listening, reopen

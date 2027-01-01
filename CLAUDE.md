@@ -26,5 +26,9 @@ Readers' notes live in their browser: localStorage `td-*` plus IndexedDB `td-not
 
 Tafsir (field `m` in `data/q*.json`, version in `tf` of `data/meta.json`) is QuranEnc.com's `thai_mokhtasar`, word for word: never edit, respell or shorten it. Update only with `python3 tools/tafsir.py`, which stops if anything is missing; `new` asks for a newer version, `check` compares.
 
+`data/find-m.json` is a copy of the tafsir and footnotes for searching: run `python3 tools/find.py` after any change to `data/q*.json`, never edit it.
+
+One stylesheet, short names: `grep` a class or `--variable` before adding it. Three bugs of round 3.6 were names used twice.
+
 ## App install
 `manifest.webmanifest` names the icon (`icons/na..nd-*.png`, `icon.png` for iPhone/iPad). `sw.js` is network-first; bump `C` only if its own logic changes.

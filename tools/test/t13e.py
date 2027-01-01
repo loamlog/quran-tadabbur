@@ -41,6 +41,10 @@ with P() as p:
   js=lambda g,q:g.evaluate("document.querySelector(%r).click()"%q);vis=lambda g,q:g.locator(q).count() and g.is_visible(q)
 
   ROWS="[...document.querySelectorAll('#dpi .optl,#dpi summary,#dpi .lgo,#dpi .nx')].map(e=>(e.firstElementChild||e).textContent+'|'+[...e.querySelectorAll('button')].map(b=>b.textContent+(b.className.includes('on')?'*':'')).join(','))"
+  def way(g,m):
+    if g.locator('#dp[open]').count(): g.click('#dp [data-vx]');g.wait_for_timeout(300)
+    if m=='listen': js(g,'#mvs' if g.evaluate("document.documentElement.classList.contains('mu')") else '#aset');g.wait_for_timeout(300);return
+    js(g,'#mbh' if g.evaluate("document.documentElement.classList.contains('mu')") else '#bEye');g.wait_for_timeout(300);g.click(f'#dp [data-mo=way][data-v={m}]')
   opt=lambda g,k,v:(g.evaluate("q=>{const b=document.querySelector(q);if(!b.checkVisibility())b.closest('details').open=true}",f'#dp [data-lo={k}][data-v="{v}"]'),g.click(f'#dp [data-lo={k}][data-v="{v}"]'))
   def listen(g,k): g.evaluate("k=>[...document.querySelectorAll('.pla')].find(b=>b.dataset.from==k).click()",k);g.wait_for_function("document.querySelector('.rd')",timeout=60000)
   def mushaf(g,n): js(g,'#bMu');drawn(g,n);g.wait_for_timeout(900)
@@ -70,16 +74,16 @@ with P() as p:
     wr(g,'a84:6') if False else None;c.close()
   for name,w,h in(('phone',390,780),('tablet upright',800,1230),('tablet on its side',1230,800)):
     print(name);c=ctx(w,h);g=page(c,'#a84-6');listen(g,'84:6');js(g,'#aset');g.wait_for_timeout(600);A={}
-    for m in('listen','follow','mem'): opt(g,'m',m);g.wait_for_timeout(150);A[m]=g.evaluate(ROWS)
-    fits=g.evaluate("(()=>{const d=document.querySelector('#dp');return d.scrollHeight<=d.clientHeight+1&&[...d.querySelectorAll('.optl')].filter(e=>e.checkVisibility()).every(e=>e.firstElementChild.getBoundingClientRect().right<=e.lastElementChild.getBoundingClientRect().left+9)})()");t('one screen, no row runs into its name',fits)
-    opt(g,'m','listen');opt(g,'gl',1);opt(g,'rate','1.25');opt(g,'by','letter');opt(g,'one',3);A['listen']=g.evaluate(ROWS);g.click('#dp [data-vx]');js(g,'#aoff');g.wait_for_timeout(300)
+    for m in('listen','follow','mem'): way(g,m);g.wait_for_timeout(150);A[m]=g.evaluate(ROWS)
+    fits=g.evaluate("(()=>{const d=document.querySelector('#dp');const q=d.querySelector('.lgo').getBoundingClientRect();return q.bottom<=innerHeight&&q.top>0&&[...d.querySelectorAll('.optl')].filter(e=>e.checkVisibility()).every(e=>e.firstElementChild.getBoundingClientRect().right<=e.lastElementChild.getBoundingClientRect().left+9)})()");t('the start in sight, no row runs into its name',fits)
+    way(g,'listen');opt(g,'gl',1);opt(g,'rate','1.25');opt(g,'by','letter');opt(g,'one',3);A['listen']=g.evaluate(ROWS);g.click('#dp [data-vx]');js(g,'#aoff');g.wait_for_timeout(300)
     g.click('#bView');g.wait_for_timeout(300);bg=g.evaluate("[...document.querySelectorAll('#dp [data-mo=bg]')].map(b=>b.textContent)");g.click('#dp [data-mo=bg][data-v=sepia]');g.wait_for_timeout(200);paper=lambda:g.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg')+getComputedStyle(document.body).backgroundColor");t('the reading page turns sepia',g.evaluate("getComputedStyle(document.body).backgroundColor")=='rgb(243, 232, 210)',paper());g.click('#dp [data-vx]')
     mushaf(g,589);t('and so has the mushaf',g.evaluate(M+'.opt.theme')=='sepia');g.click('#mbl');g.wait_for_timeout(400);t('the same grounds are offered',g.evaluate("[...document.querySelectorAll('#dp [data-mo=bg]')].map(b=>b.textContent)")==bg,bg);g.click('#dp [data-mo=bg][data-v=dark]');g.wait_for_timeout(500);g.click('#dp [data-vx]')
     if w!=390: g.evaluate(M+".mark('84:6')");g.wait_for_timeout(1500)
     g.is_visible('#mvs') or g.click('#mgo');g.wait_for_function("mushaf.L.state.play",timeout=60000);sheet(g);D={}
     D['listen']=g.evaluate(ROWS);t('listening: same rows, same words, same choices in use',D['listen']==A['listen'],[x for x in D['listen'] if x not in A['listen']])
-    for m in('follow','mem'): opt(g,'m',m);g.wait_for_timeout(300);t(m+': same rows',[x.replace('*','') for x in g.evaluate(ROWS)]==[x.replace('*','') for x in A[m]])
-    t('no name of its own',g.inner_text('#dpt')=='เสียงอ่าน');opt(g,'m','listen');g.wait_for_timeout(200);opt(g,'one',1);opt(g,'by','word');opt(g,'rate',1);g.click('#dp [data-vx]');g.wait_for_timeout(300)
+    for m in('follow','mem'): way(g,m);g.wait_for_timeout(300);t(m+': same rows',[x.replace('*','') for x in g.evaluate(ROWS)]==[x.replace('*','') for x in A[m]])
+    t('no name of its own',g.inner_text('#dpt')=='ท่อง');way(g,'listen');g.wait_for_timeout(200);opt(g,'one',1);opt(g,'by','word');opt(g,'rate',1);g.click('#dp [data-vx]');g.wait_for_timeout(300)
     # the label against the light, word after word
     seek(g,'84:6');g.evaluate("""()=>{window.LB=[];let was='';const box=document.querySelector('#mub');window.LBon=1;const f=()=>{const l=box.querySelector('.wlb'),b=mushaf.m.band();if(l&&b){const r=l.getBoundingClientRect(),id=l.textContent+b.left+b.top;if(id!=was){was=id;const dn=l.classList.contains('dn'),x=r.left+parseFloat(l.style.getPropertyValue('--x')),B=box.getBoundingClientRect();LB.push([l.textContent,dn?r.top-5.5-b.bottom:b.top-r.bottom-5.5,x-(b.left+b.right)/2,x>=b.left&&x<=b.right,r.left-B.left,B.right-r.right,dn])}}if(LBon)requestAnimationFrame(f)};f()}""")
     g.wait_for_function("mushaf.L.state.k=='84:10'",timeout=120000);R=g.evaluate("(()=>{LBon=0;return LB})()");shot(g,'label-'+name.replace(' ','-'));t('label and tail never touch the light, the tail points into the word, nothing over the edge',len(R)>15 and all(x[1]>0 and x[3] and x[4]>=0 and x[5]>=0 for x in R),(len(R),'least gap',round(min(x[1] for x in R),1),'under',sum(x[6] for x in R)))

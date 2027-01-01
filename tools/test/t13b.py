@@ -97,7 +97,7 @@ with P() as p:
     seek(g,'59:23');tap(g,num(g,'59:23'));g.wait_for_timeout(2500);t('together with the meanings of the page',g.is_visible('#mfh') and g.locator('.wlb').count()==1);shot(g,'gloss2-'+name);shut(g);seek(g,'60:6');g.wait_for_timeout(2500)
     w_=g.evaluate("()=>{const r=mushaf.m.spot('now');return[mushaf.L.state.k,document.querySelector('.wlb')?.textContent]}");t('an ayah on the next leaf',bool(w_[1]),w_);g.evaluate("mushaf.L.stop()");g.wait_for_timeout(500);t('stopped: gone',not g.locator('.wlb').count())
     # another edge: 60:1 to the end of hiding
-    g.click('#mbh');g.wait_for_timeout(700);k=g.evaluate("mushaf.m.ayahs()[0]");seek(g,k);g.wait_for_timeout(2500);z=g.evaluate("()=>[!!document.querySelector('.wlb'),mushaf.m.hiding]");t('while recalling: only where the voice is',z==[True,True],z);shot(g,'hide-'+name);g.evaluate("mushaf.L.stop()")
+    g.click('#mbh');g.wait_for_timeout(300);g.click('[data-mo=eyo]');g.wait_for_timeout(700);k=g.evaluate("mushaf.m.ayahs()[0]");seek(g,k);g.wait_for_timeout(2500);z=g.evaluate("()=>[!!document.querySelector('.wlb'),mushaf.m.hiding]");t('while recalling: only where the voice is',z==[True,True],z);shot(g,'hide-'+name);g.evaluate("mushaf.L.stop()")
     t('the old note is still whole',g.evaluate("localStorage['td-n548']")==n0);c.close()
   c=ctx(390,780);g=c.new_page();g.route('**/band.svg*',lambda r:r.abort());g.goto(U+'#a10-1');g.wait_for_timeout(2500);t('no band file: the plain name in the same place','يونس' in g.inner_text('.sura') and not cls(g,'prn'));shot(g,'plain');c.close()
 print(f'== {ok} ok, {bad} fail',errs[:4])
