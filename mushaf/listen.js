@@ -1,4 +1,4 @@
-/* Listening on the mushaf: Sheikh Ibrahim al-Akhdar, whole surahs and their word and letter times from MP3Quran. The app's own au/ files have other times: never mix the two. */
+/* Listening on the mushaf: Sheikh Ibrahim al-Akhdar, whole surahs and their word and letter times from MP3Quran; or another reciter, given by O.voice(surah) in the same shape (who() names the one in use). The app's own au/ files have other times: never mix the two. */
 {
 const API='https://api.mp3quran.net/v4/recitations/ibrahim-akhdar/r1/surahs/',MP3='https://server6.mp3quran.net/akdr/';
 /* the last ayat of these surahs lack some word times: the whole ayah is marked instead */
@@ -11,7 +11,8 @@ window.Listen=(m,O={})=>{
  /* what the reader has kept for listening without a line (the store "tadabbur-au") is used first */
  const kept=async u=>{try{return await(await caches.open('tadabbur-au')).match(u)}catch{}},J=async u=>{const c=await kept(u);if(c)return c.json();const r=await fetch(u);if(!r.ok)throw Error(u);return r.json()};
  const own=async d=>{if(d.src)return d.src;const c=await kept(d.mp3);return d.src=c?URL.createObjectURL(await c.blob()):d.mp3};
- const load=s=>{if(!data.has(s)){const f=O.files?.(s),p=Promise.all([J(f?.word||API+s+'/word-timings'),J(f?.letter||API+s+'/letter-timings').catch(()=>null)]).then(([w,l])=>({s,mp3:f?.mp3||MP3+String(s).padStart(3,'0')+'.mp3',w:w.data.words,n:(l?.data.letters||[]).reduce((o,x)=>{const k=x[0]+':'+x[1];if(!(o[k]>=x[2]))o[k]=x[2];return o},{}),l:(l?.data.letters||[]).filter(x=>x[6]!=null&&x[6]>=SURE)}));data.set(s,p);p.catch(()=>data.delete(s))}return data.get(s)};
+ const load=s0=>{const s=(O.who?.()||'')+s0;if(!data.has(s)){const f=O.files?.(s0),p=(async()=>{const v=await O.voice?.(s0);if(v)return v;return main(s0,f)})();data.set(s,p);p.catch(()=>data.delete(s))}return data.get(s)};
+ const main=(s,f)=>Promise.all([J(f?.word||API+s+'/word-timings'),J(f?.letter||API+s+'/letter-timings').catch(()=>null)]).then(([w,l])=>({s,mp3:f?.mp3||MP3+String(s).padStart(3,'0')+'.mp3',w:w.data.words,n:(l?.data.letters||[]).reduce((o,x)=>{const k=x[0]+':'+x[1];if(!(o[k]>=x[2]))o[k]=x[2];return o},{}),l:(l?.data.letters||[]).filter(x=>x[6]!=null&&x[6]>=SURE)}));
  const tell=()=>O.on?.({...S,play:!A.paused||!!S.say||!!S.hop});
  /* ---- taking over: the same recitation is sounding elsewhere (the reading page's own files). take() = {k, w: word in the engine's numbering, d: ms into it, play} at this moment. This voice starts beside it, is put in step with it, and only then is the other one let go: done() */
  let take=null;const spotOf=q=>{const[s,a]=q.k.split(':').map(Number),L=cur?.s==s?cur.w:null,i=L?L.findIndex(r=>r[0]==a&&r[1]>=q.w):-1;return i<0?null:Math.min(L[i][2]+q.d,(L[i+1]?.[2]??1e12)-20)/1000};
@@ -20,7 +21,7 @@ window.Listen=(m,O={})=>{
  let tm=0,sum=0;const clearIt=()=>{clearTimeout(tm);S.it=null;S.say=S.hop=S.held=S.seg=S.end=null;S.n=0;sum=0};
  async function piece(){const me=want={},z=S.it?.[S.x];clearTimeout(tm);S.say=S.held=null;S.seg=null;if(!z){if(S.it?.length&&S.loop){S.x=0;return piece()}const n=S.it?.length;api.stop();if(n)O.on?.({...S,play:false,done:true});return}
   S.k=z.s+':'+z.a;S.hop=true;S.bas=false;S.lim=null;tell();let d;try{d=await load(z.s)}catch{if(want==me){clearIt();S.on=false;O.on?.({...S,play:false,error:true})}return}if(want!=me)return;if(cur!==d){const u=await own(d);if(want!=me)return;cur=d;A.src=u}
-  const whole=z.b==null||GAPS.has(z.s+':'+z.a),L=d.w,i=L.findIndex(r=>r[0]==z.a&&(whole||r[1]>=z.b)),j=L.findLastIndex(r=>r[0]==z.c&&(whole||r[1]<=z.d));if(i<0||j<i){S.x++;return piece()}
+  const gp=d.gaps||GAPS,whole=z.b==null||gp.has(z.s+':'+z.a),L=d.w,i=L.findIndex(r=>r[0]==z.a&&(whole||r[1]>=z.b)),/* he may read words again: a piece of an ayah is the first time it is read */j=!whole&&d.gaps?L.findIndex((r,x)=>x>=i&&r[0]==z.c&&r[1]==z.d):L.findLastIndex(r=>r[0]==z.c&&(whole||r[1]<=z.d));if(i<0||j<i){S.x++;return piece()}
   const t0=z.bas&&z.a==1&&!i?0:L[i][2],e=L[j][3]+40,t1=L[j+1]?Math.min(e,Math.max(L[j][3],L[j+1][2]-10)):e;free=false;await there(z.s,z.a);if(want!=me||S.it?.[S.x]!=z)return;S.seg=[t0,t1];A.playbackRate=S.rate;if(!take)A.currentTime=t0/1000;try{await joinIn()}catch(x){if(want==me&&x.name!='AbortError'){clearIt();S.on=false;O.on?.({...S,play:false,error:true})}return}if(want==me)S.hop=false}
  /* an ayah that simply follows the one before it goes on without a break in the sound */
  const joins=(z,n)=>n&&!z.g&&!z.inf&&z.b==null&&n.b==null&&n.s==z.s&&n.a==z.c+1&&m.shows(O.pageOf(n.s,n.a));
@@ -39,14 +40,15 @@ window.Listen=(m,O={})=>{
   /* the end of what is repeated: again, or on after the chosen number of rounds (0 = until stopped) */
   if(S.lim&&t>=S.lim[1]&&!A.seeking){if(t<S.lim[1]+60)return;if(!rounds()||++round<rounds()){S.n=round;tell();const b=S.lim[0],r=cur.w.find(r=>r[2]>=b);if(r&&!free&&!m.shows(O.pageOf(cur.s,r[0]))){const me=want;S.hop=true;A.pause();there(cur.s,r[0]).then(()=>{if(me!=want||!S.on)return;S.hop=false;A.currentTime=b/1000;A.play()});return}A.currentTime=b/1000;return}round=0;if(S.rep=='range')return api.stop();S.lim=null}
   if(S.rep=='range'&&S.times==1&&range&&t>=range[1]&&!A.seeking)return api.stop();
-  let i=last(cur.w,2,t);const bas=i<0&&BAS(cur.s);if(bas!=!!S.bas){S.bas=bas;tell()}if(i<0){m.follow(null);if(S.k!=cur.s+':1'){S.k=cur.s+':1';tell()}const n=O.pageOf(cur.s,1);if(!m.shows(n)&&!free){mine=true;m.shows(n-1)||m.shows(n-2)?m.turn(1):m.go(n);mine=false}return}const[a,w]=cur.w[i],k=cur.s+':'+a;
+  let i=last(cur.w,2,t);const bas=i<0&&cur.bas!==false&&BAS(cur.s);if(bas!=!!S.bas){S.bas=bas;tell()}if(i<0){m.follow(null);if(S.k!=cur.s+':1'){S.k=cur.s+':1';tell()}const n=O.pageOf(cur.s,1);if(!m.shows(n)&&!free){mine=true;m.shows(n-1)||m.shows(n-2)?m.turn(1):m.go(n);mine=false}return}const[a,w]=cur.w[i],k=cur.s+':'+a;
+  /* the silence he leaves for the pupil after an ayah is passed over */if(cur.tail&&!S.it&&!A.seeking){const r=cur.w[i],x=cur.w[i+1];if(x&&x[0]!=r[0]&&t>r[3]+550&&x[2]-t>260){A.currentTime=(x[2]-40)/1000;return}}
   if(k!=S.k){S.k=k;if(S.rep!='range')bound();tell()}
   const n=O.pageOf(cur.s,a),e=cur.w[i],x=cur.w[i+1];if(n==early||early&&!m.shows(early))early=0;
   if(x&&t>=(e[2]+e[3])/2){const id=k+':'+w,again=S.it?x[2]>=S.seg[1]-60:S.rep=='range'?x[2]>=range[1]:S.lim&&x[2]>=S.lim[1]&&(!S.one||round+1<S.one);if(!again){if(half!=id){half=id;m.ahead?.(cur.s+':'+x[0],x[1]);O.ahead?.()}
     const q=O.pageOf(cur.s,x[0]);if(S.next!=1&&!S.it&&S.rep!='range'&&!alike(n,q)){if(t>=Math.min(x[2]-40,e[3]+300))return pageEnd(cur.s,x[0])}else if(q!=n&&!early&&!free&&m.shows(n)&&!m.shows(q)&&t>=x[2]-LEAD*S.rate){early=q;mine=true;m.turn(1,S.rate>1.2?460:680);mine=false}}}
   if(!m.shows(n)&&!early){if(free)return;mine=true;m.shows(n-1)||m.shows(n-2)?m.turn(1):m.go(n);mine=false}else if(!early)free=false;
   let nth=0;if(S.by=='letter'){const j=last(cur.l,3,t),x=cur.l[j];if(x&&x[0]==a&&x[1]==w)nth=x[2]}
-  GAPS.has(k)?m.follow(k,0,0):m.follow(k,w,nth,cur.n[a+':'+w])}
+  (cur.gaps||GAPS).has(k)?m.follow(k,0,0):m.follow(k,w,nth,cur.n[a+':'+w])}
  let raf;const run=()=>{frame();if(!A.paused)raf=requestAnimationFrame(run)};
  A.onplay=()=>{cancelAnimationFrame(raf);run();tell()};A.onpause=tell;A.onseeked=frame;A.onwaiting=()=>{S.busy=true;tell()};A.onplaying=()=>{S.busy=false;tell()};
  /* a surah ends: the next begins with its own basmalah, unless something is being repeated */
@@ -69,7 +71,7 @@ window.Listen=(m,O={})=>{
   /* how it goes on, from the one sheet both readers share */
   mode(o){const k=S.one!=o.one||S.times!=o.times;S.one=o.one;S.times=o.times;S.next=o.next;if(S.end&&S.next)S.end=null;if(S.by!=o.by){S.by=o.by;if(S.on)frame()}if(S.rate!=o.rate)S.rate=A.playbackRate=o.rate;if(k&&S.on&&cur){round=S.n=0;bound()}tell()},get early(){return early},
   /* a whole surah and its times, kept on this device */
-  async keep(s,f){const d=await load(s),c=await caches.open('tadabbur-au'),F=O.files?.(s);for(const u of[F?.word||API+s+'/word-timings',F?.letter||API+s+'/letter-timings'])if(!await c.match(u)){const r=await fetch(u);if(r.ok)await c.put(u,r)}if(await c.match(d.mp3))return;const r=await fetch(d.mp3);if(!r.ok)throw 0;const all=+r.headers.get('content-length')||0,q=r.body.getReader(),B=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;B.push(value);n+=value.length;f?.(n,all)}await c.put(d.mp3,new Response(new Blob(B,{type:'audio/mpeg'}),{headers:{'content-type':'audio/mpeg'}}))},
+  async keep(s,f){const d=await load(s),c=await caches.open('tadabbur-au'),F=O.files?.(s);for(const u of d.urls||[F?.word||API+s+'/word-timings',F?.letter||API+s+'/letter-timings'])if(!await c.match(u)){const r=await fetch(u);if(r.ok)await c.put(u,r)}if(await c.match(d.mp3))return;const r=await fetch(d.mp3);if(!r.ok)throw 0;const all=+r.headers.get('content-length')||0,q=r.body.getReader(),B=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;B.push(value);n+=value.length;f?.(n,all)}await c.put(d.mp3,new Response(new Blob(B,{type:'audio/mpeg'}),{headers:{'content-type':'audio/mpeg'}}))},
   /* how far into its ayah the voice is, 0-1 */
   get part(){const a=+S.k.split(':')[1],s=cur&&a&&!S.bas?span(a,a):null;return s?Math.max(0,Math.min(1,(A.currentTime*1000-s[0])/(s[1]-s[0]||1))):0},
   rate(v){S.rate=A.playbackRate=v;tell()},

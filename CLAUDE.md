@@ -1,5 +1,5 @@
 # How to edit this notebook
-Working on the app itself: read PROJECT_HANDOFF.md first. Translating pages: docs/TRANSLATE.md.
+Working on the app itself: read docs/TASTE.md (what the owner likes and refuses) and docs/ROUND14.md (where the work stands, what comes next) first; PROJECT_HANDOFF.md for how the code is laid out. Translating pages: docs/TRANSLATE.md.
 
 One hand-edited `index.html`, no build. The same file runs on GitHub Pages and in the Claude artifact
 (de1f5161-8406-4c4a-8655-406f241771f5); the artifact is an old version and is no longer updated (owner, 1 Jan 2027): publish to GitHub only. `IN` (window.claude present) tells them apart.
