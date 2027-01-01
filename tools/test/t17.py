@@ -17,10 +17,13 @@ for nm,w,h,sch in[('phone',393,852,'light'),('tablet',1180,820,'light'),('flat',
   g.wait_for_selector('#mf .la');g.wait_for_timeout(1200)
   for v in('tf','vc','rf'):
     if g.get_attribute(f'[data-mv={v}]','aria-checked')!='true': js(g,f'[data-mv={v}]');g.wait_for_timeout(350)
+  true=lambda:g.evaluate("(()=>{const y=document.querySelector('#mfh').getBoundingClientRect().bottom+24;return[...document.querySelectorAll('#mf [data-pt]')].find(e=>e.getBoundingClientRect().bottom>y)?.dataset.pt})()")
+  js(g,'[data-mv=tf]');g.wait_for_timeout(1700);t('a tab leads to its part, which stands under the head',at(g)=='tf' and g.evaluate("(()=>{const a=document.querySelector('#mfh').getBoundingClientRect().bottom;return[...document.querySelectorAll('#mf [data-pt=tf]')].some(e=>Math.abs(e.getBoundingClientRect().top-a)<30)})()"),at(g));js(g,'[data-mv=th]');g.wait_for_timeout(900);t('and back to the translation',at(g)=='th' and true()=='th',[at(g),true()])
+  js(g,'[data-ms="1"]');g.wait_for_timeout(1000);t('the next ayah begins at its translation, not at the part before it',at(g)=='th',at(g));js(g,'[data-ms="-1"]');g.wait_for_timeout(900)
   b=box(g,'#scroll');x=(b[0]+b[2])//2;o=g.evaluate("(()=>{const o=document.querySelector('#mfo');return[o.scrollWidth,o.clientWidth]})()");t('the tabs fit',o[0]<=o[1]+1 or nm=='flat',o)
   seen=[at(g)];las=[on(g)];ok1=True
   for i in range(7):
-    drag(g,x,b[3]-30,max(b[1]+90,b[3]-330));g.wait_for_timeout(700);seen.append(at(g));las.append(on(g));ok1&=(on(g) in H2(g)) and box(g,'#mfh')[1]>=b[1]-90 and g.evaluate("getComputedStyle(document.querySelector('#mfh')).opacity")=='1'
+    drag(g,x,b[3]-30,max(b[1]+90,b[3]-330));g.wait_for_timeout(700);seen.append(at(g));ok1&=at(g)==true();las.append(on(g));ok1&=(on(g) in H2(g)) and box(g,'#mfh')[1]>=b[1]-90 and g.evaluate("getComputedStyle(document.querySelector('#mfh')).opacity")=='1'
     if i==2: shot(g,nm+'-read')
   t('a tab is lit for the part being read, and moves',len(set(seen))>1 and None not in seen,seen);t('the ayah too, named in the head which stays',(len(set(las))>1 or nm=='flat') and ok1,las);t('the band stands on it in the mushaf',band(g))
   p=pg(g);g.evaluate("document.querySelector('#scroll').scrollTop=1e6");g.wait_for_timeout(500);drag(g,x,b[3]-40,b[3]-70);g.wait_for_timeout(900);t('a small move at the end turns nothing',pg(g)==p)
@@ -37,6 +40,9 @@ for nm,w,h,sch in[('phone',393,852,'light'),('tablet',1180,820,'light'),('flat',
   js(g,'#mrd');g.wait_for_timeout(1800)
   if g.evaluate("!!document.querySelector('#p1')&&!document.querySelector('#p1').hidden"):
     js(g,'#next');g.wait_for_timeout(1500);f=g.is_visible('#fol');t('reading page: the way back is in the bar',f and not g.is_visible('#gov'),[f,g.is_visible('#gov')]);shot(g,nm+'-bar');js(g,'#aoff')
+  # the sheet of memorising; the band whole; words without roots
+  g.goto(U+'#a112-1');g.reload();g.wait_for_timeout(2200);t('no roots under the words, one height',g.evaluate("!document.querySelector('#ay .w u')"));z=g.evaluate("(()=>{const r=document.querySelector('.sura .bnd').getBoundingClientRect();return[r.left,r.right,innerWidth]})()");t('the band of the surah is whole',z[0]>=0 and z[1]<=z[2],z)
+  js(g,'#a112-1 .pla');g.wait_for_function("document.querySelector('#ay .rd')",timeout=40000);g.wait_for_timeout(700);shot(g,nm+'-hear');js(g,'#aoff');js(g,'#a112-1 .mo');js(g,'[data-do=hz]');g.wait_for_timeout(900);shot(g,nm+'-hifz')
   # word page, tie card, answer
   g.goto(U+'#a2-9');g.reload();g.wait_for_timeout(2200);js(g,'#a2-9 [data-w]');g.wait_for_timeout(300);js(g,'#shC');g.wait_for_timeout(2200);t('word page opens',g.is_visible('#tct button'));shot(g,nm+'-word');js(g,'#x');g.wait_for_timeout(500)
   g.goto(U+'#a2-9');g.reload();g.wait_for_timeout(2000);js(g,'#nav [data-s=reflect]');g.wait_for_timeout(600);g.evaluate("document.querySelector('#reflect [data-wo]').click()");g.wait_for_timeout(600);g.locator('#fs textarea').fill('คำตอบของฉัน');js(g,'#fx');g.wait_for_timeout(900);col=g.evaluate("getComputedStyle(document.querySelector('#reflect .wrt span')).color");t('the answer is green',col in('rgb(63, 112, 85)','rgb(151, 201, 166)'),col);g.evaluate("document.querySelector('#reflect .wrt').scrollIntoView({block:'center'})");g.wait_for_timeout(300);shot(g,nm+'-ans')
