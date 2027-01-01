@@ -1,4 +1,4 @@
-/* The division by story, out of the owner's own app (loamlog/juz-amma-tracker-plus, _DEFAULT_GROUPS): node tools/topics.js <clone>/index.html -> data/topics.json. Her titles and limits are copied, never written or mended here.
+/* The division by story, out of the owner's own app (loamlog/juz-amma-tracker-plus, _DEFAULT_GROUPS): node tools/topics.js <clone>/index.html -> data/topics.json, and her Thai names of the surahs into data/meta.json (sur[i][1]; the name used before stays as sur[i][4], so that it is still found). Her titles and limits are copied, never written or mended here.
    g = her topics as they stand {surah:[[title,from,to,[the same again]]]}; a run of ayat that is in none of them stands in its place with an empty title.
    u = [first ayah, colour 0-9]: the smallest topic each ayah is in, so that every ayah has one and only one; where two overlap (21:8) the earlier keeps it. The colour is that of the big topic, in turn, as in her app.
    t = first ayah of each part: a rule of this app, nobody's scholarship: a unit longer than about a third of a page (43 words) is cut at ends of ayat, never across two units. */
@@ -13,6 +13,8 @@ for(let k=1;k<=114;k++){const n=M.sur[k-1][2];need(G[k]?.length,'surah '+k);cons
  L.forEach((x,i)=>{if(x[1]>e+1){o.push(['',e+1,x[1]-1,[]]);notes.push(`${k}:${e+1}-${x[1]-1} in no topic`)}if(x[1]<=e)notes.push(`${k}:${x[1]}-${e} in two topics`);o.push(x);e=Math.max(e,x[2])});if(e<n){o.push(['',e+1,n,[]]);notes.push(`${k}:${e+1}-${n} in no topic`)}
  g[k]=o;let last;for(let a=1;a<=n;a++){const at=(L,d)=>{const x=L.find(x=>x[1]<=a&&x[2]>=a);return x?at(x[3],x):d},b=o.findIndex(x=>x[1]<=a&&x[2]>=a),x=at(o,null);if(x!=last){u.push([k+":"+a,b%10]);last=x}}
  const c=L=>L.forEach(x=>{sub++;c(x[3])});big+=L.length;L.forEach(x=>c(x[3]))}
+const nm={};for(const a of['const SURAHS=','const ALL_SURAHS ='])cut(a,'[').forEach(x=>nm[x.n]=x.name.trim());
+M.sur.forEach((z,i)=>{const x=nm[i+1];need(x&&!/[\u0600-\u06ff]/.test(x),'name '+(i+1));if(z[1]!=x){z[4]??=z[1];z[1]=x}});fs.writeFileSync(R+'data/meta.json',JSON.stringify(M));
 const S=[...u.map(x=>ix[x[0]]),6236],W=43,t=[];need(S.every((x,i)=>!i||x>S[i-1]),'order');
 for(let q=0;q<S.length-1;q++){const a=S[q],b=S[q+1],B={[a]:[0,a]};for(let j=a+1;j<=b;j++){let n=0;for(let i=j-1;i>=a;i--){n+=A[i][1];const c=B[i][0]+(n-W)**2+(A[i][2]!=A[j-1][2]?500:0);if(!B[j]||c<B[j][0])B[j]=[c,i]}}const c=[];for(let j=b;j!=a;)c.unshift(j=B[j][1]);t.push(...c.map(i=>A[i][0]))}
 fs.writeFileSync(R+'data/topics.json',JSON.stringify({src:'loamlog/juz-amma-tracker-plus _DEFAULT_GROUPS',g,u,t}));
