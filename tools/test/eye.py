@@ -68,7 +68,7 @@ with P() as p:
     for r in(1,2):run(g,name+', over a page end',2,16,17,r)
     c.close()
   if 'z' in EY:
-    c=ctx(390,780);g=page(c,'#a84-6');js(g,'#bMu');g.wait_for_function('window.mushaf&&mushaf.m._.shown().length',timeout=60000);g.wait_for_timeout(1500)
+    c=ctx(390,780);RD=='hu' and c.add_init_script("localStorage['td-listen']||(localStorage['td-listen']=JSON.stringify({rd:'hu',rg:'page'}))");g=page(c,'#a84-6');js(g,'#bMu');g.wait_for_function('window.mushaf&&mushaf.m._.shown().length',timeout=60000);g.wait_for_timeout(1500)
     for _ in range(2): g.touchscreen.tap(200,330);g.wait_for_timeout(90)
     g.wait_for_timeout(500);t('enlarged',g.evaluate('mushaf.m.zoomed'))
     for r in(1,2):run(g,'phone, enlarged',84,6,9,r)

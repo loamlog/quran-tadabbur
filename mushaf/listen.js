@@ -44,11 +44,11 @@ window.Listen=(m,O={})=>{
   if(S.lim&&t>=S.lim[1]&&!A.seeking){if(t<S.lim[1]+60)return;if(!rounds()||++round<rounds()){S.n=round;tell();const b=S.lim[0],r=cur.w.find(r=>r[2]>=b);if(r&&!free&&!m.shows(O.pageOf(cur.s,r[0]))){const me=want;S.hop=true;A.pause();there(cur.s,r[0]).then(()=>{if(me!=want||!S.on)return;S.hop=false;A.currentTime=b/1000;A.play()});return}A.currentTime=b/1000;return}round=0;if(S.rep=='range')return api.stop();S.lim=null}
   if(S.rep=='range'&&S.times==1&&range&&t>=range[1]&&!A.seeking)return api.stop();
   let i=last(cur.w,2,t);const bas=i<0&&cur.bas!==false&&BAS(cur.s);if(bas!=!!S.bas){S.bas=bas;tell()}if(i<0){m.follow(null);if(S.k!=cur.s+':1'){S.k=cur.s+':1';tell()}const n=O.pageOf(cur.s,1);if(!m.shows(n)&&!free){mine=true;m.shows(n-1)||m.shows(n-2)?m.turn(1):m.go(n);mine=false}return}const[a,w]=cur.w[i],k=cur.s+':'+a;
-  /* the silence he leaves for the pupil after an ayah is passed over */if(cur.tail&&!S.it&&!A.seeking){const r=cur.w[i],x=cur.w[i+1];if(x&&x[0]!=r[0]&&t>r[3]+550&&x[2]-t>260){A.currentTime=(x[2]-40)/1000;return}}
+  /* the silence he leaves for the pupil after an ayah is passed over; before another page it is long enough for the page to turn, so that the eye arrives first */const rest=(r,x)=>!free&&O.pageOf(cur.s,r[0])!=O.pageOf(cur.s,x[0])?LEAD*S.rate:550;if(cur.tail&&!S.it&&!A.seeking){const r=cur.w[i],x=cur.w[i+1];if(x&&x[0]!=r[0]&&t>r[3]+rest(r,x)&&x[2]-t>260){A.currentTime=(x[2]-40)/1000;return}}
   if(k!=S.k){S.k=k;if(S.rep!='range')bound();tell()}
   const n=O.pageOf(cur.s,a),e=cur.w[i],x=cur.w[i+1];if(n==early||early&&!m.shows(early))early=0;
   if(x&&t>=(e[2]+e[3])/2){const id=k+':'+w,again=S.it?x[2]>=S.seg[1]-60:S.rep=='range'?x[2]>=range[1]:S.lim&&x[2]>=S.lim[1]&&(!S.one||round+1<S.one);if(!again){if(half!=id){half=id;m.ahead?.(cur.s+':'+x[0],x[1]);O.ahead?.()}
-    const q=O.pageOf(cur.s,x[0]);if(S.next!=1&&!S.it&&S.rep!='range'&&!alike(n,q)){if(t>=Math.min(x[2]-40,e[3]+300))return pageEnd(cur.s,x[0])}else if(q!=n&&!early&&!free&&m.shows(n)&&!m.shows(q)&&t>=x[2]-LEAD*S.rate){early=q;mine=true;m.turn(1,S.rate>1.2?460:680);mine=false}}}
+    const q=O.pageOf(cur.s,x[0]);if(S.next!=1&&!S.it&&S.rep!='range'&&!alike(n,q)){if(t>=Math.min(x[2]-40,e[3]+300))return pageEnd(cur.s,x[0])}else if(q!=n&&!early&&!free&&m.shows(n)&&!m.shows(q)&&t>=(cur.tail&&!S.it&&x[0]!=a?Math.min(x[2],e[3]+rest(e,x)+40):x[2])-LEAD*S.rate){early=q;mine=true;m.turn(1,S.rate>1.2?460:680);mine=false}}}
   if(!m.shows(n)&&!early){if(free)return;mine=true;m.shows(n-1)||m.shows(n-2)?m.turn(1):m.go(n);mine=false}else if(!early)free=false;
   let nth=0;if(S.by=='letter'){const j=last(cur.l,3,t),x=cur.l[j];if(x&&x[0]==a&&x[1]==w)nth=x[2]}
   (cur.gaps||GAPS).has(k)?m.follow(k,0,0):m.follow(k,w,nth,cur.n[a+':'+w])}

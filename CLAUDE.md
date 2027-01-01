@@ -28,6 +28,8 @@ Tafsir (field `m` in `data/q*.json`, version in `tf` of `data/meta.json`) is Qur
 
 `data/find-m.json` is a copy of the tafsir and footnotes for searching: run `python3 tools/find.py` after any change to `data/q*.json`, never edit it.
 
+What comes up by itself is glass: `--up --upb --ups --ug` on `#toast #ays.pop #sheet #mtip` only, never on the paper or behind the Quran's text. To see it in a test, `from h import *` (tools/test/h.py asks for GPU compositing; the software path draws blur wrongly at the edges).
+
 One stylesheet, short names: `grep` a class or `--variable` before adding it. Three bugs of round 3.6 were names used twice.
 
 ## App install
