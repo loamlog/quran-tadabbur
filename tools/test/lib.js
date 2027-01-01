@@ -8,7 +8,7 @@ exports.launch=(dir,vp={width:390,height:664},mob=true)=>chromium.launchPersiste
 exports.errs=[];exports.open=async(c,url)=>{const p=await c.newPage();p.on('pageerror',e=>{exports.errs.push(e.message);console.log('PAGEERROR',e.message,e.stack?.split('\n')[1])});await p.goto(url);await p.waitForSelector('#ay .aya',{state:'attached'});await p.waitForTimeout(1300);return p};
 let ok=0,bad=0;exports.t=(n,c,x='')=>{c?ok++:bad++;console.log(c?'  ok  ':'FAIL  ',n,x)};exports.sum=()=>console.log(`== ${ok} ok, ${bad} fail`);
 /* the tools behind an ayah's number; sound settings; end of listening */
-exports.ay=async(p,k,w)=>{await p.locator('#a'+k.replace(':','-')+' .ak').first().click();await p.waitForSelector('#ays[open]');if(!await p.locator(`#ays [data-do=${w}]`).count())await p.click('#ays [data-do=more]');await p.click(`#ays [data-do=${w}]`)};
+exports.ay=async(p,k,w)=>{await p.locator('#a'+k.replace(':','-')+' .ak').first().click();await p.waitForSelector('#ays[open]');if(!await p.locator(`#ays [data-do=${w}]`).count())await p.click('#ays [data-do=g-'+({one:'hear',lp:'hear',sm:'like',ln:'like'}[w]||'share')+']');await p.click(`#ays [data-do=${w}]`)};
 exports.snd=async(p,o,v)=>{await p.click('#aset');await p.click(`#dp [data-lo=${o}][data-v="${v}"]`);await p.click('#dp [data-vx]')};
 exports.off=p=>p.click('#aoff');
 /* listen from the top of the page, or go on with what was left; what the strip says is being read; write a note */

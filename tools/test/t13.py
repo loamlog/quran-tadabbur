@@ -48,7 +48,7 @@ with P() as p:
     t('then the meanings go to the voice',td(g)==pg(g)==294,(td(g),pg(g)));t('kept on its own page','จะอ่านทุกคืนนะ' in g.evaluate("localStorage['td-n293']||''") and 'จะอ่านทุกคืนนะ' not in g.evaluate("localStorage['td-n294']||''"))
     # the same in the writing sheet
     for typ in('note',):
-      k=g.evaluate("document.querySelector('#mf .la').dataset.la");seek(g,'18:15');g.wait_for_timeout(600);p0=td(g);g.locator('#mf .la.on [data-mx=note]').click();g.wait_for_timeout(400);z=g.locator('[data-wm=type]');z.count() and z.click();g.fill('.wta','ข้อคิด');g.evaluate('mushaf.L.step(1)');g.wait_for_timeout(3500)
+      k=g.evaluate("document.querySelector('#mf .la').dataset.la");seek(g,'18:15');g.wait_for_timeout(600);p0=td(g);g.locator('#mf .la.on [data-mx=mo]').click();g.locator('#ays [data-do=nt]').click();g.wait_for_timeout(400);z=g.locator('[data-wm=type]');z.count() and z.click();g.fill('.wta','ข้อคิด');g.evaluate('mushaf.L.step(1)');g.wait_for_timeout(3500)
       t('the writing sheet stays when the leaf turns',pg(g)==p0+1 and td(g)==p0 and g.input_value('.wta')=='ข้อคิด',(p0,pg(g),td(g)));g.click('#fx');g.wait_for_timeout(4500);t('its text is kept, and the meanings follow after','ข้อคิด' in g.evaluate("n=>localStorage['td-n'+n]||''",p0) and td(g)==pg(g)==p0+1,(td(g),pg(g)))
     # a leaf turned by hand ends the line
     g.evaluate("document.querySelector('#mf .padd').click()");g.keyboard.type('ค้างไว้');p0=td(g);g.evaluate(M+'.turn(1)');g.wait_for_timeout(2500);t('turned by hand: follows at once, text kept',td(g)==p0+1 and 'ค้างไว้' in g.evaluate("n=>localStorage['td-n'+n]||''",p0),(p0,td(g)))
