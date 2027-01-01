@@ -1,4 +1,4 @@
-"""The divine names not coloured yet, every place read one by one out of data/words.json (round 18, 2). Waits for the owner's word; nothing here is coloured.
+"""The 94 places of the divine names added in round 18, every one read one by one out of data/words.json. The owner let them through on 2 Jan 2027 and they are in asma.json; a first selection by context, not confirmed place by place by a scholar. HELD still waits and is not coloured.
 python3 tools/mushaf/names_next.py OUT.html   the list for her to read     python3 tools/mushaf/names_next.py --take   after her yes: into asma.json, then run names_engine.py"""
 import json,sys,os,re
 H=os.path.dirname(os.path.abspath(__file__));R=H+'/../../'
