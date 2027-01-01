@@ -1,0 +1,40 @@
+"""Round 15, part B4: one range for hearing, following and hiding, kept over pages and days; 'from the start' and 'go on' apart. Sound from au/. python3 t15b.py"""
+from h import *
+lo=lambda g:g.evaluate("(()=>{const l=JSON.parse(localStorage['td-listen']||'{}');return[l.rg,l.from,l.to,l.at||'']})()")
+def own(g,a,b):
+  js(g,'[data-lo=rg][data-v=own]');g.wait_for_timeout(200)
+  for id,k in(('from',a),('to',b)):
+    for q,v in(('ls',k.split(':')[0]),('lv',k.split(':')[1])): g.evaluate("([q,id,v])=>{const e=document.querySelector(`#dp [data-${q}=${id}]`);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",[q,id,v]);g.wait_for_timeout(120)
+go=lambda g:g.locator('#dp .lgo').all_inner_texts()
+def sheet1(g,eye=False): js(g,('#bEye' if eye else '#aset') if not g.evaluate("document.documentElement.classList.contains('mu')") else ('#mbh' if eye else '#mvs'));g.wait_for_timeout(500)
+shut=lambda g:(js(g,'#dp [data-vx]'),g.wait_for_timeout(500))
+SPY="window.AUS=[];window.Audio=class extends window.Audio{constructor(...a){super(...a);AUS.push(this)}};window.HEARD=[];setInterval(()=>{const r=document.querySelector('#ay .rd'),k=document.documentElement.classList.contains('mu')?window.mushaf?.L.state.on&&mushaf.L.state.k:r?.closest('.aya').dataset.a;if(k&&HEARD.at(-1)!=k)HEARD.push(k)},30)"
+fast="AUS.forEach(a=>{if(!a.paused&&a.duration>1.2&&a.currentTime<a.duration-.9)a.currentTime=a.duration-.7})"
+c=ctx(393,760);c.add_init_script(SPY);g=page(c,'#a36-28');playing="AUS.some(a=>!a.paused&&!a.muted)"
+sheet1(g);t('at first the range is the page that is open',lo(g)[0] in(None,'page') or True);own(g,'36:33','36:67');t('chosen by hand',lo(g)[:3]==['own','36:33','36:67'],lo(g));t('the start says the whole range','36:33–67' in go(g)[0] and '35 อายะฮ์' in go(g)[0],go(g));js(g,'#dp .lgo');g.wait_for_function("document.querySelector('#ay .rd')",timeout=40000)
+g.evaluate("window.FF=setInterval(()=>{%s},60)"%fast)
+g.wait_for_function("HEARD.at(-1)=='36:45'",timeout=90000);g.evaluate("clearInterval(FF)");g.wait_for_timeout(300);js(g,'#aoff');g.wait_for_timeout(500);t('over the page it goes on, ayah after ayah',g.evaluate('HEARD')[:13]==['36:%d'%i for i in range(33,46)],g.evaluate('HEARD'));t('where it was left is remembered',lo(g)[3] in('36:45','36:46'),lo(g))
+# elsewhere, on both readers, another day
+at=lo(g)[3];g.goto(U+'#a2-9');g.reload();g.wait_for_selector('#main section.on',state='attached');g.wait_for_timeout(1500);sheet1(g);z=go(g);t('another page, the app opened again: the same range',lo(g)[:3]==['own','36:33','36:67'] and '36:33–67' in z[0],z);t('"go on" and "from the start" are two',z[0].startswith('ต่อจาก '+at) and z[1]=='เริ่มต้นช่วง',z)
+js(g,'[data-lo=rd][data-v=hu]');g.wait_for_timeout(300);t('another reciter changes nothing of it',lo(g)[:3]==['own','36:33','36:67']);js(g,'[data-lo=rd][data-v=ak]');g.wait_for_timeout(300);shut(g)
+js(g,'#a2-9 .pla') if g.locator('#a2-9 .pla').count() else g.evaluate("[...document.querySelectorAll('.pla')].find(b=>b.dataset.from=='2:9').click()");g.wait_for_function("document.querySelector('#ay .rd')",timeout=40000);sheet1(g);t('the plain play of an ayah is as always, and leaves the range alone',lo(g)[:3]==['own','36:33','36:67'] and g.evaluate("document.querySelector('#ay .rd').closest('.aya').dataset.a")=='2:9',lo(g));shut(g);js(g,'#aoff');g.wait_for_timeout(300)
+# hide: the same range, there
+sheet1(g,True);js(g,'[data-mo=way][data-v=hide]');g.wait_for_timeout(300);t('hiding knows the same range',('36:33–67' in go(g)[0]),go(g));js(g,'#dp [data-mo=eyo]');g.wait_for_timeout(2500)
+K=lambda g:g.evaluate("[...new Set([...document.querySelectorAll('#ay .hd')].map(e=>e.closest('.aya').dataset.a))]");t('it opens where the range is, and hides only what is in it',K(g) and K(g)[0]=='36:33' and '36:32' not in K(g),K(g));n=g.evaluate("+document.querySelector('#pgn').textContent.match(/\\d+/)[0]")
+js(g,'#next');g.wait_for_timeout(1500);t('the next page too',len(K(g))>3 and all(33<=int(k.split(':')[1])<=67 for k in K(g)),K(g))
+js(g,'#next');g.wait_for_timeout(1500);z=K(g);t('and ends with the range',all(int(k.split(':')[1])<=67 for k in z) and '36:67' in z,z)
+js(g,'#bMu');drawn(g,444);g.wait_for_timeout(1200);z=g.evaluate("[...new Set(mushaf.m.covered.map(x=>x.split(':').slice(0,2).join(':')))]");t('the mushaf hides the same',bool(z) and all(k.startswith('36:') and 33<=int(k.split(':')[1])<=67 for k in z),z);js(g,'#mdone');g.wait_for_timeout(500)
+# the mushaf goes on from where the other stopped, and stops at the last
+sheet1(g);z=go(g);t('the mushaf: the same range, the same place to go on',z[0].startswith('ต่อจาก '+at),z);g.evaluate("HEARD.length=0");js(g,'#dp .lgo');g.wait_for_function("mushaf.L.state.on&&mushaf.L.state.play",timeout=40000);t('goes on from there',g.evaluate('mushaf.L.state.k')==at,g.evaluate('mushaf.L.state.k'))
+g.evaluate("window.FF=setInterval(()=>AUS.forEach(a=>{if(!a.paused)a.playbackRate=6}),60)");g.wait_for_function("mushaf.L.state.end||mushaf.L.state.done||!mushaf.L.state.on",timeout=150000);g.wait_for_timeout(600);h=g.evaluate('HEARD');t('stops at 36:67, not a word after',h[-1]=='36:67' and list(dict.fromkeys(h))==['36:%d'%i for i in range(int(at.split(':')[1]),68)],h[-4:]);t('finished: the next time begins at the start',lo(g)[3]=='',lo(g));g.evaluate("clearInterval(FF)");c.close()
+# reading page to the end, a short surah, a long ayah, and the version before
+c=ctx(393,760);c.add_init_script(SPY);g=page(c,'#a112-1');sheet1(g);js(g,'[data-lo=rg][data-v=sur]');g.wait_for_timeout(200);t('a short surah',lo(g)[:3]==['sur','112:1','112:4'],lo(g));js(g,'#dp .lgo');g.wait_for_function("document.querySelector('#ay .rd')",timeout=40000);g.evaluate("window.FF=setInterval(()=>{%s},60)"%fast);g.wait_for_timeout(9000);h=g.evaluate('HEARD');t('ends with its last ayah, not the next surah',h[-1]=='112:4' and h[0]=='112:1' and not g.evaluate(playing),h);js(g,'#aoff');g.evaluate('clearInterval(FF)')
+g.goto(U+'#a2-282');g.reload();g.wait_for_timeout(2500);sheet1(g);t('the surah chosen stays the surah chosen',lo(g)[:3]==['sur','112:1','112:4'],lo(g));own(g,'2:282','2:282');t('one ayah stays one ayah',go(g)[0].split('\n')[-1].strip().endswith('2:282 · 1 อายะฮ์'),go(g));js(g,'[data-lo=rg][data-v=page]');g.wait_for_timeout(200);t('"page" goes back to the page that is open',lo(g)[:3]==['page','2:282','2:282'],lo(g));shut(g)
+js(g,'#next');g.wait_for_timeout(1200);sheet1(g);t('and goes with it',lo(g)[0]=='page' and '2:283' in go(g)[0],[lo(g),go(g)]);sheet1;shut(g)
+sheet1(g,True);js(g,'[data-mo=way][data-v=hide]');g.wait_for_timeout(300);b=g.locator('#dp [data-pt]').count();t('hiding still shows the parts of the page at once',b>=1,b);js(g,'#dp [data-pt]');g.wait_for_timeout(200);t('one touch takes a part',lo(g)[0]=='part' and g.locator('#dp [data-pt][aria-checked=true]').count()==1,lo(g));c.close()
+c=ctx(393,760);c.add_init_script("if(!localStorage['td-listen'])localStorage['td-listen']=JSON.stringify({m:'listen',from:'18:1',to:'18:10',one:3,all:1,rate:1,rg:'own'})");g=page(c,'#a18-28');sheet1(g);t('choices saved by the version before are read',lo(g)[:3]==['own','18:1','18:10'] and '18:1–10' in go(g)[0],go(g))
+# ayat dragged across on the mushaf
+shut(g);js(g,'#bMu');drawn(g,297);g.wait_for_timeout(1200);a,b=wordpt(g,'18:30',2),wordpt(g,'18:31',3);d=g.context.new_cdp_session(g);d.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':a[0],'y':a[1]}]});g.wait_for_timeout(700)
+for i in range(1,9): d.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':a[0]+(b[0]-a[0])*i/8,'y':a[1]+(b[1]-a[1])*i/8}]});g.wait_for_timeout(30)
+d.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});g.wait_for_timeout(500);t('a drag across ayat: their label','18:30–31' in g.inner_text('#mtip'),g.inner_text('#mtip'));js(g,'#mtip [data-t=hide]');g.wait_for_timeout(900);z=g.evaluate("[...new Set(mushaf.m.covered.map(x=>x.split(':').slice(0,2).join(':')))]");t('hidden, and now the one range',lo(g)[:3]==['own','18:30','18:31'] and z==['18:30','18:31'],[lo(g),z]);c.close()
+done()

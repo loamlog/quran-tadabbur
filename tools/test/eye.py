@@ -1,7 +1,7 @@
-"""The eye arrives before the voice (round 13, item 26), measured with the real recitation: for every word, how long the next word had been in sight when its sound began. python3 eye.py [OUT]"""
+"""The eye arrives before the voice (round 13, item 26), measured with the real recitation: for every word, how long the next word had been in sight when its sound began. EYE=0..4 one screen of the mushaf, z enlarged, r the reading page (all together takes over ten minutes); RD=hu the second reciter. EYE=0 RD=hu python3 eye.py [OUT]"""
 import sys,os,http.server,threading,functools,tempfile
 from playwright.sync_api import sync_playwright as P
-R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..');OUT=sys.argv[1] if len(sys.argv)>1 else ''
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..');OUT=sys.argv[1] if len(sys.argv)>1 else '';EY=os.environ.get('EYE','01234zr');RD=os.environ.get('RD','ak')
 class H(http.server.SimpleHTTPRequestHandler):
   old=False
   def log_message(s,*a): pass
@@ -44,7 +44,10 @@ with P() as p:
    const inview=(s,a,w)=>{const n=PG(s,a);if(!m.shows(n)||m._.turning!=null)return false;if(m.zoomed){const q=m._.zbox(s+':'+a,w);return!!q&&q[0]>=-1&&q[1]>=-1&&q[2]<=q[4]+1&&q[3]<=q[5]+1}const r=m.wordRect(s+':'+a,m.ours(s+':'+a,w));if(!r)return false;let foot=innerHeight-60;if(document.documentElement.classList.contains('mup')&&!document.documentElement.classList.contains('mul'))foot=sc.getBoundingClientRect().top;else foot=box.getBoundingClientRect().bottom;return r.top>=-1&&r.bottom<=foot+1};
    const f=()=>{if(!window.EYEon)return;const D=window.EYEdata,t=L.audio.currentTime*1000;if(L.state.play&&D){let i=-1;for(let j=0;j<D.length&&D[j][2]<=t;j++)i=j;const now=performance.now();for(const j of[i,i+1]){const x=D[j];if(!x)continue;const k=x[0]+':'+x[1],v=inview(EYEs,x[0],x[1]);if(v){seen[k]??=now}else delete seen[k];if(j==i&&lastk!=k){lastk=k;out.push([k,v?Math.round(now-seen[k]):-1])}}}requestAnimationFrame(f)};window.EYEon=1;f()}"""
   import json,urllib.request
-  def words(s0): return json.load(urllib.request.urlopen(f'https://api.mp3quran.net/v4/recitations/ibrahim-akhdar/r1/surahs/{s0}/word-timings'))['data']['words']
+  def words(s0):
+    if RD=='hu':
+      v=json.load(urllib.request.urlopen(urllib.request.Request(f'https://api.qurancdn.com/api/qdc/audio/reciters/12/audio_files?chapter={s0}&segments=true',headers={'User-Agent':'Mozilla/5.0'})))['audio_files'][0]['verse_timings'];return[[int(x['verse_key'].split(':')[1]),z[0],z[1],z[2]] for x in v for z in x['segments'] if len(z)==3]
+    return json.load(urllib.request.urlopen(f'https://api.mp3quran.net/v4/recitations/ibrahim-akhdar/r1/surahs/{s0}/word-timings'))['data']['words']
   def run(g,name,s0,a0,a1,rate,mean=True):
     D=words(s0);end=[x for x in D if x[0]==a1][-1][3];g.evaluate("([D,s])=>{window.EYEdata=D;window.EYEs=s;window.PG=(s,a)=>{return FIRST(s,a)}}",[D,s0])
     g.evaluate("async()=>{const M=await fetch('data/meta.json').then(r=>r.json());const o=k=>{const[s,v]=k.split(':').map(Number);return s*1000+v};window.FIRST=(s,a)=>{let n=1;M.first.forEach((k,i)=>{if(o(k)<=s*1000+a)n=i+1});return n}}")
@@ -57,22 +60,23 @@ with P() as p:
     drawn(g,g.evaluate("+document.documentElement.dataset.x||mushaf.m.page"))
     if mean: g.evaluate("k=>mushaf.m.mark(k)",k);g.wait_for_timeout(1500)
   WHO=[('tablet upright',800,1230,True),('phone',390,780,True),('phone, page alone',390,780,False),('phone on its side',780,360,False),('tablet on its side',1230,800,True)]
-  for name,w,h,mean in WHO:
-    c=ctx(w,h);g=page(c,'#a84-6');js(g,'#bMu');g.wait_for_function('window.mushaf&&mushaf.m._.shown().length',timeout=60000);g.wait_for_timeout(1500);openm(g,'84:6',mean)
+  for name,w,h,mean in[x for i,x in enumerate(WHO) if str(i) in EY]:
+    c=ctx(w,h);RD=='hu' and c.add_init_script("localStorage['td-listen']||(localStorage['td-listen']=JSON.stringify({rd:'hu',rg:'page'}))");g=page(c,'#a84-6');js(g,'#bMu');g.wait_for_function('window.mushaf&&mushaf.m._.shown().length',timeout=60000);g.wait_for_timeout(1500);openm(g,'84:6',mean)
     shot(g,'eye-'+name.replace(' ','-').replace(',',''))
     g.evaluate("localStorage['td-listen']||0");
     for r in(1,2):run(g,name,84,6,9,r)
     for r in(1,2):run(g,name+', over a page end',2,16,17,r)
     c.close()
-  c=ctx(390,780);g=page(c,'#a84-6');js(g,'#bMu');g.wait_for_function('window.mushaf&&mushaf.m._.shown().length',timeout=60000);g.wait_for_timeout(1500)
-  for _ in range(2): g.touchscreen.tap(200,330);g.wait_for_timeout(90)
-  g.wait_for_timeout(500);t('enlarged',g.evaluate('mushaf.m.zoomed'))
-  for r in(1,2):run(g,'phone, enlarged',84,6,9,r)
-  c.close()
+  if 'z' in EY:
+    c=ctx(390,780);g=page(c,'#a84-6');js(g,'#bMu');g.wait_for_function('window.mushaf&&mushaf.m._.shown().length',timeout=60000);g.wait_for_timeout(1500)
+    for _ in range(2): g.touchscreen.tap(200,330);g.wait_for_timeout(90)
+    g.wait_for_timeout(500);t('enlarged',g.evaluate('mushaf.m.zoomed'))
+    for r in(1,2):run(g,'phone, enlarged',84,6,9,r)
+    c.close()
   # the reading page, on the ayah files: the next word stands in the reading area when its sound begins
-  for name,w,h in(('phone',390,780),('tablet upright',800,1230)):
+  for name,w,h in(('phone',390,780),('tablet upright',800,1230)) if 'r' in EY else ():
     for r in(1,2):
-      c=ctx(w,h);c.add_init_script("localStorage['td-listen']||(localStorage['td-listen']=JSON.stringify({v:7,next:1,by:'word',gl:0,rate:%s,rg:'page'}))"%r);g=page(c,'#a2-17')
+      c=ctx(w,h);c.add_init_script("localStorage['td-listen']||(localStorage['td-listen']=JSON.stringify({v:7,next:1,by:'word',gl:0,rate:%s,rg:'page',rd:'%s'}))"%(r,RD));g=page(c,'#a2-17')
       g.evaluate("""()=>{window.EYE=[];let seen=new Map,last=null;const f=()=>{const A=[...document.querySelectorAll('#ay [data-w]')],l=document.querySelector('.rd'),i=A.indexOf(l),now=performance.now(),hd=document.querySelector('header').getBoundingClientRect().bottom,ap=document.querySelector('#ap').getBoundingClientRect().top;for(const j of[i,i+1]){const e=A[j];if(!e||i<0)continue;const q=e.getBoundingClientRect(),v=q.top>=Math.max(0,hd)-1&&q.bottom<=ap+1;if(v){seen.has(e)||seen.set(e,now)}else seen.delete(e);if(j==i&&last!=e){last=e;EYE.push([e.dataset.w,v?Math.round(now-seen.get(e)):-1])}}requestAnimationFrame(f)};f()}""")
       g.evaluate("[...document.querySelectorAll('.pla')].find(b=>b.dataset.from=='2:19').click()")
       try:g.wait_for_function("document.querySelector('.rd')?.closest('[data-a]')?.dataset.a=='2:21'",timeout=180000)
