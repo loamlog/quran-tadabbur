@@ -13,11 +13,11 @@ const TOTAL=604;
 const BAND=75,RING=47,MARGIN=57,LETTER=76;                  /* Warsh 1440 · Sousi 1437 · Warsh margin frame · Hafs 1441 lettering */
 const THEMES={
  rose:{paper:'#fbf7ee',ink:'#1c1916',desk:'#ece4d6',head:'#a3606b',title:'#7a2f45',num:'#6d2d3c',foot:'#75503f',allah:'#b03a52',name:'#3f7055',sel:'#e9c46a4d',now:'#e08a9a4d',letter:'#c2185b',stop:'#8468ad',
-  orn:{paper:'#fffaf5',c:['#f7e6e4','#cfdac6','#e7b9bf','#dcc8a8','#9fb597','#8a5a63'],ring:['#f3cfcb','#e7b9bf','#b0606f','#8a5a63'],mg:['#fbecea','#dcc8a8','#e7b9bf','#c06f80','#8a5a63']}},
+  keep:{1:'#a04a5c',2:'#a85667',3:'#a04a5c',4:'#f3d9d6',5:'#fffaf5'},orn:{paper:'#fffaf5',c:['#f7e6e4','#cfdac6','#e7b9bf','#dcc8a8','#9fb597','#8a5a63'],ring:['#f3cfcb','#e7b9bf','#b0606f','#8a5a63'],mg:['#fbecea','#dcc8a8','#e7b9bf','#c06f80','#8a5a63']}},
  sepia:{paper:'#f3e8d2',ink:'#2b2118',desk:'#e2d3b8',head:'#96584f',title:'#743342',num:'#6b3038',foot:'#6f4d38',allah:'#a8324a',name:'#37664c',sel:'#d9a4414d',now:'#cf6f7a47',letter:'#b01650',stop:'#7a5c9c',
-  orn:{paper:'#f9efdc',c:['#f0dccb','#c9cfae','#dfae9f','#d3b98d','#96a67e','#815548'],ring:['#ecc7b4','#dfae9f','#a65a58','#815548'],mg:['#f3dccb','#d3b98d','#dfae9f','#b56a62','#815548']}},
+  keep:{1:'#9c4657',2:'#a45263',3:'#9c4657',4:'#eed3bd',5:'#f9efdc'},orn:{paper:'#f9efdc',c:['#f0dccb','#c9cfae','#dfae9f','#d3b98d','#96a67e','#815548'],ring:['#ecc7b4','#dfae9f','#a65a58','#815548'],mg:['#f3dccb','#d3b98d','#dfae9f','#b56a62','#815548']}},
  dark:{paper:'#1f1b19',ink:'#ebe2d6',desk:'#151210',head:'#c9929b',title:'#f0c9cd',num:'#f0d3d4',foot:'#b99a86',allah:'#f08ea0',name:'#97c9a6',sel:'#e9c46a33',now:'#e58a9b4a',letter:'#ff9db3',stop:'#8a6fc4',dark:true,
-  orn:{paper:'#2a2321',c:['#3d2c2d','#3c4637','#71464e','#6b5a40','#63775b','#c79aa0'],ring:['#4a3033','#71464e','#b5727e','#c79aa0'],mg:['#3d2c2d','#6b5a40','#71464e','#b5727e','#c79aa0']}}};
+  keep:{1:'#e3a3ad',2:'#dc98a3',3:'#e3a3ad',4:'#8a4a56',5:'#3a1f24'},orn:{paper:'#2a2321',c:['#3d2c2d','#3c4637','#71464e','#6b5a40','#63775b','#c79aa0'],ring:['#4a3033','#71464e','#b5727e','#c79aa0'],mg:['#3d2c2d','#6b5a40','#71464e','#b5727e','#c79aa0']}}};
 const palette=t=>[[BAND,1,t.orn.paper],...t.orn.c.map((c,i)=>[BAND,i+2,c]),[RING,1,t.orn.paper],...t.orn.ring.map((c,i)=>[RING,i+2,c]),
  [LETTER,0,t.head]];
 
@@ -53,7 +53,8 @@ window.Mushaf=async(box,O={})=>{
    const list=p.dressDrawList.bind(p);                      /* inks of the labels, and the running head drawn in to the width of the text */
    p.dressDrawList=()=>{const t=THEMES[opt.theme],H=headFit(p),F=frames(p);let i=-1;const D=list();
     D.forEach(o=>{if(o.kind=='margin_frame'&&o.part==2){const f=F[++i];if(!f)return;const top=(o.transform[5]-f.y)*f.k+f.y-6,two=D.some(q=>q.kind=='margin_frame'&&q.part==5&&q.transform[5]>f.y+8&&q.transform[5]<f.y+70),bot=two?2*f.y-top:f.y+24*f.k;f.d=top<1?1-top:bot>574?574-bot:0}});i=-1;
-    return D.map(o=>{if(o.kind=='margin_frame'){if(o.part==2)i++;return F[i]?place(tintMargin(o,t),F[i]):o}if(o.kind!='lettering')return o;
+    /* the ring of the ayah read last: the same drawing with its colours turned round, the ground filled and the lines in the colour of the paper */const km=p.km&&D.find(o=>o.kind=='ayah_mark'&&Math.hypot(o.transform[4]+9.55-p.km.cx,o.transform[5]+12.42-p.km.cy)<4)?.placement,K=t.keep;
+    return D.map(o=>{if(km!=null&&o.kind=='ayah_mark'&&o.placement==km)return{...o,color:QVP.rgba(K[o.part]||K[5])};if(o.kind=='margin_frame'){if(o.part==2)i++;return F[i]?place(tintMargin(o,t),F[i]):o}if(o.kind!='lettering')return o;
      const T=o.transform;if(F.length&&(T[4]<0||T[4]>338)){const f=F.reduce((a,b)=>Math.abs(b.y-T[5])<Math.abs(a.y-T[5])?b:a);return place({...o,color:QVP.rgba(t.title)},f)}
      if(T[5]>300)return{...o,color:QVP.rgba(t.foot)};if(!H)return{...o,color:QVP.rgba(t.head)};
      const{s,x,y}=H;return{...o,color:QVP.rgba(t.head),transform:[T[0]*s,T[1]*s,T[2]*s,T[3]*s,T[4]*s+x,(T[5]-y)*s+y]}})};
@@ -71,7 +72,8 @@ window.Mushaf=async(box,O={})=>{
   if(opt.tajweed&&tj)tj.header.legend.forEach((g,i)=>opt.tjOff.includes(i)||g.classes.forEach(c=>p.rules.push(p.styleTajweed(tj,{classIndex:c,color:tjInk(g.color)}))));
   else if(opt.names)for(const w of p.words){const N=NM.names[w.surah+':'+w.ayah]?.find(x=>x[0]==w.word);if(!N||(N[1]&&opt.names<2))continue;
    const f=from(p.wordForm(w.index,'qpc')||w.text,!N[1]);p.rules.push(p.style(f&&p._letters?Sel.wordChars(w.index,f,99):Sel.word(w.index),N[1]?t.name:t.allah,{layer:20}))}
-  p.look=(p.look||0)+1}
+  rim(p);p.look=(p.look||0)+1}
+ let KP='';const rim=p=>{if(p.kr!=null){p.removeStyle(p.kr);p.kr=null}p.km=KP&&p.ayahMarks().find(d=>d.surah+':'+d.ayah==KP)||null;if(p.km)p.kr=p.style(Sel.path(p.km.numeralPath),THEMES[opt.theme].keep[5],{layer:LAYER.TOP})};
  /* two ways to set the page: 'mushaf' keeps the printed margin with its juz, hizb and sajdah marks; 'full' gives the room to the text. The text itself is the same drawing in both. */
  const full=()=>opt.page=='auto'?phone:opt.page=='full';
  function dress(p,phone){const t=THEMES[opt.theme],f=full();p.dress(orn,{surahHeader:BAND,ayahMark:RING,ayahMarkScale:O.ring||1.12,labels:f&&!phone?false:f?['surah_name','juz','page_number']:['surah_name','juz','page_number','margin_mark'],...(f?{}:{marginFrame:MARGIN}),lettering:LETTER,atBinding:!f&&p.n>2,colors:palette(t)})}
@@ -81,9 +83,11 @@ window.Mushaf=async(box,O={})=>{
  function frames(p){const L=p.L,D=(p.dressLabels?.()||[]).filter(d=>d.label=='margin_mark');if(!D.length)return[];const u=v=>(v-L.offsetX)/L.scale,y=v=>(v-L.offsetY)/L.scale,left=u(D[0].x0)<100,edge=left?u(-L.fitX/L.fitScale):u((PW-L.fitX)/L.fitScale),text=left?7.2:335.5,room=Math.abs(text-edge),k=Math.min(.8,(room-(phone?8:19))/43);
   return D.map(d=>({x0:(u(d.x0)+u(d.x1))/2,x:(edge+text)/2-(left?-1:1)*1,y:(y(d.ink.y0)+y(d.ink.y1))/2,k,d:0}))}
  const place=(o,f)=>{const T=o.transform,k=f.k;return{...o,transform:[T[0]*k,T[1]*k,T[2]*k,T[3]*k,(T[4]-f.x0)*k+f.x,(T[5]-f.y)*k+f.y+f.d]}};
- function drawInto(p,canvas,view,dpr){const r=canvas.r||(canvas.r=new CanvasRenderer(canvas));p.tick(performance.now());r.draw(p,view,dpr);const t=THEMES[opt.theme],c=r.ctx;
+ function drawInto(p,canvas,view,dpr){const r=canvas.r||(canvas.r=new CanvasRenderer(canvas));/* the engine keeps the ornaments as a picture: made again when the filled ring changes */if(r.km!==p.km){r.km=p.km;r.ornamentKey=''}p.tick(performance.now());r.draw(p,view,dpr);const t=THEMES[opt.theme],c=r.ctx;
   for(const b of p.bas){r.setGroupTransform(c,p,view,b.line-1>=0?p.pathLine(b.path):0,dpr);c.fillStyle=t.ink;c.fill(b.s[0],'evenodd');c.fillStyle=opt.names&&!opt.tajweed?t.allah:t.ink;c.fill(b.s[1],'evenodd')}
-  folds(p,c,view,dpr);tints(p,c,view,dpr)}
+  disc(p,c,view,dpr);folds(p,c,view,dpr);tints(p,c,view,dpr)}
+ /* the ground inside the filled ring, under its number */
+ function disc(p,c,view,dpr){const d=p.km&&p.ayahMarksView().find(d=>d.decoration==p.km.decoration);if(!d)return;c.save();c.globalCompositeOperation='destination-over';c.setTransform(dpr*view.scale,0,0,dpr*view.scale,dpr*view.offsetX,dpr*view.offsetY);c.fillStyle=THEMES[opt.theme].keep[1];c.beginPath();c.arc(d.cx,d.cy,d.r*.745,0,7);c.fill();c.restore()}
 
  /* ---- the parts a page is memorised in: three faint grounds that take turns, so that one part is told from the next. TN(ayah) = 0-2, or null for none; laid under everything that is already drawn */
  let TN=null,tv=0;const TINT=['#6f93b8','#93a55a','#b98a5c'];
@@ -243,7 +247,9 @@ window.Mushaf=async(box,O={})=>{
 
  B.addEventListener('keydown',e=>{const d={ArrowLeft:1,PageDown:1,ArrowRight:-1,PageUp:-1}[e.key];if(d){e.preventDefault();api.turn(d)}else if(e.key=='Escape'){z?unzoom():pick(null)}});
  const theme=()=>{const t=THEMES[opt.theme];for(const k of['paper','desk','ink','head','foot','allah','name'])document.documentElement.style.setProperty('--m-'+k,t[k]);document.documentElement.dataset.mushaf=opt.theme};
- const api={/* the stopping places: data, or null for none · one of them chosen by its word, in our numbering */
+ const api={/* the ayah read last, '' for none */
+  keep(k){if(k==KP)return;KP=k||'';for(const p of ready.values())rim(p);shown().forEach(redraw);if(z)zdraw()},
+  /* the stopping places: data, or null for none · one of them chosen by its word, in our numbering */
   stops(d){WQ=d||null;wp=null;refresh()},stop(k,w){const n=k?wnext(k,w):null;if(n||wp){wp=n;mark()}return n},get page(){return at},get two(){return two},get tall(){return tall},
   /* sideways on a phone: bring an ayah, or the word being recited, into the window */
   /* the line being recited and the one after it, on the screen: {line, top, bottom, next: the foot of the next line}. part = how far into its ayah the voice is, for the few ayat that are marked whole */
