@@ -5,7 +5,7 @@ How a place is known
   2 a division is made only where the translators themselves left a space, and only if everything known on its left stands left and everything on its right stands right,
     and the word it falls at is certain. Where that is not so there is no division: the phrase simply stays longer. Word counts and pause signs are never used
   3 tools/twin-src/phrases.txt: divisions read by eye, which go before the counted ones
-out {v, n:{ayah:[letters in the translation, by eye 1|0]}, p:{ayah:[[word0,word1,letter0,letter1],..]}, h:{ayah:{word:[[letter0,letter1],..]}}}"""
+out {v, n:{ayah:[fingerprint of the translation, by eye 1|0]}, p:{ayah:[[word0,word1,letter0,letter1],..]}, h:{ayah:{word:[[letter0,letter1],..]}}}"""
 import json,re,os,sys,math,collections as C
 from pythainlp.tokenize import word_tokenize
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');J=lambda f:json.load(open(os.path.join(R,f),encoding='utf-8'))
@@ -27,6 +27,11 @@ def grow(h,t):
         if t[s[0]:s[1]].endswith(a) and t.startswith(b,s[1]) and not own&set(range(s[1],s[1]+len(b))):s[1]+=len(b);own|=set(range(s[0],s[1]))
         if t[s[0]:s[1]].startswith(b) and s[0]>=len(a) and t[s[0]-len(a):s[0]]==a and not own&set(range(s[0]-len(a),s[0])):s[0]-=len(a);own|=set(range(s[0],s[1]))
   return h
+# the fingerprint (FNV-1a over the letters) of the very translation the places belong to; twin/mean.js counts it the same way. The same length is not enough
+def fp(s):
+  h=2166136261
+  for c in s:h=((h^ord(c))*16777619)&0xffffffff
+  return f'{h:08x}'
 def toks(s):
   o=[];i=0
   for t in word_tokenize(s,engine='newmm',keep_whitespace=True):
@@ -118,10 +123,12 @@ def cuts(i,an):
       continue
     k.append((at,c))
   return k
-E={};EH={};AY={a['k']:a for a in A}
+E={};EH={};STALE=[];AY={a['k']:a for a in A}
 for l in open(os.path.join(R,'tools/twin-src/phrases.txt'),encoding='utf-8'):
   if l[0]=='#' or not l.strip():continue
-  l,_,h=l.strip().partition(' h ');k,*z=l.split();th=AY[k]['th'];sp=[i for i,c in enumerate(th) if c==' ']
+  l,_,h=l.strip().partition(' h ');k,q,*z=l.split();th=AY[k]['th']
+  if q!='='+fp(th):STALE.append(k);continue
+  sp=[i for i,c in enumerate(th) if c==' ']
   E[k]=[(int(x),sp[int(y)-1]) for x,y in(q.split(':') for q in z)]
   assert all(p[0]<q[0] and p[1]<q[1] for p,q in zip(E[k],E[k][1:])) and E[k][-1][0]<len(AY[k]['w']),k
   for x,t in re.findall(r'(\d+)=(\S+)',h):
@@ -133,7 +140,7 @@ for i,a in enumerate(A):
   for at,c in K+[(n,len(th))]:
     o.append([s[0],at,s[1],c]);s=(at,c+1)
   if k in E or len(o)>1:P[k]=o
-  N[k]=[len(th),1 if k in E else 0]
+  N[k]=[fp(th),1 if k in E else 0]
   h={};par=[m.span() for m in re.finditer(r'\([^)]*\)',th)];ins=lambda u,v:any(y<v and u<z for y,z in par)
   B={x for _,u,v in T[i] for x in(u,v)}
   for x,w in enumerate(a['w']):
@@ -165,5 +172,8 @@ for i,a in enumerate(A):
   h.update(EH.get(k,{}))
   if h:H[k]=grow(h,th)
 if __name__=='__main__':
+  # read by eye once, but the translation has been changed since: they wait again
+  open(os.path.join(R,'tools/twin-src/phrases-stale.txt'),'w').write(' '.join(STALE)+'\n' if STALE else '')
+  if STALE:print('TRANSLATION CHANGED, read again:',*STALE)
   json.dump({'v':1,'n':{k:v for k,v in N.items() if k in P or k in H},'p':P,'h':H},open(os.path.join(R,'data/phrase.json'),'w'),separators=(',',':'),ensure_ascii=False)
   print('ayat divided',len(P),'pieces',sum(map(len,P.values())),'words with a place',sum(map(len,H.values())),'of',sum(len(a['w']) for a in A),os.path.getsize(os.path.join(R,'data/phrase.json'))>>10,'KB')
