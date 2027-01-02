@@ -89,7 +89,7 @@ window.Mushaf=async(box,O={})=>{
  /* the ground inside the filled ring, under its number */
  function disc(p,c,view,dpr){const d=p.km&&p.ayahMarksView().find(d=>d.decoration==p.km.decoration);if(!d)return;c.save();c.globalCompositeOperation='destination-over';c.setTransform(dpr*view.scale,0,0,dpr*view.scale,dpr*view.offsetX,dpr*view.offsetY);c.fillStyle=THEMES[opt.theme].keep[1];c.beginPath();c.arc(d.cx,d.cy,d.r*.745,0,7);c.fill();c.restore()}
 
- /* ---- the parts a page is memorised in: the colour of its topic, deeper and lighter by turns, so that one part is told from the next. TN(ayah) = a ground 0-11, or null for none; TC = those grounds for each paper (tools/tones.py, handed in by index.html); laid under everything that is already drawn */
+ /* ---- the parts a page is memorised in: the colour of its topic, deeper and lighter by turns, so that one part is told from the next. TN(ayah) = a ground 0-15, or null for none; TC = those grounds for each paper (tools/tones.py, handed in by index.html); laid under everything that is already drawn */
  let TN=null,TC=null,tv=0;
  function tints(p,c,view,dpr){if(!TN)return;const S=sel&&!(wp&&sel.kind=='word')?sel.keys:null,key=p.fitKey+tv+(S?[...S].join():'');if(p.tk!=key){p.tk=key;const by=new Map;for(const w of p.words){const k=w.surah+':'+w.ayah,t=S?.has(k+':'+w.word)?-1/* what is chosen lies on the bare paper, so that its colour stays clean */:TN(k);if(t!=null)(by.get(t)||by.set(t,[]).get(t)).push(w.index)}const A=[...by].flatMap(([t,I])=>[...p.wordBandsView(I,{height:'lineSpacing',padX:.6,padY:0})].map(b=>({t,x0:b.x0,x1:b.x1,y0:b.y0,y1:b.y1})));
    /* the ring of an ayah's number belongs to the words before it: the ground runs on under it, to the next band or to the edge of the text */

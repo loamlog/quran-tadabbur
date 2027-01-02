@@ -1,5 +1,5 @@
 # How to edit this notebook
-Working on the app itself: read docs/TASTE.md (what the owner likes and refuses) and docs/ROUND19.md (what to do now; docs/ROUND18.md, 17, 16 and 15 are what was done before it) first; PROJECT_HANDOFF.md for how the code is laid out. Translating pages: docs/TRANSLATE.md.
+Working on the app itself: read docs/TASTE.md (what the owner likes and refuses) and docs/ROUND20.md (what to do now; docs/ROUND19.md, 18, 17, 16 and 15 are what was done before it) first; PROJECT_HANDOFF.md for how the code is laid out. Translating pages: docs/TRANSLATE.md.
 
 One hand-edited `index.html`, no build. The same file runs on GitHub Pages and in the Claude artifact
 (de1f5161-8406-4c4a-8655-406f241771f5); the artifact is an old version and is no longer updated (owner, 1 Jan 2027): publish to GitHub only. `IN` (window.claude present) tells them apart.
@@ -24,7 +24,7 @@ Readers' notes live in their browser: localStorage `td-*` plus IndexedDB `td-not
 `data/waqf-app.json` the few stops this app found itself, apart from the source's; add one only with the evidence written in `docs/waqf-check.md` (`tools/waqf_listen.py`)
 
 Thai names of the surahs (`sur[i][1]` in `data/meta.json`; `[4]` = the one used before, for searching) come from the same app by the same tool
-`data/topics.json` the division by story, titles and limits copied from the owner's own app, and the parts this app cuts long ones into: `node tools/topics.js <clone of juz-amma-tracker-plus>/index.html`, never by hand · the grounds of the stories (`TNC`): `python3 tools/tones.py` · `fonts/surah.woff2` `mushaf/band.svg` copied outlines: `tools/mushaf/plates.*`
+`data/topics.json` the division by story, titles and limits copied from the owner's own app, and the parts this app cuts long ones into: `node tools/topics.js <clone of juz-amma-tracker-plus>/index.html`, never by hand · the grounds of the stories (`TNC`): `python3 tools/tones.py` · `data/kinds.json` the kind of content of each story, read from the words of its title, checked by nobody yet: `python3 tools/kinds.py`, never by hand, never called confirmed (docs/kinds-check.md) · `python3 tools/topics_check.py` looks the division over · `fonts/surah.woff2` `mushaf/band.svg` copied outlines: `tools/mushaf/plates.*`
 
 Tafsir (field `m` in `data/q*.json`, version in `tf` of `data/meta.json`) is QuranEnc.com's `thai_mokhtasar`, word for word: never edit, respell or shorten it. Update only with `python3 tools/tafsir.py`, which stops if anything is missing; `new` asks for a newer version, `check` compares.
 

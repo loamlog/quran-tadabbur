@@ -11,7 +11,7 @@ for nm,w,h,sch in[('phone',393,852,'light'),('tablet',1180,820,'light'),('phone-
   t('an older range is kept as it was',L()['from']=='12:5' and L()['to']=='12:8',L())
   z=g.evaluate("[...document.querySelectorAll('#ay .aya')].map(d=>[d.dataset.a,d.dataset.tn,getComputedStyle(d).backgroundColor])");by={k:int(v) for k,v,_ in z};t('reading page: each topic its own ground',all(v for _,v,_ in z) and by['12:3']//4!=by['12:4']//4 and len({b for *_,b in z})>=2,z);shot(g,nm+'-read')
   js(g,'#ttl');g.wait_for_timeout(400);js(g,'#tabs [data-t=t]');g.wait_for_timeout(700);z=g.evaluate("(()=>{const L=document.querySelector('#list'),h=L.querySelector('.here'),r=h?.getBoundingClientRect();return[L.querySelectorAll('.tpg').length,h?.textContent,r&&r.top>0&&r.bottom<innerHeight,L.scrollWidth<=L.clientWidth,document.querySelector('#tabs').scrollWidth<=document.querySelector('#tabs').clientWidth]})()")
-  t('contents: every surah, here in sight, nothing cut',z[0]==114 and 'คุณลักษณะ' in z[1] and z[2] and z[3] and z[4],z);shot(g,nm+'-toc')
+  t('contents: every surah, here in sight, nothing cut',z[0]==115 and ('ความฝัน' in z[1] or 'คุณลักษณะ' in z[1]) and z[2] and z[3] and z[4],z);shot(g,nm+'-toc')
   g.fill('#find','อียิปต์');g.wait_for_timeout(1500);t('found by words of the title',g.locator('#list .tp').count()>=1,g.locator('#list .tp').count());shot(g,nm+'-find')
   js(g,'#list .tp[data-a="12:21"]');g.wait_for_timeout(1500);t('a topic opens at its first ayah',g.evaluate("JSON.parse(localStorage['td-last'])") in(237,238) ,g.evaluate("localStorage['td-last']"))
   # the range sheet and the mushaf
