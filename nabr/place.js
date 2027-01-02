@@ -19,21 +19,26 @@ function feet(p){const L=new Map;for(const w of p.words)for(const l of p.letters
  const o={};for(const w of p.words)if(!(w.line in o)){const a=(L.get(w.line)||[]).sort((x,y)=>x-y),l=p.lines.find(l=>l.lineNumber==w.line);o[w.line]=a.length>2?a[a.length*.45|0]:(l?.centre??(w.y0+w.y1)/2)+5}return o}
 /* the letter without its vowels: its box, and the middle of its stroke */
 function body(p,l){const t=p.table,s=p.pts;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const m of l.members){if(!m.isBody)continue;let k=t[m.path*8+2];for(let o=t[m.path*8],e=o+t[m.path*8+1];o<e;o++){const q=p.ops[o];for(let j=0;j<N[q];j+=2){const x=s[k+j],y=s[k+j+1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}k+=N[q]}}return x1<x0?null:{x0,x1,y0,y1}}
-const STEP=[[.4,.24,.2,.35],[.4,.17,.3,.55],[.4,.11,.4,.7],[.36,.1,.4,.7],[.32,.09,.45,.75],[.4,.08,.6,1.15],[.34,.08,.75,1.5],[.28,.08,.8,1.8],[.28,.06,.6,2.3],[.24,.05,.7,9]];
-/* clear of every stroke, at an even height; never nearer to the letter than a comfortable gap. taken = dots already standing [x,y,r] */
-/* an alif that carries its hamza and vowel on top: the dot goes over them, not beside */
-const TALL=[[.4,.14,.15,1.7],[.36,.09,.2,2],[.32,.08,.25,2.4]];
-function put(G,x,top,foot,taken,tall){const X=x/K,Y0=top/K,B=foot/K;
- for(const[r,g,mx,lim]of tall?[...TALL,...STEP]:STEP){const lo=Y0-r-(r>.35?.2:.13),t0=Math.min(lo,B-2.55);let best=null,bc=lim;
-  for(let i=-Math.round(mx/.05);i<=mx/.05+.01;i++)for(let y=t0-1.6;y<=lo+.6;y+=.05){const dx=i*.05,c=1.2*Math.max(0,B-4.35-y)+Math.abs(y-t0)*(y<t0?1.25:1)+1.7*Math.abs(dx);if(c>=bc)continue;
-   if(y>lo+.001&&Math.abs(dx)<.45)continue;const a=(X+dx)*K,b=y*K;if(taken.some(q=>Math.hypot(a-q[0],b-q[1])<=(r+.15)*K+q[2]))continue;if(near(G,a,b,(r+g)*K)<(r+g-.02)*K)continue;best=[a,b,r*K];bc=c}
+/* owner, 2 Jan 2027: the dot stands over the vowel, never between the vowel and its letter and never beside it. So nothing of the word may lie above the dot in its own column.
+   Tried in this order: the full size straight above, then a little to the side, then smaller where the line above comes down low. [r, gap, side, how much further up] */
+const STEP=[[.4,.2,.12,.5],[.4,.14,.3,.8],[.4,.09,.45,1],[.36,.08,.45,1.1],[.32,.07,.5,1.2],[.28,.06,.55,1.3],[.25,.05,.7,1.5],[.22,.04,.8,1.8]];
+/* col(x0,x1) = the highest ink of the word between two places */
+function put(G,x,top,foot,taken,col){const X=x/K,B=foot/K;
+ for(const[r,g,mx,lim]of STEP){let best=null,bc=1e9;
+  for(let i=-Math.round(mx/.05);i<=mx/.05+.01;i++){const dx=i*.05,a=(X+dx)*K,t=Math.min(top,col(a-r*K*.8,a+r*K*.8))/K,lo=t-r-g,want=Math.min(lo,B-2.55);
+   for(let y=want;y>=lo-lim-.001&&y>=want-lim;y-=.05){const b=y*K,c=Math.abs(y-want)+1.5*Math.abs(dx);if(c>=bc)break;if(taken.some(q=>Math.hypot(a-q[0],b-q[1])<=(r+.1)*K+q[2]))continue;if(near(G,a,b,(r+g)*K)<(r+g-.02)*K)continue;best=[a,b,r*K];bc=c;break}}
   if(best)return best}
  return null}
 /* how far along its stroke a letter is marked, from the right edge (0) to the left (1): the middle of where the teacher marks it, by letter and by whether it is joined on its left */
 const LEAN={"ل":0.57,"ب":0.39,"د":0.49,"ه":0.57,"ز":0.27,"خ":0.58,"ئ":0.32,"ع":0.5,"ك":0.67,"ت":0.52,"ر":0.25,"و":0.3,"م":0.4,"ف":0.56,"إ":0.4,"س":0.38,"ن":0.61,"أ":0.8,"ق":0.54,"ذ":0.67,"ظ":0.27,"ي":0.49,"ح":0.55,"ط":0.27,"ج":0.59,"ث":0.68,"ش":0.47,"ء":0.7,"ض":0.5,"ص":0.44,"غ":0.65,"ـ":0.5,"ؤ":0.41};
-function at(p,w,off){const L=p.letters(w),i=p.letterAtOffset(w,off);const l=L[i?.index??i];if(!l)return null;const b=body(p,l)||l.box,k=l.text+(l===L.at(-1)?'.':''),f=LEAN[k]??LEAN[l.text]??.5;return{x:b.x1-(b.x1-b.x0)*f,y:b.y0,b,l}}
+function at(p,w,off){const L=p.letters(w),i=p.letterAtOffset(w,off);const l=L[i?.index??i];if(!l)return null;const b=body(p,l)||l.box,k=l.text+(l===L.at(-1)?'.':''),f=LEAN[k]??LEAN[l.text]??.5;
+ /* its own signs above it: the vowel, the doubling, the sukun */const mid=(b.y0+b.y1)/2,S=l.members.filter(m=>!m.isBody).map(m=>box1(p,m.path)).filter(q=>q&&(q.y0+q.y1)/2<mid&&q.y0<b.y0+4),x=b.x1-(b.x1-b.x0)*f;let top=b.y0,vx=null;for(const q of S)if(q.y0<top){top=q.y0;vx=(q.x0+q.x1)/2}
+ return{x:vx==null?x:vx+Math.max(-3,Math.min(3,(x-vx)*.35)),y:b.y0,top,b,l}}
+function box1(p,i){const t=p.table,s=p.pts;let k=t[i*8+2],x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let o=t[i*8],e=o+t[i*8+1];o<e;o++){const q=p.ops[o];for(let j=0;j<N[q];j+=2){x0=Math.min(x0,s[k+j]);x1=Math.max(x1,s[k+j]);y0=Math.min(y0,s[k+j+1]);y1=Math.max(y1,s[k+j+1])}k+=N[q]}return x1<x0?null:{x0,x1,y0,y1}}
+/* the outline of a word as points, for its highest ink in a column */
+function pts(p,w){const W=p.words[w];if(W.P)return W.P;const t=p.table,s=p.pts,o=[];for(let i=W.firstPath;i<W.firstPath+W.nPaths;i++){let k=t[i*8+2],X=0,Y=0;for(let a=t[i*8],e=a+t[i*8+1];a<e;a++){const n=N[p.ops[a]];if(n){const x=s[k+n-2],y=s[k+n-1];o.push(x,y);if(p.ops[a])for(let u=.25;u<1;u+=.25)o.push(X+(x-X)*u,Y+(y-Y)*u);X=x;Y=y}k+=n}}return W.P=o}
 /* D = [[word index, offset, colour]] -> the same with x, y, r */
 function spots(p,D){p.nG??=ink(p);p.nF??=feet(p);const A=D.map(d=>({d,a:at(p,d[0],d[1])})).filter(o=>o.a).sort((a,b)=>p.words[a.d[0]].line-p.words[b.d[0]].line||b.a.x-a.a.x),done=[],o=[];
- for(const{d,a}of A){const q=put(p.nG,a.x,a.y,p.nF[p.words[d[0]].line],done,'أا'.includes(a.l.text));const s=q||[a.x,a.y-3,1.6];done.push(s);o.push({w:d[0],at:d[1],c:d[2],x:s[0],y:s[1],r:s[2],forced:!q,px:a.x})}return o}
+ for(const{d,a}of A){const P=pts(p,d[0]),col=(x0,x1)=>{let y=1e9;for(let i=0;i<P.length;i+=2)if(P[i]>=x0&&P[i]<=x1&&P[i+1]<y)y=P[i+1];return y};const q=put(p.nG,a.x,a.top,p.nF[p.words[d[0]].line],done,col),s=q||[a.x,a.top-2.2,1.4];done.push(s);o.push({w:d[0],at:d[1],c:d[2],x:s[0],y:s[1],r:s[2],forced:!q,px:a.x,top:a.top})}return o}
 window.Nabr={spots,at,ink,near,body,K};
 }
