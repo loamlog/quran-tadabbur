@@ -13,11 +13,11 @@ for w,h,tc in SZ:
   ev(g,"document.querySelector('#a6-151 .twl').scrollIntoView({block:'center'})");W(g,400);y0=ev(g,Y)
   g.click('#a6-151 .twl');g.wait_for_selector('.xdf .xg2');t('one touch from the reading page to 17:31',ev(g,"TWN.steps[0].b")=='17:31')
   t('nothing wider than the room',not ev(g,over),ev(g,over));t('targets of a fair size',not ev(g,small),ev(g,small))
-  g.click('#twn [data-r=full]');W(g);t('whole ayah, whole text',ev(g,"[...document.querySelectorAll('[data-side=a] [data-w]')].map(e=>e.textContent).join(' ')")==ev(g,"fetch('data/q7.json').then(r=>r.json()).then(q=>q[148].find(a=>a.k=='6:151').w.map(w=>w[0]).join(' '))") and not ev(g,over),ev(g,over))
-  g.click('#twn [data-r=full]');W(g);g.click('.xnx1');W(g,900);t('on to 17:31 as the one compared',ev(g,"TWN.steps.length")==2 and ev(g,"TWN.steps[1].k")=='17:31')
+  g.click('#twn [data-r=full]');W(g);W(g,700);t('whole ayah, whole text',ev(g,"[...document.querySelectorAll('[data-side=a] [data-w]')].map(e=>e.textContent).join(' ')")==ev(g,"fetch('data/q7.json').then(r=>r.json()).then(q=>q[148].find(a=>a.k=='6:151').w.map(w=>w[0]).join(' '))") and not ev(g,over),ev(g,over))
+  g.click('#twh [data-r=full]');W(g,900);g.click('.xnx1');W(g,900);t('on to 17:31 as the one compared',ev(g,"TWN.steps.length")==2 and ev(g,"TWN.steps[1].k")=='17:31')
   g.go_back();W(g,600);t('Back: one step',ev(g,"TWN.steps.length==1&&TWN.on"));g.go_back();W(g,600);t('Back: the page, at its line',not ev(g,"TWN.on") and abs(ev(g,Y)-y0)<2,(ev(g,Y),y0))
   # away to the page of the other and back again
-  g.click('#a6-151 .twl');g.wait_for_selector('.xdf .xg2');g.click('#twn article:nth-child(2) .xvh0 [data-r=more] >> nth=1');W(g);g.click('[data-r=go]');W(g,1800);t('to the page of 17:31',ev(g,"location.pathname!=''&&!TWN.on&&!!document.querySelector('#a17-31')"))
+  g.click('#a6-151 .twl');g.wait_for_selector('.xdf .xg2');g.click('#twn article:nth-child(2) .xvh0 [data-r=more] >> nth=1');W(g,900);g.click('[data-r=go]');W(g,1800);t('to the page of 17:31',ev(g,"location.pathname!=''&&!TWN.on&&!!document.querySelector('#a17-31')"))
   g.go_back();W(g,1800);t('Back: page 148 with the room open as it was',ev(g,"TWN.on&&!!document.querySelector('#a6-151')&&TWN.steps[0].b=='17:31'"));g.click('#twn [data-r=x]');W(g,700);t('closed at the same line',abs(ev(g,Y)-y0)<2,(ev(g,Y),y0));c.close()
 print('mushaf')
 c=ctx(390,844);g=page(c,'#a6-151');ready(g);g.click('#bMu');g.wait_for_function("window.mushaf?.m?.rect('6:151')",timeout=40000);W(g,1500)
@@ -25,7 +25,7 @@ t('the key in the bar',ev(g,"!document.querySelector('#mtw').hidden"));g.click('
 bx=ev(g,"(()=>{const r=mushaf.m.wordRect('6:151',17);return r&&[(r.left+r.right)/2,(r.top+r.bottom)/2]})()");g.touchscreen.tap(*bx);W(g,1500);t('the label of مِّنۡ tells of خَشۡيَةَ',ev(g,"document.querySelector('#mtip .twp')?.textContent||''").find('17:31')>=0,ev(g,"document.querySelector('#mtip')?.textContent"))
 if ev(g,"!!document.querySelector('#mtip .twp')"):
   g.tap('#mtip .twp');W(g,1500);t('and leads there',ev(g,"TWN.on&&TWN.steps[0].b=='17:31'"))
-  g.click('#twn article:nth-child(2) .xvh0 [data-r=more] >> nth=1');W(g);g.click('[data-r=go]');W(g,4000);t('to page 285 in the mushaf',ev(g,"document.documentElement.classList.contains('mu')&&mushaf.m.page==285"),ev(g,"mushaf.m.page"));g.go_back();W(g,3500);t('Back: 148 and the room',ev(g,"mushaf.m.page==148&&TWN.on"),ev(g,"mushaf.m.page+' '+TWN.on"));g.click('#twn [data-r=x]');W(g,600)
+  g.click('#twn article:nth-child(2) .xvh0 [data-r=more] >> nth=1');W(g,900);g.click('[data-r=go]');W(g,4000);t('to page 285 in the mushaf',ev(g,"document.documentElement.classList.contains('mu')&&mushaf.m.page==285"),ev(g,"mushaf.m.page"));g.go_back();W(g,3500);t('Back: 148 and the room',ev(g,"mushaf.m.page==148&&TWN.on"),ev(g,"mushaf.m.page+' '+TWN.on"));g.click('#twn [data-r=x]');W(g,600)
 g.click('#mmn');W(g,1500);t('the line among the meanings',ev(g,"!!document.querySelector('#mf .la[data-la=\"6:151\"] .twl')"));g.click('#mbar #mrd',force=True) if 0 else None;c.close()
 print('reading page: words, hearing, hiding, telling apart, ties')
 c=ctx(390,844);g=page(c,'#a6-151');ready(g);ev(g,"document.querySelectorAll('#a6-151 [data-w]')[16].click()");W(g,1500);t('the label of the word',ev(g,"document.querySelector('#sheet .twp')?.textContent||''").find('17:31')>=0);ev(g,"document.querySelector('#sheet .twp').click()");g.wait_for_selector('.xdf .xg2');t('leads there',ev(g,"TWN.steps[0].b=='17:31'"))

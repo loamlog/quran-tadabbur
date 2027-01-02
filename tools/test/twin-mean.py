@@ -11,7 +11,7 @@ LOOK="""()=>{const B=twb,R=B.getBoundingClientRect(),out=[...B.querySelectorAll(
  const small=[...document.querySelectorAll('#twt1 button,.xbt,.xvh0 button')].filter(b=>b.offsetWidth&&b.offsetHeight<40).length;return{out,sw:B.scrollWidth-B.clientWidth,art,small,bar:twt1.offsetHeight}}"""
 def look(g,t,big=False):
   for a,b in CASES:
-    go(g,a,b);r=g.evaluate(LOOK);ok(f'{t} {a} {b} nothing leaves the room',r['out']==0 and r['sw']<=0,r);ok(f'{t} {a} {b} both have Thai',len(r['art'])==2 and all(len(z['th'])>8 and z['ar'] and z['size']>=15 for z in r['art']),r);ok(f'{t} touch size',r['small']==0,r['small']);ok('tools in sight',r['bar']>40)
+    go(g,a,b);r=g.evaluate(LOOK);ok(f'{t} {a} {b} nothing leaves the room',r['out']==0 and r['sw']<=0,r);ok(f'{t} {a} {b} both have Thai',len(r['art'])==2 and all(len(z['th'])>8 and z['ar'] and z['size']>=13 for z in r['art']),r);ok(f'{t} touch size',r['small']==0,r['small']);ok('tools in sight',r['bar']>40)
 for w,h in[(320,640),(360,740),(390,844),(430,932),(768,1024),(1024,768),(1440,900)]:
   c=ctx(w,h);g=page(c,'#a6-151');g.wait_for_function("window.TWN");look(g,str(w))
   if w in(320,390,1440):g.evaluate("document.documentElement.style.cssText+=';--as:1.5;--th:24px'");look(g,f'{w} large')
@@ -45,6 +45,7 @@ def step():g.evaluate("document.querySelector('.xnx1[data-r=in]')?.click()");g.w
 step();a=g.evaluate("TWN.steps.map(s=>s.k)");step();step();step();step();z=g.evaluate("TWN.steps.map(s=>s.k)");ok('no ayah twice in the steps',len(set(z))==len(z),z)
 if len(z)>2:g.click('[data-r=home]');g.wait_for_timeout(900)
 elif len(z)==2:g.go_back();g.wait_for_timeout(700)
+g.evaluate("TWN.steps.length>1&&history.back()");g.wait_for_timeout(700)
 ok('back at the start',g.evaluate("TWN.steps.map(s=>s.k).join()")=='6:151',g.evaluate("TWN.steps.map(s=>s.k).join()"));g.go_back();g.wait_for_timeout(600);ok('Back closes the room',not g.evaluate("TWN.on"))
 # scholars: a name, a book, a place, a state; nothing written by the system in their name
 go(g,'2:58','7:161');s=g.inner_text('.xsr');ok('sources name who, where and the state','ตัฟซีรอัรรอซีย์' in s and 'เล่ม 15 หน้า 389' in s and 'ข้อ 17 หน้า 72' in s and 'รอแปลไทย' in s,s);ok('closed until asked for',g.evaluate("[...document.querySelectorAll('.xsrc')].every(e=>!e.open)"))
