@@ -20,7 +20,7 @@ def one(a,b,c=1):
     assert s.count(a)==c,('the notebook has changed here, look before going on',s.count(a),a[:90]);s=s.replace(a,b)
 one('<title>สมุดใคร่ครวญอัลกุรอาน</title>','<title>มุศฮัฟจุดยกเสียง</title><meta name="robots" content="noindex">')
 one('content="สมุดใคร่ครวญ"><link rel="manifest"','content="จุดยกเสียง"><link rel="manifest"');one('<link rel="manifest" href="manifest.webmanifest">','''<script>/* While this page lives under the notebook's address it must never stand in for the notebook: it is no app of its own there, and the notebook's icon, if it was led here, goes back to the notebook */
-if(/\\/quran-tadabbur\\//.test(location.pathname)){if(matchMedia('(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)').matches||navigator.standalone)location.replace('../')}else document.write('<link rel="manifest" href="manifest.webmanifest">')</script>''');one('href="icon.png"','href="icon-192.png"',2)
+if(/\\/quran-tadabbur\\//.test(location.pathname)){if(matchMedia('(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)').matches||navigator.standalone)location.replace('../');else fetch('/quran-nabr/manifest.webmanifest',{cache:'no-store'}).then(r=>{if(r.ok)location.replace('/quran-nabr/'+location.hash)}).catch(()=>{})}else document.write('<link rel="manifest" href="manifest.webmanifest">')</script>''');one('href="icon.png"','href="icon-192.png"',2)
 # a store of its own: nothing the reader keeps in the notebook is read into it again or written over
 s=s.replace("'td-'","'nb-'");one("'td-notebook'","'nb-notebook'");assert "'td-" not in s and '"td-' not in s and '`td-' not in s
 import re
@@ -38,8 +38,8 @@ one("T=mf?[['th','คำแปล'],...low]","T=mf?[['th','คำแปล'],...
 one("['tf','ตัฟซีร'],['rf','ใคร่ครวญ'],['pa','ปฏิบัติ'],['gd','ข้อชี้แนะ'],['vc','ศัพท์'],['me','ที่ฉันจด']],SK","['tf','ตัฟซีร'],['vc','ศัพท์']],SK")
 # the dots: drawn with the page, one key for checking, and a way from a touched word
 one("const z=await Mushaf(B,{page:cur,","const z=await Mushaf(B,{page:cur,over:(...a)=>window.NB?.over(...a),")
-one("return{inHand:()=>","return{showing2:()=>!!opened2,inHand:()=>")
-one("T('mbh',eyBtn);","");one("for(const b of[$('bEye'),$('mbh')])","for(const b of[$('bEye')])")
+one("return{inHand:()=>","return{showing2:()=>!!opened2,closeAll:()=>closeAll(),inHand:()=>")
+one("z.mark=k=>{openAt(k);return true}","z.mark=k=>{if(window.NB?.on)NB.mean(k);else openAt(k);return true}");one("T('mbh',eyBtn);","");one("for(const b of[$('bEye'),$('mbh')])","for(const b of[$('bEye')])")
 one("async function said(s){if(mute)return;","async function said(s){if(mute)return;if(s&&window.NB?.on){mute=1;m.clear();mute=0;return NB.edit(NB.key(s.ayah,s.word))}")
 one("${RULE[s.rule]}</small>`:''}</span>${ic('r')}</button>","${RULE[s.rule]}</small>`:''}</span>${ic('r')}</button><button data-t=\"dot\" class=\"nbt\">แก้จุด</button>")
 one("if(a=='say'){untip();","if(a=='dot'){drop2();return NB.edit(NB.key(k,c.word))}if(a=='say'){untip();")
