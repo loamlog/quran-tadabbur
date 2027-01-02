@@ -40,12 +40,11 @@ go(g,'6:151','17:31');g.click('#twt1 [data-r=hide]');g.wait_for_timeout(250);g.c
 # one difference is heard; only those words
 go(g,'6:151','17:31');g.click('.xbt >> nth=1');g.wait_for_timeout(500);ok('one place is heard',g.evaluate("document.querySelector('#twt1 [data-r=play]').innerText").strip() in('หยุด','ฟังเทียบ'))
 # steps: round and round does not pile up, and there is a way to the start
-g.evaluate("TWN.open('6:151','17:31')");g.wait_for_timeout(700)
+c=ctx(390,844);g=page(c,'#a6-151');g.wait_for_function('window.TWN');g.evaluate("TWN.open('6:151','17:31')");g.wait_for_timeout(700)
 def step():g.evaluate("document.querySelector('.xnx1[data-r=in]')?.click()");g.wait_for_timeout(900)
 step();a=g.evaluate("TWN.steps.map(s=>s.k)");step();step();step();step();z=g.evaluate("TWN.steps.map(s=>s.k)");ok('no ayah twice in the steps',len(set(z))==len(z),z)
 if len(z)>2:g.click('[data-r=home]');g.wait_for_timeout(900)
 elif len(z)==2:g.go_back();g.wait_for_timeout(700)
-g.evaluate("TWN.steps.length>1&&history.back()");g.wait_for_timeout(700)
 ok('back at the start',g.evaluate("TWN.steps.map(s=>s.k).join()")=='6:151',g.evaluate("TWN.steps.map(s=>s.k).join()"));g.go_back();g.wait_for_timeout(600);ok('Back closes the room',not g.evaluate("TWN.on"))
 # scholars: a name, a book, a place, a state; nothing written by the system in their name
 go(g,'2:58','7:161');s=g.inner_text('.xsr');ok('sources name who, where and the state','ตัฟซีรอัรรอซีย์' in s and 'เล่ม 15 หน้า 389' in s and 'ข้อ 17 หน้า 72' in s and 'รอแปลไทย' in s,s);ok('closed until asked for',g.evaluate("[...document.querySelectorAll('.xsrc')].every(e=>!e.open)"))
