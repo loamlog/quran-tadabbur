@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>มุศฮัฟจุดยกเสียง</title><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fbf7ee">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="จุดยกเสียง">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Noto+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="book.css"><link rel="stylesheet" href="app.css"></head><body>
+<main id="book"><p class="wait">กำลังเปิดมุศฮัฟ</p></main>
+<div id="bar">
+ <div id="nav"><button id="chk" class="pill"></button><span class="mid"><button class="t" id="nx" aria-label="หน้าถัดไป"><svg viewBox="0 0 9 16"><path d="M8 1 1.500 8 8 15"/></svg></button><button id="where" aria-label="ไปที่ ค้นหา"></button><button class="t" id="pv" aria-label="หน้าก่อน"><svg viewBox="0 0 9 16"><path d="M1 1 7.500 8 1 15"/></svg></button></span><span class="end"><button class="ic" id="bp" aria-label="ฟังหน้านี้"></button><button class="ic" id="bl" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></span></div>
+ <div id="play" hidden><button class="ic" id="pin" aria-label="ปักคำที่กำลังอ่านไว้ดูทีหลัง"><svg viewBox="0 0 24 24"><path d="M7 21V4h10l-2.500 4L17 12H7"/></svg></button><button id="rep"></button><span class="mid"><button class="ic" id="bk" aria-label="อายะฮ์ก่อน"><svg viewBox="0 0 24 24"><path class="f" d="m7.500 12 9.500 6V6z"/><path d="M6 6v12"/></svg></button><button class="ic big" id="go"></button><button class="ic" id="fw" aria-label="อายะฮ์ถัดไป"><svg viewBox="0 0 24 24"><path class="f" d="m16.500 12-9.500 6V6z"/><path d="M18 6v12"/></svg></button></span><button id="rate"></button><button class="ic" id="off" aria-label="ปิดเสียง"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+</div>
+<section id="check" hidden aria-label="ตรวจจุดก่อนอ่าน">
+ <div class="top"><b id="ct"></b><span id="cs"></span><button id="cx">ปิด</button></div>
+ <div id="pic" title="ภาพของครู"><img alt="บรรทัดนี้ในภาพของครู"></div>
+ <p id="cn" hidden></p>
+ <div id="seg"></div>
+ <div class="row"><button id="lp" class="ic" aria-label="บรรทัดก่อน"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button id="ln" class="main">บรรทัดนี้ถูก</button><button id="ok">ผ่านทั้งหน้า</button></div>
+</section>
+<div id="tip" hidden></div>
+<div class="sh" id="goto" hidden><div role="dialog" aria-label="ไปที่"><input id="q" enterkeyhint="search" autocomplete="off" placeholder="หน้า ซูเราะฮ์ 2:255 หรือคำที่จำได้"><div id="list"></div></div></div>
+<div class="sh" id="ayah" hidden><div role="dialog" aria-label="ความหมายและตัฟซีร"></div></div>
+<div class="sh" id="edit" hidden><div role="dialog" aria-label="แก้จุด"></div></div>
+<div class="sh" id="look" hidden><div role="dialog" aria-label="ตั้งค่า"></div></div>
+<div id="toast" role="status" hidden></div><input type="file" id="file" accept=".json,application/json" hidden>
+<script src="engine/qvp.js"></script><script src="reader.js"></script><script src="listen.js"></script><script src="place.js"></script><script src="app.js"></script>
+</body></html>

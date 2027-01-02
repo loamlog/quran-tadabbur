@@ -38,3 +38,6 @@ One stylesheet, short names: `grep` a class or `--variable` before adding it. Th
 
 ## App install
 `manifest.webmanifest` names the icon (`icons/na..nd-*.png`, `icon.png` for iPhone/iPad). `sw.js` is network-first; bump `C` only if its own logic changes.
+
+## nabr/
+A separate app (the mushaf with the dots where the voice is raised, for the owner's own checking): read `nabr/README.md`. It reads `data/` of this site live, so keep the shape of `meta` `q*` `find` `topics` `colours` `waqf` `audio` files.

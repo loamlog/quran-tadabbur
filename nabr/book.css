@@ -1,0 +1,23 @@
+/* The drawn book, for the app and the trial page alike */
+:root{--m-paper:#fbf7ee;--m-desk:#ece4d6;--m-ink:#1c1916;--m-head:#a3606b;--m-foot:#75503f;--m-allah:#b03a52;--m-name:#3f7055}
+.mf{position:relative;overflow:hidden}
+.mf-b{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.mf-b section{padding:0;position:absolute;inset:0;overflow:hidden;contain:strict}/* never "visible": that would show through when the whole mushaf, or the page under an enlarged one, is hidden */.mf-b section:not(.cur){visibility:hidden}.mf-b .up{z-index:2;will-change:transform}
+.mf-i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.up .mf-i{will-change:transform}
+/* a leaf on its way: the shade it throws on the page beneath, its back, the shade ahead of its edge */
+.mf-f{position:absolute;left:0;width:100%;z-index:3;pointer-events:none}.mf-f>*{position:absolute;top:0;height:100%;left:0;will-change:transform}
+.mf-c{width:var(--pw);overflow:hidden}.mf-c .mf-p{position:absolute;inset:0;will-change:transform}.mf-c canvas{animation:none!important}.mf-bk canvas{transform:scaleX(-1);opacity:.07}.mf-bk::after{display:none}
+.mf-c>i{position:absolute;inset:0;transform-origin:0 0;will-change:transform,opacity;background:linear-gradient(to right,rgb(70 46 36/.34),rgb(70 46 36/.1) 9%,rgb(255 255 255/.32) 24%,rgb(255 255 255/0) 46%,rgb(70 46 36/.05) 86%,rgb(70 46 36/.14))}
+.mf-s1{width:60px;background:linear-gradient(to left,rgb(60 40 30/.26),rgb(60 40 30/.08) 45%,transparent)}.mf-s2{width:46px;background:linear-gradient(to right,rgb(60 40 30/.24),rgb(60 40 30/.07) 40%,transparent)}
+[data-mushaf=dark] .mf-c>i{background:linear-gradient(to right,rgb(0 0 0/.6),rgb(0 0 0/.15) 10%,rgb(255 255 255/.07) 24%,transparent 46%,rgb(0 0 0/.25))}[data-mushaf=dark] :is(.mf-s1,.mf-s2){filter:brightness(0);opacity:1}
+.mf-p{position:relative;width:var(--pw);height:var(--ph);background:var(--m-paper);flex:none;overflow:hidden}
+.mf-p canvas{position:absolute;inset:0;width:100%;height:100%;animation:mf-in .22s ease-out}
+/* the fold: right pages (odd) bend on their left, left pages on their right */
+.mf-p::after{content:"";position:absolute;inset-block:0;width:8%;pointer-events:none}
+.mf-p.odd::after{left:0;background:linear-gradient(to right,rgb(96 64 50/.24),rgb(96 64 50/.11) 14%,rgb(96 64 50/.04) 45%,transparent)}.mf-p.even::after{right:0;background:linear-gradient(to left,rgb(96 64 50/.24),rgb(96 64 50/.11) 14%,rgb(96 64 50/.04) 45%,transparent)}
+.phone .mf-p::after{width:5%;opacity:.55}[data-mushaf=dark] .mf-p::after{opacity:1;filter:brightness(0)}
+.mf-p.bad{display:grid;place-items:center}.mf-p button{color:var(--m-head);padding:16px}
+.mf-z{position:absolute;inset:0;width:100%;height:100%;background:var(--m-paper);touch-action:none}.zoomed .mf-b{visibility:hidden}
+@keyframes mf-in{from{opacity:0}}
+.tall .mf-b{overflow:hidden auto;touch-action:pan-y;scrollbar-width:none;overscroll-behavior:contain}.tall .mf-b::-webkit-scrollbar{display:none}.tall .mf-b section{height:var(--ph);bottom:auto}
+.tall .mf-p::after{display:none}
