@@ -47,6 +47,6 @@ g.click('[data-r=tie]');W(g);g.fill('#find','2:255');W(g,900);g.click('#list [da
 ev(g,"document.querySelector('#twn [data-r=all]')?.click()");W(g,900);t('seen from the other side too',ev(g,"!!document.querySelector('.xrw[data-k=\"6:151\"]')"));g.click('.xrw[data-k="6:151"] [data-r=un]');W(g,1200);t('untied',ev(g,"JSON.parse(localStorage['td-links']).l.length")==0,ev(g,"localStorage['td-links']"))
 ev(g,"TWN.open('55:13')");W(g,1500);t('55:13: 30 others',ev(g,"TWN.rel('55:13').filter(r=>r[1]=='s').length")==30);ev(g,"document.querySelector('#twn [data-r=all]').click()");W(g,1200);t('each told by the ayah before it',ev(g,"[...document.querySelectorAll('.xrw bdi')].filter(e=>e.textContent.trim()).length")>=29)
 ev(g,"TWN.open('26:106')");W(g,1800);t('a run of ayat',ev(g,"!!document.querySelector('.xrn')"));ev(g,"document.querySelector('.xrn [data-d=\"1\"]').click()");W(g,1000);t('the next pair of it',ev(g,"TWN.steps[0].k")=='26:107')
-ev(g,"TWN.open('112:1')");W(g,900);t('an ayah with none says so',ev(g,"document.querySelector('.xnone').textContent").find('ยังไม่พบ')>=0);g.click('#twn [data-r=x]');W(g,500)
+ev(g,"TWN.open('105:3')");W(g,900);t('an ayah with none says so',ev(g,"document.querySelector('.xnone').textContent").find('ยังไม่พบ')>=0);g.click('#twn [data-r=x]');W(g,500)
 ev(g,"document.querySelector('#a6-151 .mo').click()");W(g,300);g.click('[data-do=g-like]');W(g,1200);t('the menu leads there',ev(g,"TWN.on"));g.click('[data-r=x]');c.close()
 done()
