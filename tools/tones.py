@@ -11,8 +11,11 @@ hx=lambda c:'#%02x%02x%02x'%tuple(c)
 KIND=[((236,230),.88,0),((303,297),.88,0),((14,22),.76,0),((160,154),.60,.1)]
 # a paper, its ink, then (lightness, strength) of: full, its lighter part, pale, its lighter part
 PAPER={'rose':('#fbf7ee','#1c1916',(.914,.036),(.930,.030),(.951,.022),(.963,.017)),'sepia':('#f4edde','#2b2118',(.872,.038),(.890,.032),(.914,.026),(.930,.020)),'dark':('#1f1b19','#ebe2d6',(.338,.042),(.316,.036),(.278,.029),(.258,.023))}
+PARTS={'rose':((.930,.034),(.967,.013)),'sepia':((.890,.036),(.930,.021)),'dark':((.335,.036),(.262,.014))}
 def make(K=KIND):
   PL={'rose':.976,'sepia':.948,'dark':.226};o={k:[hx(rgb(L+(PL[k]-L)*w,C*c,h))for q,c,w in K for n,h in enumerate(q)for L,C in v[2+n*2:4+n*2]]for k,v in PAPER.items()}
+  # the parts alone, whatever their story: one soft apricot, deep and faint by turns, which is none of the four colours
+  for k,v in PAPER.items():o[k]+=[hx(rgb(*PARTS[k][n],62))for n in(0,1)]
   o['dot']=[hx(rgb(L,C*max(c,.95)if c>.5 else C*c*.6,h))for q,c,_ in K for h,L,C in((q[0],.70,.108),(q[1],.81,.07))];return o
 out=make()
 def lin(s):return[(v/12.92 if v<=.04045 else((v+.055)/1.055)**2.4)for v in(int(s[i:i+2],16)/255 for i in(1,3,5))]
@@ -27,6 +30,6 @@ def over(c,a,p):return hx([round(int(c[i:i+2],16)*a+int(p[i:i+2],16)*(1-a))for i
 def check(o):
   for k,(p,ink,*_) in PAPER.items():
     T=o[k];g=lambda i:min(d(T[a+i],T[b+i])for a in(0,4,8,12)for b in range(0,a,4))
-    print('//',k,'chosen ayah against sage %.1f ·'%min(d(t,over(*SEL[k],p))for t in T[12:]),'kinds, full %.1f, pale %.1f · neighbours of one kind %.1f · parts %.1f · off the paper %.1f · ink %.1f'%(g(0),g(2),min(d(T[i],T[i+2])for i in(0,4,8,12)),min(d(T[i],T[i+1])for i in range(0,16,2)),min(d(t,p)for t in T),min(ratio(t,ink)for t in T)))
+    print('//',k,'parts alone %.1f, chosen ayah against them %.1f ·'%(d(T[16],T[17]),min(d(t,over(*SEL[k],p))for t in T[16:])),'chosen ayah against sage %.1f ·'%min(d(t,over(*SEL[k],p))for t in T[12:16]),'kinds, full %.1f, pale %.1f · neighbours of one kind %.1f · parts %.1f · off the paper %.1f · ink %.1f'%(g(0),g(2),min(d(T[i],T[i+2])for i in(0,4,8,12)),min(d(T[i],T[i+1])for i in range(0,16,2)),min(d(t,p)for t in T),min(ratio(t,ink)for t in T)))
 if __name__=='__main__':
   check(out);print('TNC='+json.dumps(out,separators=(',',':')))

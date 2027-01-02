@@ -107,6 +107,7 @@ for k in AY:
   long_.append(dict(id='a%d-%d'%k,ayah=K(k),words=n,places=[dict(word=x,qsu=be[x],husary_stops_after=stop[x])for x in c],pieces=[[x,(o[i+1]-1 if i+1<len(o)else n)]for i,x in enumerate(o)],status='prepared, not used'))
 os.makedirs(OUT,exist_ok=True)
 def tab(n,L):
+  if not L:return
   with open(os.path.join(OUT,n),'w',encoding='utf-8-sig',newline='')as f:
     w=csv.DictWriter(f,list(L[0]));w.writeheader();[w.writerow({k:' | '.join(map(str,v))if isinstance(v,list)else v for k,v in x.items()})for x in L]
 tab('parts-all.csv',rows);tab('parts-keep.csv',[r for r in rows if r['verdict']=='keep'])

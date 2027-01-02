@@ -1,14 +1,15 @@
 """Round 21: the parts of a story in the sheet and the line, the four colours on both pages, data untouched. SHOT=dir keeps pictures"""
 from h import *
 import json,subprocess;O=os.environ.get('SHOT') or tempfile.mkdtemp()
-git=lambda f,v='0fff524':subprocess.check_output(['git','-C',R,'show',v+':'+f])
-for f in('data/topics.json','data/kinds.json','data/meta.json','mushaf/names.json',*[f'data/q{i}.json' for i in range(31)]):
+D0=json.load(open(R+'/data/topics.json'));git=lambda f,v='0fff524':subprocess.check_output(['git','-C',R,'show',v+':'+f])
+for f in('data/kinds.json','data/meta.json','mushaf/names.json',*[f'data/q{i}.json' for i in range(31)]):
   if git(f)!=open(R+'/'+f,'rb').read(): t('unchanged '+f,False)
-t('text, stories, parts and kinds are byte for byte as before',bad==0)
-D=json.load(open(R+'/data/topics.json'));U=[u for u,_ in D['u']];t('1,936 parts in order, each story begins with one',len(D['t'])==1936 and set(U)<=set(D['t']) and [tuple(map(int,x.split(':'))) for x in D['t']]==sorted(tuple(map(int,x.split(':'))) for x in D['t']))
+O_=json.loads(git('data/topics.json'));t('stories, titles and limits as before',O_['g']==D0['g'] and O_['u']==D0['u'])
+t('text and kinds are byte for byte as before',bad==0)
+D=json.load(open(R+'/data/topics.json'));U=[u for u,_ in D['u']];t('2,003 parts in order, each story begins with one',len(D['t'])==2003 and set(U)<=set(D['t']) and [tuple(map(int,x.split(':'))) for x in D['t']]==sorted(tuple(map(int,x.split(':'))) for x in D['t']))
 c=ctx(393,852);g=page(c,'#a21-60');js(g,'#atb');g.wait_for_timeout(700)
 T=lambda:g.evaluate("document.querySelector('.tps2 p')?.textContent||''")
-t('the sheet: which part of the story',T().startswith('ท่อนที่ 2 จาก 4') and '21:58–63' in T(),T());t('a picture of its four parts, this one marked',g.evaluate("[document.querySelectorAll('.tpg2 i').length,[...document.querySelectorAll('.tpg2 i')].findIndex(e=>e.className=='on')]")==[4,1])
+t('the sheet: which part of the story',T().startswith('ท่อนที่ 2 จาก 4') and '21:58–62' in T(),T());t('a picture of its four parts, this one marked',g.evaluate("[document.querySelectorAll('.tpg2 i').length,[...document.querySelectorAll('.tpg2 i')].findIndex(e=>e.className=='on')]")==[4,1])
 if os.environ.get('SHOT'): g.screenshot(path=O+'/part.png')
 js(g,'.tps2 button:last-of-type');g.wait_for_timeout(1200);t('the next part: gone there, sheet still open','ท่อนที่ 3 จาก 4' in T() and g.evaluate("document.querySelector('#dp').open"),T())
 js(g,'.tps2 button');g.wait_for_timeout(1000);js(g,'.tps2 button');g.wait_for_timeout(1000);t('the first has none before it','ท่อนที่ 1 จาก 4' in T() and g.evaluate("document.querySelector('.tps2 button').disabled"),T())
