@@ -12,7 +12,7 @@ const TOTAL=604;
 /* ---- colours: chosen by the owner, see docs/ROUND12.md */
 const BAND=75,RING=47,MARGIN=57,LETTER=76;                  /* Warsh 1440 · Sousi 1437 · Warsh margin frame · Hafs 1441 lettering */
 const THEMES={
- rose:{paper:'#fbf7ee',ink:'#1c1916',desk:'#ece4d6',head:'#a3606b',title:'#7a2f45',num:'#6d2d3c',foot:'#75503f',allah:'#b03a52',name:'#3f7055',sel:'#a5bf864a',now:'#e08a9a4d',letter:'#c2185b',stop:'#8468ad',
+ rose:{paper:'#fbf7ee',ink:'#1c1916',desk:'#ece4d6',head:'#a3606b',title:'#7a2f45',num:'#6d2d3c',foot:'#75503f',allah:'#b03a52',name:'#3f7055',sel:'#a5bf8654',now:'#e08a9a4d',letter:'#c2185b',stop:'#8468ad',
   keep:{1:'#a04a5c',2:'#a85667',3:'#a04a5c',4:'#f3d9d6',5:'#fffaf5'},orn:{paper:'#fffaf5',c:['#f7e6e4','#cfdac6','#e7b9bf','#dcc8a8','#9fb597','#8a5a63'],ring:['#f3cfcb','#e7b9bf','#b0606f','#8a5a63'],mg:['#fbecea','#dcc8a8','#e7b9bf','#c06f80','#8a5a63']}},
  sepia:{paper:'#f4edde',ink:'#2b2118',desk:'#e6dccb',head:'#96584f',title:'#743342',num:'#6b3038',foot:'#6f4d38',allah:'#a8324a',name:'#37664c',sel:'#e6c25a45',now:'#cf6f7a47',letter:'#b01650',stop:'#7a5c9c',
   keep:{1:'#9c4657',2:'#a45263',3:'#9c4657',4:'#eed3bd',5:'#faf4e6'},orn:{paper:'#faf4e6',c:['#f0dccb','#c9cfae','#dfae9f','#d3b98d','#96a67e','#815548'],ring:['#ecc7b4','#dfae9f','#a65a58','#815548'],mg:['#f3dccb','#d3b98d','#dfae9f','#b56a62','#815548']}},
