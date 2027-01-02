@@ -12,7 +12,7 @@ const TOTAL=604;
 /* ---- colours: chosen by the owner, see docs/ROUND12.md */
 const BAND=75,RING=47,MARGIN=57,LETTER=76;                  /* Warsh 1440 · Sousi 1437 · Warsh margin frame · Hafs 1441 lettering */
 const THEMES={
- rose:{paper:'#fbf7ee',ink:'#1c1916',desk:'#ece4d6',head:'#a3606b',title:'#7a2f45',num:'#6d2d3c',foot:'#75503f',allah:'#b03a52',name:'#3f7055',sel:'#a5bf864a',now:'#e08a9a4d',letter:'#c2185b',stop:'#8468ad',
+ rose:{paper:'#fbf7ee',ink:'#1c1916',desk:'#ece4d6',head:'#a3606b',title:'#7a2f45',num:'#6d2d3c',foot:'#75503f',allah:'#b03a52',name:'#3f7055',sel:'#a5bf8654',now:'#e08a9a4d',letter:'#c2185b',stop:'#8468ad',
   keep:{1:'#a04a5c',2:'#a85667',3:'#a04a5c',4:'#f3d9d6',5:'#fffaf5'},orn:{paper:'#fffaf5',c:['#f7e6e4','#cfdac6','#e7b9bf','#dcc8a8','#9fb597','#8a5a63'],ring:['#f3cfcb','#e7b9bf','#b0606f','#8a5a63'],mg:['#fbecea','#dcc8a8','#e7b9bf','#c06f80','#8a5a63']}},
  sepia:{paper:'#f4edde',ink:'#2b2118',desk:'#e6dccb',head:'#96584f',title:'#743342',num:'#6b3038',foot:'#6f4d38',allah:'#a8324a',name:'#37664c',sel:'#e6c25a45',now:'#cf6f7a47',letter:'#b01650',stop:'#7a5c9c',
   keep:{1:'#9c4657',2:'#a45263',3:'#9c4657',4:'#eed3bd',5:'#faf4e6'},orn:{paper:'#faf4e6',c:['#f0dccb','#c9cfae','#dfae9f','#d3b98d','#96a67e','#815548'],ring:['#ecc7b4','#dfae9f','#a65a58','#815548'],mg:['#f3dccb','#d3b98d','#dfae9f','#b56a62','#815548']}},
@@ -89,13 +89,13 @@ window.Mushaf=async(box,O={})=>{
  /* the ground inside the filled ring, under its number */
  function disc(p,c,view,dpr){const d=p.km&&p.ayahMarksView().find(d=>d.decoration==p.km.decoration);if(!d)return;c.save();c.globalCompositeOperation='destination-over';c.setTransform(dpr*view.scale,0,0,dpr*view.scale,dpr*view.offsetX,dpr*view.offsetY);c.fillStyle=THEMES[opt.theme].keep[1];c.beginPath();c.arc(d.cx,d.cy,d.r*.745,0,7);c.fill();c.restore()}
 
- /* ---- the parts a page is memorised in: the colour of its topic, deeper and lighter by turns, so that one part is told from the next. TN(ayah) = colour 0-9 * 2 + 0 or 1, or null for none; laid under everything that is already drawn */
- let TN=null,tv=0;const TINT=['#6B5B7A','#7A9E9F','#C4867B','#8B9DC3','#B8956B','#D4738C','#8FAE8B','#9B8AA8','#A89078','#6B8E9F'];
- function tints(p,c,view,dpr){if(!TN)return;const key=p.fitKey+tv;if(p.tk!=key){p.tk=key;const by=new Map;for(const w of p.words){const t=TN(w.surah+':'+w.ayah);if(t!=null)(by.get(t)||by.set(t,[]).get(t)).push(w.index)}const A=[...by].flatMap(([t,I])=>[...p.wordBandsView(I,{height:'lineSpacing',padX:.6,padY:0})].map(b=>({t,x0:b.x0,x1:b.x1,y0:b.y0,y1:b.y1})));
+ /* ---- the parts a page is memorised in: the colour of its topic, deeper and lighter by turns, so that one part is told from the next. TN(ayah) = a ground 0-15, or null for none; TC = those grounds for each paper (tools/tones.py, handed in by index.html); laid under everything that is already drawn */
+ let TN=null,TC=null,tv=0;
+ function tints(p,c,view,dpr){if(!TN)return;const S=sel&&!(wp&&sel.kind=='word')?sel.keys:null,key=p.fitKey+tv+(S?[...S].join():'');if(p.tk!=key){p.tk=key;const by=new Map;for(const w of p.words){const k=w.surah+':'+w.ayah,t=S?.has(k+':'+w.word)?-1/* what is chosen lies on the bare paper, so that its colour stays clean */:TN(k);if(t!=null)(by.get(t)||by.set(t,[]).get(t)).push(w.index)}const A=[...by].flatMap(([t,I])=>[...p.wordBandsView(I,{height:'lineSpacing',padX:.6,padY:0})].map(b=>({t,x0:b.x0,x1:b.x1,y0:b.y0,y1:b.y1})));
    /* the ring of an ayah's number belongs to the words before it: the ground runs on under it, to the next band or to the edge of the text */
    const l=Math.min(...A.map(b=>b.x0)),r=Math.max(...A.map(b=>b.x1)),near=(r-l)*.14,rows=new Map;for(const b of A){const y=Math.round((b.y0+b.y1)/8);const q=rows.get(y)||rows.get(y-1)||rows.get(y+1);q?q.push(b):rows.set(y,[b])}
-   for(const q of rows.values()){q.sort((a,b)=>b.x0-a.x0);if(r-q[0].x1<near)q[0].x1=r;q.forEach((b,i)=>{const to=q[i+1]?q[i+1].x1:b.x0-l<near?l:b.x0;b.x0=Math.min(b.x0,to)})}p.tg=A}
-  c.save();c.globalCompositeOperation='destination-over';c.setTransform(dpr*view.scale,0,0,dpr*view.scale,dpr*view.offsetX,dpr*view.offsetY);for(const b of p.tg){c.fillStyle=TINT[b.t>>1]+(THEMES[opt.theme].dark?['33','1a']:['26','12'])[b.t&1];c.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0)}c.restore()}
+   for(const q of rows.values()){q.sort((a,b)=>b.x0-a.x0);if(r-q[0].x1<near)q[0].x1=r;q.forEach((b,i)=>{b.o=b.x0;const to=q[i+1]?q[i+1].x1:b.x0-l<near?l:b.x0;b.x0=Math.min(b.x0,to)})}/* the edges of the whole: a little air beside the text, four soft corners */for(const b of A){if(b.x1==r)b.x1+=3;if(b.x0==l)b.x0-=3}p.tb=[l-3,Math.min(...A.map(b=>b.y0)),r+3,Math.max(...A.map(b=>b.y1))];p.tg=A}
+  c.save();c.globalCompositeOperation='destination-over';c.setTransform(dpr*view.scale,0,0,dpr*view.scale,dpr*view.offsetX,dpr*view.offsetY);const[l,u,r,d]=p.tb;c.beginPath();c.roundRect?c.roundRect(l,u,r-l,d-u,6):c.rect(l,u,r-l,d-u);c.clip();for(const b of p.tg){if(b.t<0){/* only the ring after it, in the same colour as its words */const w=b.o-1-b.x0;/* their band reaches 1 further than this one */if(w>1){c.fillStyle=THEMES[opt.theme].sel;c.fillRect(b.x0,b.y0,w,b.y1-b.y0)}continue}c.fillStyle=TC[opt.theme][b.t];c.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0)}c.restore()}
 
  /* ---- where the reciter stopped (data/waqf.json). Like a fold in the paper: a shade that ends sharply after the word he stopped at. Where he read again, the shade reaches back to the word he began from.
     It is laid under the ink that is already drawn, never over it, and has no dot or stroke that could be taken for a mark of the script. Without WQ nothing at all is drawn.
@@ -279,7 +279,8 @@ window.Mushaf=async(box,O={})=>{
   touch(h){if(!hid||!h)return null;const k=h.w.surah+':'+h.w.ayah,o=ours(k,h.w.word),W=h.p.words.filter(w=>w.surah==h.w.surah&&w.ayah==h.w.ayah&&ours(k,w.word)==o);if(!meant(h.w)||led(h.w))return null;const d=dark(h.w);W.forEach(w=>d?hid.open.add(id(w)):hid.open.delete(id(w)));veils();return[k,o,d]},
   /* words of the open leaves that are hidden now, in our numbering */
   get covered(){return hid?[...new Set(open2().flatMap(p=>p.words.filter(dark).map(w=>{const k=w.surah+':'+w.ayah;return k+':'+ours(k,w.word)})))]:[]},
-  tones(f){TN=f||null;tv++;refresh()},
+  get picked(){return sel?[...sel.keys][0].split(':',2).join(':'):''},
+  tones(f,c){TN=f||null;TC=c||TC;tv++;refresh()},
   /* the last thing opened is covered again */
   back(all){if(!hid||!hid.open.size)return;const L=[...hid.open],x=L.at(-1),k=x.replace(/:\d+$/,'');for(let i=L.length;i--;){if(i<L.length-1&&!(all&&L[i].replace(/:\d+$/,'')==k))break;hid.open.delete(L[i])}veils()},
   revealAyah(){if(!hid)return;const L=queue().map(x=>x[1]),f=L[0];if(f)L.filter(w=>w.surah==f.surah&&w.ayah==f.ayah).forEach(w=>hid.open.add(id(w)));veils()},
