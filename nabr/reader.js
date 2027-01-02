@@ -49,7 +49,7 @@ window.Mushaf=async(box,O={})=>{
  /* ---- PAGE */
  const pages=new Map();
  const load=n=>{if(!pages.has(n)){const p=(async()=>{const b=base+pad3(n),[q,l,w]=await Promise.all([get(b+'.qvp','bytes'),get(b+'.qvl','bytes').catch(()=>null),get(b+'.words.json','text')]);
-   const p=engine.loadPage(q);p.n=n;p.N0=p.nPaths;p.attachWords(w);if(l)p.attachLetters(l);
+   const p=engine.loadPage(q);p.n=n;p.N0=p.nPaths;p.attachWords(w);if(l)p.attachLetters(l);await O.ease?.(p);
    p.bas=p.decorations.filter(d=>d.decoration==2).map(d=>({line:d.line,path:d.firstPath,s:basmalah(p,d)})).filter(b=>b.s);
    const list=p.dressDrawList.bind(p);                      /* inks of the labels, and the running head drawn in to the width of the text */
    p.dressDrawList=()=>{const t=THEMES[opt.theme],H=headFit(p),F=frames(p);let i=-1;const D=list();

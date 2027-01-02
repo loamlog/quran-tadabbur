@@ -8,6 +8,7 @@ def once(a,b):
     global s
     assert s.count(a)==1,('the reader has changed here, look before going on',a);s=s.replace(a,b)
 once("const p=engine.loadPage(q);p.n=n;","const p=engine.loadPage(q);p.n=n;p.N0=p.nPaths;")
+once("if(l)p.attachLetters(l);","if(l)p.attachLetters(l);await O.ease?.(p);")
 once("  disc(p,c,view,dpr);folds(p,c,view,dpr);tints(p,c,view,dpr)}","  O.over?.(p,c,view,dpr);disc(p,c,view,dpr);folds(p,c,view,dpr);tints(p,c,view,dpr)}")
 once(" const api={"," const api={redraw:()=>refresh(),")
 open(H+'reader.js','w',encoding='utf8').write('/* made by tools/pull.py from ../mushaf/reader.js: do not edit here */\n'+s)
@@ -37,7 +38,7 @@ one(",['rf','ใคร่ครวญ'],['pa','ปฏิบัติ'],['gd','�
 one("T=mf?[['th','คำแปล'],...low]","T=mf?[['th','คำแปล'],...low.slice(0,2)]");one("--n:${mf?6:5}","--n:${mf?3:5}")
 one("['tf','ตัฟซีร'],['rf','ใคร่ครวญ'],['pa','ปฏิบัติ'],['gd','ข้อชี้แนะ'],['vc','ศัพท์'],['me','ที่ฉันจด']],SK","['tf','ตัฟซีร'],['vc','ศัพท์']],SK")
 # the dots: drawn with the page, one key for checking, and a way from a touched word
-one("const z=await Mushaf(B,{page:cur,","const z=await Mushaf(B,{page:cur,over:(...a)=>window.NB?.over(...a),")
+one("const z=await Mushaf(B,{page:cur,","const z=await Mushaf(B,{page:cur,over:(...a)=>window.NB?.over(...a),ease:p=>window.NB?.ease(p),")
 one("return{inHand:()=>","return{showing2:()=>!!opened2,closeAll:()=>closeAll(),inHand:()=>")
 one("z.mark=k=>{openAt(k);return true}","z.mark=k=>{if(window.NB?.on)NB.mean(k);else openAt(k);return true}");one("T('mbh',eyBtn);","");one("for(const b of[$('bEye'),$('mbh')])","for(const b of[$('bEye')])")
 one("async function said(s){if(mute)return;","async function said(s){if(mute)return;if(s&&window.NB?.on){mute=1;m.clear();mute=0;return NB.edit(NB.key(s.ayah,s.word))}")
