@@ -23,7 +23,7 @@ for k in['6:151','2:58','7:161','2:282','4:12','2:136']:
   r=g.evaluate("""async k=>{const N=t=>t.replace(/\\[\\d+\\]|[\\s\\u200b\\u2060]/g,''),a=Object.values(await TWN_ay(k)).find(z=>z.k==k),A=document.querySelector('.xstage [data-v="'+k+'"]'),c=A.cloneNode(true);c.querySelectorAll('sup').forEach(e=>e.remove());const t=[...c.querySelectorAll('.xth')].map(p=>p.textContent).join('');return[N(t)==N(a.th),A.querySelectorAll('[data-w]').length==a.w.length,A.querySelectorAll('.xfn').length==a.f.length]}""".replace("Object.values(await TWN_ay(k)).find(z=>z.k==k)","await (async()=>{for(let i=0;i<31;i++){const q=await fetch('data/q'+i+'.json').then(r=>r.json());for(const p in q)for(const a of q[p])if(a.k==k)return a}})()"),k);ok(k+' whole translation, every word, every footnote',all(r),r)
 # the part: only what answers it
 go(g,'6:151','17:31');t=g.inner_text('.xstage [data-v="6:151"] .xth');ok('only the related part',len(t)<110 and 'เนื่องจาก' in t,t);ok('no full label',not g.query_selector('.xlb'))
-go(g,'2:23','7:194');ok('where no division is known it says whole ayah','คำแปลเต็มอายะฮ์' in g.inner_text('.xstage'))
+go(g,'42:53','2:255');ok('where no division is known it says whole ayah','คำแปลเต็มอายะฮ์' in g.inner_text('.xstage'))
 # touch both ways
 go(g,'6:151','17:31');g.click('.xstage [data-v="6:151"] .plain :is(.k2,.k3,.k4) >> nth=1');g.wait_for_timeout(200)
 ok('Arabic lights its Thai, and the other ayah',g.evaluate("[...document.querySelectorAll('.xstage .hit')].filter(e=>e.dataset.h).length")>=1 and g.evaluate("new Set([...document.querySelectorAll('.xstage .hit')].map(e=>e.closest('article').dataset.v)).size")==2)

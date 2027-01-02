@@ -201,7 +201,7 @@ def prep(D):
   for x in M:
     ks=[]
     for q in x['q']:
-      if q['how'] in sure and (q['how']!='quran' or len(q['q'].split())>1) and q['at'] and q['at'][0][0] not in ks:ks.append(q['at'][0][0])
+      if (q['how'] in sure and (q['how']!='quran' or len(q['q'].split())>1) or q['how']=='text' and len(q['q'].split())>2) and q['at'] and q['at'][0][0] not in ks:ks.append(q['at'][0][0])
     x['ayat']=ks;amap.append(x)
   W_(B+'ayah-map.json',amap)
   # where the work already done stands
@@ -319,8 +319,8 @@ def site(T=None,Q=None):
   Q={q['id']:q for q in(Q or queue())};U=L(B+'source.jsonl');M=J(B+'ayah-map.json');A=C.defaultdict(list);I={};P=C.defaultdict(dict)
   for i,(u,m) in enumerate(zip(U,M)):
     q=Q[u['id']];k=u['id'];pub=q.get('pub') and q['st'] in('compared','with-scholar','scholar') and k in T;f=i//60
-    for a in m['ayat']:A[a].append(k)
-    I[k]=[u['no'] or '',u['p'][0],u['p'][1],u['s'],f]+([T[k]['b']] if pub else [])
+    for a in m['ayat'][:5]:A[a].append(k)
+    I[k]=[u['no'] or '',u['p'][0],u['p'][1],u['s'],f,m['ayat'][:2]]+([T[k]['b']] if pub else [])
     x={'ar':u['ar'],'q':[z['at'][0][0] if z['how'] in('both','quran','eye','text') and z['at'] else 0 for z in m['q']]}
     if pub:x.update(th=T[k]['t'],d=T[k]['d'],w=T[k]['w'],st=q['st'])
     P[f][k]=x

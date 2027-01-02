@@ -25,10 +25,10 @@
   "item": 427,
   "eye": 3
  },
- "items_with_sure_ayat": 576,
- "ayat_named_sure": 1153,
- "pairs_named_by_author": 1221,
- "of_them_already_computed": 290,
+ "items_with_sure_ayat": 577,
+ "ayat_named_sure": 1205,
+ "pairs_named_by_author": 1344,
+ "of_them_already_computed": 324,
  "against_second_copy": {
   "copy": "OpenITI JK000463",
   "places_different": 11

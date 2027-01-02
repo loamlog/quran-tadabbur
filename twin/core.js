@@ -41,7 +41,11 @@ function compare(aw,bw,idf,whole){const A=aw.map(tok),B=bw.map(tok);idf??=()=>4;
   for(const[x,y]of Q){put(x,y);i=x+1;j=y+1}put(a1,b1);
   const t=P.filter(p=>p[2]<3).map(p=>tail(A[p[0]].b,B[p[1]].b)).filter(Boolean);out.swap=t.some(x=>t.includes(x.slice(x.length/2)+x.slice(0,x.length/2))&&x.slice(0,x.length/2)!=x.slice(x.length/2))?1:0;
   return out}
+/* where a whole group parts: after the same words, which word comes next in each of them. That is the place a memoriser takes the wrong road. ws = the words of the first, L = [[key, words, compared with the first]..].
+   Answers [{u, n, V:[{w: the next word, ks: [keys, '' = the first]}]}]. An ayah that does not have the word before that place, the very same word, is left out of it: nothing is guessed */
+function slots(ws,L){const U=new Set;for(const[,,c]of L)for(const d of c.D)if(d[0]&&c.ma[d[0]-1]==1&&d[0]<ws.length)U.add(d[0]);const ky=w=>clean(w[0]).replace(V,''),o=[];
+  for(const u of[...U].sort((a,b)=>a-b)){const G=new Map,put=(k,w)=>{const z=ky(w);G.has(z)?G.get(z).ks.push(k):G.set(z,{w,ks:[k]})};put('',ws[u]);let n=1;for(const[k,b,c]of L){if(!c.span||c.ma[u-1]!=1)continue;const w=b[c.to[u-1]+1];if(!w)continue;put(k,w);n++}if(n>2&&G.size>1)o.push({u,n,V:[...G.values()]})}return o}
 /* what may be said of a pair from the words alone */
 const dens=c=>c.ma.reduce((t,x)=>t+(x==1||x==3||x==5?1:x==4?.5:0),0)/((c.span[1]-c.span[0]+c.span[3]-c.span[2])/2);
 const kind=(c,n,m)=>!c.span?'':!c.D.length&&c.same==n&&n==m?'same':(c.swap||c.move)&&dens(c)>=.55?'order':!c.D.length?'part':c.D.length<=3&&c.span[1]-c.span[0]>=n*.7&&c.span[3]-c.span[2]>=m*.7?'near':'phrase';
-g.TwinCore={compare,kind,tok,bare,clean,like};if(typeof module!='undefined')module.exports=g.TwinCore})(typeof globalThis!='undefined'?globalThis:this);
+g.TwinCore={compare,slots,kind,tok,bare,clean,like};if(typeof module!='undefined')module.exports=g.TwinCore})(typeof globalThis!='undefined'?globalThis:this);
