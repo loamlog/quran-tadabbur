@@ -28,7 +28,7 @@ Thai names of the surahs (`sur[i][1]` in `data/meta.json`; `[4]` = the one used 
 
 Tafsir (field `m` in `data/q*.json`, version in `tf` of `data/meta.json`) is QuranEnc.com's `thai_mokhtasar`, word for word: never edit, respell or shorten it. Update only with `python3 tools/tafsir.py`, which stops if anything is missing; `new` asks for a newer version, `check` compares.
 
-`data/twin.json` which ayat are alike: built from the notebook's own words by `node tools/twin.js`, never by hand; run it after any change to the Arabic words or roots in `data/q*.json`, then `node tools/test/twin-data.js`. `tools/twin-src/notes.json` holds what named books say about a pair: add one only after reading the place itself, with its address. `twin/` the room that compares (docs/MUTASHABIHAT.md); its class names start with x, k or tw and stay inside #twn.
+`data/twin.json` which ayat are alike: built from the notebook's own words by `node tools/twin.js`, never by hand; run it after any change to the Arabic words or roots in `data/q*.json`, then `node tools/test/twin-data.js`. `tools/twin-src/notes.json` holds what named books say about a pair: add one only after reading the place itself, with its address. `data/phrase.json` which part of the Thai answers which words: places only, made by `python3 tools/phrase.py`; run it after any change to the translation. `twin/` the room that compares (docs/MUTASHABIHAT.md); its class names start with x, k or tw and stay inside #twn.
 
 `data/find-m.json` is a copy of the tafsir and footnotes for searching: run `python3 tools/find.py` after any change to `data/q*.json`, never edit it.
 

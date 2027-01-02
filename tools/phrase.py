@@ -15,6 +15,18 @@ for i in range(31):
   for p in q:A+=q[p]
 bare=lambda s:re.sub('ى','ي',re.sub('[أإآٱ]','ا',re.sub(r'[^\u0621-\u064a\u0671]','',s.replace('\u0670',''))))
 STOP=set('และ ที่ ได้ จะ จง ของ แก่ ใน ให้ เป็น นั้น ว่า ก็ นี้ ซึ่ง ไว้ ไป มา แล้ว โดย กับ ต่อ ด้วย มี คือ อยู่ จาก เขา พวก เจ้า เรา ท่าน พวกเจ้า พวกเขา พวกท่าน พวกเรา มัน นั่น ทั้งหลาย บรรดา ผู้ ผู้ที่ สิ่ง สิ่งที่ การ ความ อัน ๆ ทรง พระองค์ ขึ้น เอา กัน ถึง เข้า ออก ลง ดังนั้น เถิด เล่า หรือ ไม่ อย่า ฉัน ข้า เธอ นาง แต่ เมื่อ หาก เพื่อ'.split())
+# half a word is never lit: where the other half stands beside it, unclaimed, it is taken in
+PAIR=[('พระ','เจ้า'),('พระ','องค์'),('ชรา','ภาพ'),('อภัย','โทษ'),('เนื่อง','จาก'),('เนื่อง','ด้วย'),('รัก','ใคร่'),('กิน','ดอกเบี้ย'),('ผิด','สัญญา'),('เตรียม','การ'),('วาง','แผน'),('กลุ่ม','ชน'),('ร่วม','กับ'),('มี','ชีวิต'),('มี','สติปัญญา'),('มี','ความรู้'),('มี','อำนาจ'),('กล่าว','ร้าย'),('ลืม','ตัว')]
+def grow(h,t):
+  h={x:[list(q) for q in S] for x,S in h.items()};own=set()
+  for S in h.values():
+    for u,v in S:own|=set(range(u,v))
+  for S in h.values():
+    for s in S:
+      for a,b in PAIR:
+        if t[s[0]:s[1]].endswith(a) and t.startswith(b,s[1]) and not own&set(range(s[1],s[1]+len(b))):s[1]+=len(b);own|=set(range(s[0],s[1]))
+        if t[s[0]:s[1]].startswith(b) and s[0]>=len(a) and t[s[0]-len(a):s[0]]==a and not own&set(range(s[0]-len(a),s[0])):s[0]-=len(a);own|=set(range(s[0],s[1]))
+  return h
 def toks(s):
   o=[];i=0
   for t in word_tokenize(s,engine='newmm',keep_whitespace=True):
@@ -151,7 +163,7 @@ for i,a in enumerate(A):
     for y in list(h):
       if y-x>2 and y in h and x in h and any(p[0]<q[1] and q[0]<p[1] for p in h[x] for q in h[y]):del h[y]
   h.update(EH.get(k,{}))
-  if h:H[k]=h
+  if h:H[k]=grow(h,th)
 if __name__=='__main__':
   json.dump({'v':1,'n':{k:v for k,v in N.items() if k in P or k in H},'p':P,'h':H},open(os.path.join(R,'data/phrase.json'),'w'),separators=(',',':'),ensure_ascii=False)
   print('ayat divided',len(P),'pieces',sum(map(len,P.values())),'words with a place',sum(map(len,H.values())),'of',sum(len(a['w']) for a in A),os.path.getsize(os.path.join(R,'data/phrase.json'))>>10,'KB')

@@ -1,0 +1,13 @@
+/* Every way to remember in data/twin.json is looked up again in the text, apart from the code that made it; and every note leads to a pair of the Quran */
+const A={},L=[];for(let i=0;i<31;i++){const q=require('../../data/q'+i+'.json');for(const p in q)for(const a of q[p])if(!A[a.k]){A[a.k]=a;L.push(a)}}
+const b=s=>s.normalize('NFC').replace(/[ٱأإآ]/g,'ا').replace(/ٰ/g,'').replace(/[^\u0621-\u064a]/g,''),T=require('../../data/twin.json');let bad=0,n={};const say=(...x)=>{bad++;if(bad<15)console.log('  BAD',...x)};
+const C=require('../../twin/core.js'),W=new Map;for(const a of L)for(const w of a.w){const k=C.bare(w[0]);(W.get(k)||W.set(k,new Set).get(k)).add(a.k)}
+for(const f in T.c){const z=T.c[f],k=f.split('|'),me=k[z[1]],ot=k[1-z[1]],txt=a=>A[a].w.map(w=>C.bare(w[0]));n[z[0]]=(n[z[0]]||0)+1;
+ if('ulnd'.includes(z[0])&&!txt(me).includes(C.bare(z[2])))say(f,'word not there',z);
+ if(z[0]=='u'){const s=W.get(C.bare(z[2]));if(s.size!=1||!s.has(me))say(f,'not the only place',[...s])}
+ if(z[0]=='l'&&(!b(z[2]).includes(z[3])||!b(z[4]).includes(z[3])))say(f,'letter',z);
+ if(z[0]=='n'&&!A[z[5]].w.some(w=>C.bare(w[0])==C.bare(z[3])))say(f,'near',z);
+ if(z[0]=='m'&&z[3]&&(C.bare(z[2])[0]!=z[3]||!txt(ot).includes(C.bare(z[2]).slice(1))))say(f,'conj',z);
+ if(z[0]=='a'){const o='ابتثجحخدذرزسشصضطظعغفقكلمنهوي';if(o.indexOf(z[3])>=o.indexOf(z[4])||L.indexOf(A[z[5]])>=L.indexOf(A[z[6]]))say(f,'order',z)}}
+for(const f in T.n){if(!f.split('|').every(k=>A[k]))say(f);for(const z of T.n[f])if(!z.h||!z.by||!z.bk||!z.at||!/^https:/.test(z.u))say(f,'note')}
+console.log(n,'notes',Object.keys(T.n).length,bad?bad+' bad':'all ok');
