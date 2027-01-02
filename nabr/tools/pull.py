@@ -19,7 +19,8 @@ def one(a,b,c=1):
     global s
     assert s.count(a)==c,('the notebook has changed here, look before going on',s.count(a),a[:90]);s=s.replace(a,b)
 one('<title>สมุดใคร่ครวญอัลกุรอาน</title>','<title>มุศฮัฟจุดยกเสียง</title><meta name="robots" content="noindex">')
-one('content="สมุดใคร่ครวญ"><link rel="manifest"','content="จุดยกเสียง"><link rel="manifest"');one('href="icon.png"','href="icon-192.png"',2)
+one('content="สมุดใคร่ครวญ"><link rel="manifest"','content="จุดยกเสียง"><link rel="manifest"');one('<link rel="manifest" href="manifest.webmanifest">','''<script>/* While this page lives under the notebook's address it must never stand in for the notebook: it is no app of its own there, and the notebook's icon, if it was led here, goes back to the notebook */
+if(/\\/quran-tadabbur\\//.test(location.pathname)){if(matchMedia('(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)').matches||navigator.standalone)location.replace('../')}else document.write('<link rel="manifest" href="manifest.webmanifest">')</script>''');one('href="icon.png"','href="icon-192.png"',2)
 # a store of its own: nothing the reader keeps in the notebook is read into it again or written over
 s=s.replace("'td-'","'nb-'");one("'td-notebook'","'nb-notebook'");assert "'td-" not in s and '"td-' not in s and '`td-' not in s
 import re
