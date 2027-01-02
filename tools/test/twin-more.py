@@ -6,9 +6,9 @@ def go(g,a,b=None):g.evaluate("([a,b])=>TWN.open(a,b)",[a,b]);g.wait_for_functio
 out="(()=>{const R=twb.getBoundingClientRect();return[...twb.querySelectorAll('.xgr *,.xbr *,.xdr *,.xcue *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>R.right+1||r.left<R.left-1)}).length+(twb.scrollWidth>twb.clientWidth)})()"
 for w,h in[(320,640),(390,844),(820,1180),(1280,800),(844,390)]:
   c=ctx(w,h);g=page(c,'#a6-151');g.wait_for_function("window.TWN");print(w,h)
-  go(g,'2:61','3:112');t('the group: after بِغَيۡرِ',ev(g,"[...document.querySelectorAll('.xgs')].some(s=>s.textContent.includes('بِغَيۡرِ')&&s.querySelectorAll('.xgv').length==2&&[...s.querySelectorAll('.xgw i')].every(i=>i.textContent.trim())&&s.querySelectorAll('.xth1').length==4)"));t('nothing wider than the room',not ev(g,out),ev(g,out))
+  go(g,'2:61','3:112');t('the group: one set, all with their Thai',ev(g,"document.querySelectorAll('.xgs').length==1&&[...document.querySelectorAll('.xgw .xgc')].every(s=>s.textContent=='…'||s.querySelector('i').textContent.trim())&&document.querySelectorAll('.xth1').length==4"));t('nothing wider than the room',not ev(g,out),ev(g,out))
   t('how to remember comes before the table',ev(g,"!!(document.querySelector('.xcue').compareDocumentPosition(document.querySelector('.xdf'))&4)"))
-  t('fair targets in the group',ev(g,"[...document.querySelectorAll('.xgv button')].every(b=>b.offsetHeight>=40)"))
+  t('fair targets in the group',ev(g,"[...document.querySelectorAll('.xgf button')].every(b=>b.offsetHeight>=40)"))
   go(g,'6:151','17:31');g.click('.xsrc[data-id=K115] summary');W(g,700);g.click('.xsrc[data-id=K115] [data-r=bk1]');W(g,900);s=g.inner_text('#twb');t('the item: Arabic, its ayat, its licence',all(z in s for z in('نرزقهم وإياكم','6:151','17:31','OpenITI','ยังไม่มีคำแปลไทย')),s[:200]);t('nothing wider',not ev(g,out));g.click('.xbr [data-j="17:31"] >> nth=0');W(g,900);t('a quoted ayah opens',ev(g,"TWN.steps.at(-1).k")=='17:31')
   g.go_back();W(g,600);g.go_back();W(g,600);t('Back twice: the comparison',ev(g,"TWN.steps.length==1&&TWN.steps[0].k=='6:151'"),ev(g,"JSON.stringify(TWN.steps)"))
   # calling to mind: nothing beyond what was opened can be read
