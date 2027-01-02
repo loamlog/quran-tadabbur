@@ -18,10 +18,15 @@ const near=(G,x,y,max)=>{let b=max*max;const i=x/T|0,j=y/T|0,r=Math.ceil(max/T);
 function body(p,l){const t=p.table,s=p.pts;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const m of l.members){if(!m.isBody)continue;let k=t[m.path*8+2];for(let o=t[m.path*8],e=o+t[m.path*8+1];o<e;o++){const q=p.ops[o];for(let j=0;j<N[q];j+=2){const x=s[k+j],y=s[k+j+1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}k+=N[q]}}return x1<x0?null:{x0,x1,y0,y1}}
 /* owner, 2 Jan 2027: every dot is of one size; it stands over the middle of its letter's own vowel, or, where the vowel is below, over the letter itself; close above, never pushed high by a sign of pausing or a maddah beside it, and it covers nothing.
    x,top = where it belongs: the middle and the highest point of what it stands over. own = true when that is a vowel, which it may not sink beside */
-const SIZE=2.46;
-function put(G,x,top,own,taken){const r=SIZE;
- for(const[g,gap,mx,up]of[[1,1.2,1.2,2.5],[.7,.9,2.2,4],[.45,.6,3.2,6],[.25,.4,4.4,8],[.12,.3,6,11]]){let best=null,bc=1e9;const y0=top-r-gap-(own?0:1.6*g);
-  for(let i=-Math.round(mx/.25);i<=mx/.25+.01;i++){const a=x+i*.25;for(let y=y0;y>=y0-up;y-=.25){const c=(y0-y)+1.9*Math.abs(a-x);if(c>=bc)break;if(taken.some(q=>Math.hypot(a-q[0],y-q[1])<=r*2+.5)||near(G,a,y,r+g)<r+g-.05)continue;best=[a,y,r];bc=c;break}}
+const SIZE=2.46,RISE=15;                                              /* RISE: how far above the line of writing a dot stands when its letter has no vowel above it: level with its neighbours (owner, 2 Jan 2027) */
+/* per line: where the writing stands (the middle foot of its letters), and how far down the line above reaches in each unit of width; a dot stays on its own side of that */
+function rows(p){const B={},R={};for(const w of p.words){const L=p.letters(w.index);R[w.line]??=new Float32Array(400).fill(-1e9);L.slice(0,-1).forEach(l=>{const b=body(p,l);if(b)(B[w.line]??=[]).push(b.y1)})}
+ const nos=Object.keys(R).map(Number),n=p.N0??p.nPaths,cell=[];
+ for(let i=0;i<n;i++){const k=p.pathWord(i);if(k<0)continue;const l=p.words[k].line+1;if(!R[l])continue;for(const q of ink({table:p.table.subarray(i*8,i*8+8),pts:p.pts,ops:p.ops,N0:1,pathWord:()=>1}).values())for(let c=0;c<q.length;c+=2)for(let x=Math.floor(q[c]-1.5);x<=q[c]+1.5;x++)if(x>=0&&x<400&&R[l][x]<q[c+1])R[l][x]=q[c+1]}
+ const o={};for(const l of nos){const b=(B[l]||[]).sort((a,b)=>a-b);o[l]={base:b[b.length>>1],roof:R[l]}}return o}
+function put(G,x,top,own,taken,row){const r=SIZE,low=top-r,goal=own?low-1.4:Math.min(low-2.8,(row.base??low)-RISE);
+ for(const roof of[true,false])for(const[g,gap,mx,up]of[[1,1.4,1.2,2.5],[.7,.9,2.2,4],[.45,.6,3.2,6],[.25,.4,4.4,8],[.12,.3,6,11],[.04,.1,7,11]]){let best=null,bc=1e9;const y0=low-gap;
+  for(let i=-Math.round(mx/.25);i<=mx/.25+.01;i++){const a=x+i*.25,lid=row.roof[Math.round(a)]??-1e9;for(let y=y0;y>=Math.min(y0,goal)-up;y-=.25){if(roof&&y<lid)break;const c=Math.abs(goal-y)*(y>goal?.6:1)+1.9*Math.abs(a-x);if(c>=bc)continue;if(taken.some(q=>Math.hypot(a-q[0],y-q[1])<=r*2+.5)||near(G,a,y,r+g)<r+Math.max(.02,g-.05))continue;best=[a,y,r];bc=c}}
   if(best)return best}
  return null}
 /* how far along its stroke a letter is marked, from the right edge (0) to the left (1): the middle of where the teacher marks it, by letter and by whether it is joined on its left */
@@ -33,7 +38,7 @@ function at(p,w,off){const L=p.letters(w),i=p.letterAtOffset(w,off);const l=L[i?
  return{x,y:b.y0,top,own,b,l}}
 function box1(p,i){const t=p.table,s=p.pts;let k=t[i*8+2],x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let o=t[i*8],e=o+t[i*8+1];o<e;o++){const q=p.ops[o];for(let j=0;j<N[q];j+=2){x0=Math.min(x0,s[k+j]);x1=Math.max(x1,s[k+j]);y0=Math.min(y0,s[k+j+1]);y1=Math.max(y1,s[k+j+1])}k+=N[q]}return x1<x0?null:{x0,x1,y0,y1}}
 /* D = [[word index, offset, colour]] -> the same with x, y, r */
-function spots(p,D){p.nG??=ink(p);const A=D.map(d=>({d,a:at(p,d[0],d[1])})).filter(o=>o.a).sort((a,b)=>p.words[a.d[0]].line-p.words[b.d[0]].line||b.a.x-a.a.x),done=[],o=[];
- for(const{d,a}of A){const q=put(p.nG,a.x,a.top,a.own,done),s=q||[a.x,a.top-SIZE-.5,SIZE];done.push(s);o.push({w:d[0],at:d[1],c:d[2],x:s[0],y:s[1],r:s[2],forced:!q,px:a.x,top:a.top,own:a.own})}return o}
+function spots(p,D){p.nG??=ink(p);p.nR??=rows(p);const A=D.map(d=>({d,a:at(p,d[0],d[1])})).filter(o=>o.a).sort((a,b)=>p.words[a.d[0]].line-p.words[b.d[0]].line||b.a.x-a.a.x),done=[],o=[];
+ for(const{d,a}of A){const q=put(p.nG,a.x,a.top,a.own,done,p.nR[p.words[d[0]].line]),s=q||[a.x,a.top-SIZE-.5,SIZE];done.push(s);o.push({w:d[0],at:d[1],c:d[2],x:s[0],y:s[1],r:s[2],forced:!q,px:a.x,top:a.top,own:a.own})}return o}
 window.Nabr={spots,at,ink,near,body,K};
 }
