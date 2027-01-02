@@ -6,10 +6,10 @@ def go(g,a,b=None):g.evaluate("([a,b])=>TWN.open(a,b)",[a,b]);g.wait_for_functio
 out="(()=>{const R=twb.getBoundingClientRect();return[...twb.querySelectorAll('.xgr *,.xbr *,.xdr *,.xcue *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>R.right+1||r.left<R.left-1)}).length+(twb.scrollWidth>twb.clientWidth)})()"
 for w,h in[(320,640),(390,844),(820,1180),(1280,800),(844,390)]:
   c=ctx(w,h);g=page(c,'#a6-151');g.wait_for_function("window.TWN");print(w,h)
-  go(g,'2:61','3:112');t('the group: after بِغَيۡرِ',ev(g,"[...document.querySelectorAll('.xgs')].some(s=>s.textContent.includes('بِغَيۡرِ')&&s.querySelectorAll('.xgv').length==2)"));t('nothing wider than the room',not ev(g,out),ev(g,out))
+  go(g,'2:61','3:112');t('the group: after بِغَيۡرِ',ev(g,"[...document.querySelectorAll('.xgs')].some(s=>s.textContent.includes('بِغَيۡرِ')&&s.querySelectorAll('.xgv').length==2&&[...s.querySelectorAll('.xgw i')].every(i=>i.textContent.trim())&&s.querySelectorAll('.xth1').length==4)"));t('nothing wider than the room',not ev(g,out),ev(g,out))
   t('how to remember comes before the table',ev(g,"!!(document.querySelector('.xcue').compareDocumentPosition(document.querySelector('.xdf'))&4)"))
   t('fair targets in the group',ev(g,"[...document.querySelectorAll('.xgv button')].every(b=>b.offsetHeight>=40)"))
-  go(g,'6:151','17:31');g.click('.xsay [data-r=bk1]');W(g,900);s=g.inner_text('#twb');t('the item: Arabic, its ayat, its licence',all(z in s for z in('نرزقهم وإياكم','6:151','17:31','OpenITI','ยังไม่มีคำแปลไทย')),s[:200]);t('nothing wider',not ev(g,out));g.click('.xbr [data-j="17:31"] >> nth=0');W(g,900);t('a quoted ayah opens',ev(g,"TWN.steps.at(-1).k")=='17:31')
+  go(g,'6:151','17:31');g.click('.xsrc[data-id=K115] summary');W(g,700);g.click('.xsrc[data-id=K115] [data-r=bk1]');W(g,900);s=g.inner_text('#twb');t('the item: Arabic, its ayat, its licence',all(z in s for z in('نرزقهم وإياكم','6:151','17:31','OpenITI','ยังไม่มีคำแปลไทย')),s[:200]);t('nothing wider',not ev(g,out));g.click('.xbr [data-j="17:31"] >> nth=0');W(g,900);t('a quoted ayah opens',ev(g,"TWN.steps.at(-1).k")=='17:31')
   g.go_back();W(g,600);g.go_back();W(g,600);t('Back twice: the comparison',ev(g,"TWN.steps.length==1&&TWN.steps[0].k=='6:151'"),ev(g,"JSON.stringify(TWN.steps)"))
   # calling to mind: nothing beyond what was opened can be read
   g.click('[data-r=drill]');W(g,200);g.click('[data-r=dm][data-m="1"]');W(g,200);n=ev(g,"document.querySelectorAll('.xcv').length");t('covered from the word before the place',n>=3 and ev(g,"[...document.querySelectorAll('.xcv')].every(e=>getComputedStyle(e).color=='rgba(0, 0, 0, 0)')"))
@@ -29,7 +29,7 @@ c=ctx(390,844);g=page(c,'#a6-151');g.wait_for_function("window.TWN")
 go(g,'2:18','2:171');t('2:18 ~ 2:171: a way to remember',ev(g,"!!document.querySelector('.xcue')"));go(g,'3:47','19:20');t('3:47 ~ 19:20: none, and none made up',not ev(g,"!!document.querySelector('.xcue')"))
 go(g,'26:154','26:186');g.click('[data-r=drill]');W(g,200);g.click('[data-r=dm][data-m="1"]');W(g,200)
 t('the last two words of the ayah before lead in',ev(g,"(document.querySelector('.xpv')?.textContent||'').trim().split(/\\s+/).length")==3,ev(g,"document.querySelector('.xpv')?.textContent"));g.go_back();W(g)
-go(g,'56:58','56:63');s=g.inner_text('.xcue');t('56:58: order of what is told, with its source, not called likeness','ลำดับเนื้อหา' in s and 'ข้อ 502' in s and 'ไม่ใช่ความคล้าย' in s,s);t('and no false twin among the counted ones',not ev(g,"TWN.rel('56:58').some(r=>r[0]=='56:71'&&r[1]=='s')"))
+go(g,'56:58','56:63');t('56:58: no order told in the book\'s name before it is translated',not g.query_selector('.xcue') and 'ข้อ 502' in g.inner_text('.xsr'));t('and no false twin among the counted ones',not ev(g,"TWN.rel('56:58').some(r=>r[0]=='56:71'&&r[1]=='s')"))
 go(g,'16:66','23:21');t('gender from the corpus','เพศชาย' in g.inner_text('.xcue') and 'เพศหญิง' in g.inner_text('.xcue'));c.close()
 c=ctx(390,844);c.route('**/gram.json*',lambda r:r.abort());c.route('**/book*.json*',lambda r:r.abort());g=page(c,'#a6-151');g.wait_for_function("window.TWN");go(g,'6:151','17:31');t('without the two files the room still stands',ev(g,"document.querySelectorAll('.xdf .xg2').length")==4);c.close()
 # one letter of the translation changed, its length the same: its places are not used

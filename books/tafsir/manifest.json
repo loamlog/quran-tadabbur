@@ -1,0 +1,17 @@
+{
+ "ik": {
+  "title": "تفسير القرآن العظيم",
+  "author": "ابن كثير (ت 774هـ)",
+  "editor": "سامي بن محمد سلامة",
+  "publisher": "دار طيبة، الثانية 1420هـ",
+  "digital": "OpenITI 0774IbnKathir.TafsirQuran.Shamela0008473"
+ },
+ "rz": {
+  "title": "مفاتيح الغيب",
+  "author": "فخر الدين الرازي (ت 606هـ)",
+  "publisher": "دار إحياء التراث العربي، الثالثة 1420هـ",
+  "digital": "OpenITI 0606FakhrDinRazi.MafatihGhayb.Shamela0023635"
+ },
+ "rights": "เหมือน books/karmani/manifest.json: ตัวบทเดิมเป็นสมบัติสาธารณะ ไฟล์ดิจิทัล CC BY-NC-SA 4.0 ไม่ได้นำเชิงอรรถมา",
+ "excerpt": "อิบนุกะษีร 6:151 เป็นย่อหน้าเดียวที่ว่าด้วยคำนี้ 17:31 และอัรรอซีย์เป็นคำอธิบายเต็มตอน"
+}

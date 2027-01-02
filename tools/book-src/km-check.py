@@ -1,7 +1,7 @@
-"""python3 km-check.py b01.txt ...    needs km-sheets.txt beside it. Checks the form and that nothing was left out; it cannot tell whether a meaning is right."""
-import re,os,sys
+"""python3 km-check.py b01.txt ...    needs km-sheets.txt (and km-extra.txt) beside it. Checks the form and that nothing was left out; it cannot tell whether a meaning is right."""
+import re,os,sys,glob
 H=os.path.dirname(os.path.abspath(__file__));U={};S={};k=None;sh=''
-for l in open(H+'/km-sheets.txt',encoding='utf-8'):
+for l in (l for f in sorted(glob.glob(H+'/km-*.txt')) for l in open(f,encoding='utf-8')):
   if l.startswith('@sheet'):sh=l.split()[1];k=None
   elif l.startswith('@'):k=None
   elif l[0]=='#':k=l[1:].split()[0];U[k]=dict(sha=l.split()[1],ar='',sh=sh);S.setdefault(sh,[]).append(k)

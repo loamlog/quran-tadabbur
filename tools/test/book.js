@@ -9,5 +9,5 @@ const pg=new Set(U.flatMap(u=>{const o=[];for(let i=u.p[0];i<=u.p[1];i++)o.push(
 const sk=s=>s.replace(/[وىي]\u0670/g,'').replace(/[^\u0621-\u063a\u0641-\u064a]/g,'').replace(/[اأإآءىيوؤئ]/g,'').replace(/[ةت]/g,'ت').replace(/(.)\1+/g,'$1');const wr=[];let n=0;
 for(const m of M)for(const q of m.q){if(!['both','text','quran'].includes(q.how)||!q.at.length)continue;n++;const g=q.at;const w=g.map(([k,u,v])=>A[k].w.slice(u,v).map(x=>x[0]).join('')).join('');const same=k=>sk(k)==sk(q.q);if(!same(w)&&!g.some(([k,u,v])=>same(A[k].w.slice(u,v).map(x=>x[0]).join(''))))wr.push(m.id+' '+q.q+' '+g[0])}
 t(n+' links: the words are there',!wr.length,wr.slice(0,8));
-t('nothing untranslated is shown as translated',Object.values(B.i).every((z,i)=>!z[6]||Q[i].pub));t('no scholar named where none checked',Q.every(q=>q.st!='scholar'||q.by?.scholar));
+t('nothing untranslated is shown as translated',Q.every(q=>B.i[q.id][6]<2||q.pub));t('no summary on the site',!/"b":|"t":"/.test(T('data/book.json')+T('data/twin.json').slice(0,2e6)));t('no scholar named where none checked',Q.every(q=>q.st!='scholar'||q.by?.scholar));
 console.log(ok,'ok',bad,'bad');process.exit(bad?1:0)

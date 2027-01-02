@@ -33,7 +33,7 @@ for a,b in CASES[:13]:
   go(g,a,b);
   if not g.query_selector('#twt1 [data-r=hide]'):continue
   g.click('#twt1 [data-r=hide]');g.wait_for_timeout(250)
-  r=g.evaluate("()=>{const L=[...document.querySelectorAll('.xstage :is(.k2,.k3,.k4,.k5)')].filter(e=>e.offsetWidth);return[L.filter(e=>getComputedStyle(e).color!='rgba(0, 0, 0, 0)').length,document.querySelectorAll('.xcue,.xsay,.xdf .xg2,.xon').length,L.length]}");ok(f'hidden {a} {b}',r[0]==0 and r[1]==0 and r[2]>0,r)
+  r=g.evaluate("()=>{const L=[...document.querySelectorAll('.xstage :is(.k2,.k3,.k4,.k5)')].filter(e=>e.offsetWidth);return[L.filter(e=>!e.matches('.xp,.k6')&&getComputedStyle(e).color!='rgba(0, 0, 0, 0)').length+[...document.querySelectorAll('.xstage .xp')].filter(e=>e.dataset.ink!='hid').length,document.querySelectorAll('.xcue,.xsay,.xdf .xg2,.xon').length,L.length]}");ok(f'hidden {a} {b}',r[0]==0 and r[1]==0 and r[2]>0,r)
   # a word with no sure place in the Thai covers the whole line
   r=g.evaluate("()=>[...document.querySelectorAll('.xstage article')].every(a=>{const W=[...a.querySelectorAll('.plain :is(.k2,.k3,.k4,.k5)')],open=W.filter(w=>!a.querySelector('[data-h~=\"'+w.dataset.w+'\"]')&&w.offsetWidth);return!open.length||a.querySelector('[data-cov]')})");ok(f'no leak {a} {b}',r)
 go(g,'6:151','17:31');g.click('#twt1 [data-r=hide]');g.wait_for_timeout(250);g.click('.xstage [data-v="17:31"] .plain :is(.k2,.k3,.k4) >> nth=1');ok('a word is uncovered with its meaning',g.evaluate("[...document.querySelectorAll('.xsee')].some(e=>e.dataset.h)&&[...document.querySelectorAll('.xsee')].some(e=>e.dataset.w)"));g.click('#twt1 [data-r=hide]')
@@ -46,8 +46,10 @@ step();a=g.evaluate("TWN.steps.map(s=>s.k)");step();step();step();step();z=g.eva
 if len(z)>2:g.click('[data-r=home]');g.wait_for_timeout(900)
 elif len(z)==2:g.go_back();g.wait_for_timeout(700)
 ok('back at the start',g.evaluate("TWN.steps.map(s=>s.k).join()")=='6:151',g.evaluate("TWN.steps.map(s=>s.k).join()"));g.go_back();g.wait_for_timeout(600);ok('Back closes the room',not g.evaluate("TWN.on"))
-# notes name their book, place and source
-go(g,'2:58','7:161');s=g.inner_text('.xstage ~ .xsay >> nth=0')+g.inner_text('.xstage ~ .xsay >> nth=1');ok('notes name who and where','อัรรอซีย์' in s and 'หน้า 72' in s and 'เปิดต้นฉบับ' in s,s);ok('says it is not checked by scholars','ยังไม่ผ่านผู้รู้' in g.inner_text('#twb'));ok('nobody is said to have certified',"ผู้รู้กล่าวไว้" not in g.inner_text('#twb'))
+# scholars: a name, a book, a place, a state; nothing written by the system in their name
+go(g,'2:58','7:161');s=g.inner_text('.xsr');ok('sources name who, where and the state','ตัฟซีรอัรรอซีย์' in s and 'เล่ม 15 หน้า 389' in s and 'ข้อ 17 หน้า 72' in s and 'รอแปลไทย' in s,s);ok('closed until asked for',g.evaluate("[...document.querySelectorAll('.xsrc')].every(e=>!e.open)"))
+for i in range(2):g.click(f'.xsrc summary >> nth={i}');g.wait_for_timeout(700)
+s=g.inner_text('.xsr');ok('the original itself','فاء التعقيب' in s and 'سريع الانقضاء' in s and 'ยังไม่มีคำแปลไทย' in s,s[:300]);ok('no summary anywhere','สรุปเป็นไทย' not in g.inner_text('#twb') and 'การเข้าเสร็จสิ้นเร็ว' not in g.inner_text('#twb'));ok('nobody is said to have certified','ผ่านผู้รู้ตรวจแล้ว' not in g.inner_text('#twb'))
 L=g.evaluate("[...document.querySelectorAll('#twm .xrw i')].map(e=>e.innerText.length)");g.wait_for_timeout(1200);ok('the others have a meaning each',all(x>0 for x in g.evaluate("[...document.querySelectorAll('#twm .xrw i')].map(e=>e.innerText.length)")),L);c.close()
 # without the phrase file the room still opens, with the whole translation
 c=ctx(390,844);c.route('**/phrase.json*',lambda r:r.abort());g=page(c,'#a6-151');g.wait_for_function("window.TWN");go(g,'6:151','17:31');ok('no phrase file: whole translation, and told so','คำแปลเต็มอายะฮ์' in g.inner_text('.xstage'));c.close()

@@ -13,5 +13,5 @@ for(const f in T.c){const z=T.c[f],k=f.split('|'),me=k[z[1]],ot=k[1-z[1]],txt=a=
  if(z[0]=='n'&&!A[z[5]].w.some(w=>C.bare(w[0])==C.bare(z[3])))say(f,'near',z);
  if(z[0]=='m'&&z[3]&&(C.bare(z[2])[0]!=z[3]||!txt(ot).includes(C.bare(z[2]).slice(1))))say(f,'conj',z);
  if(z[0]=='a'){const o='ابتثجحخدذرزسشصضطظعغفقكلمنهوي';if(o.indexOf(z[3])>=o.indexOf(z[4])||L.indexOf(A[z[5]])>=L.indexOf(A[z[6]]))say(f,'order',z)}}
-for(const f in T.n){if(!f.split('|').every(k=>A[k]))say(f);for(const z of T.n[f])if(!z.h||!z.by||!z.bk||!z.at||!/^https:/.test(z.u))say(f,'note')}
+const BKD=require('../../data/book.json');for(const f in T.n){if(!f.split('|').every(k=>A[k])||!T.n[f].length)say(f);for(const z of T.n[f])if(typeof z!='string'||!BKD.i[z])say(f,'no original',z)}
 console.log(n,'notes',Object.keys(T.n).length,bad?bad+' bad':'all ok');

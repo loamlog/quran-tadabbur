@@ -262,8 +262,10 @@ CODE={'@':'อัลลอฮ์','~':'อัลกุรอาน','^':'อา�
 def X(t):
   for a,b in CODE.items():t=t.replace(a,b)
   return t.strip()
+BS=[B,'books/tafsir/'] # al-Karmani's book; the passages of tafsir that are shown beside a pair
+allL=lambda f:[x for b in BS for x in L(b+f)]
 def read(files):
-  U={x['id']:x for x in L(B+'source.jsonl')};M={x['id']:x['q'] for x in J(B+'ayah-map.json')};AK={a['k'] for a,_ in quran()};T={};E_=[];N_=[]
+  U={x['id']:x for x in allL('source.jsonl')};M={x['id']:x['q'] or [{'at':[[k]]} for k in x['ayat']] for b in BS for x in J(b+'ayah-map.json')};AK={a['k'] for a,_ in quran()};T={};E_=[];N_=[]
   for f in files:
     c=None
     for n,l in enumerate(open(f,encoding='utf-8'),1):
@@ -298,7 +300,10 @@ def read(files):
         elif y not in own:N_.append(f'{k}: {y} is not among the ayat found in this item, look again')
       if nz(d[2]) not in nz(u['ar']):e('d: these words are not in the Arabic: '+d[2])
   return T,E_,N_
-def queue():return L(B+'translation-queue.jsonl')
+def queue():return allL('translation-queue.jsonl')
+def keep(Q):
+  for b in BS:
+    own={x['id'] for x in L(b+'source.jsonl')};W_(b+'translation-queue.jsonl',[q for q in Q if q['id'] in own],True)
 def take():
   import glob
   T,E_,N_=read(sorted(glob.glob(os.path.join(R,'src/km/*.txt'))));print(*N_,sep='\n')
@@ -311,21 +316,25 @@ def take():
       # words changed after they were checked are unchecked again
       if q['st']=='new' or q.get('tr')!=h:q.update(st='translated',tr=h);q.pop('by',None);q.pop('pub',None)
     elif q['st']!='new':sys.exit(k+': its translation is gone from src/km')
-  W_(B+'translation-queue.jsonl',Q,True);site(T,Q);print(len(T),'of',len(Q),'items translated',dict(C.Counter(q['st'] for q in Q)))
+  keep(Q);site(T,Q);print(len(T),'of',len(Q),'items translated',dict(C.Counter(q['st'] for q in Q)))
 def site(T=None,Q=None):
-  """data/book.json (which item speaks of which ayah, light) and data/book/N.json (the items, sixty in each, fetched only when one is opened)"""
+  """data/book.json (which item speaks of which ayah, light) and data/book/N.json (the items, sixty in each, fetched only when one is opened). Of a translation only the whole text (t) goes there; the short summary (b) is kept in src/km for checking and never shown as the scholar's words"""
   import glob
   if T is None:T=read(sorted(glob.glob(os.path.join(R,'src/km/*.txt'))))[0]
   Q={q['id']:q for q in(Q or queue())};U=L(B+'source.jsonl');M=J(B+'ayah-map.json');A=C.defaultdict(list);I={};P=C.defaultdict(dict)
   for i,(u,m) in enumerate(zip(U,M)):
     q=Q[u['id']];k=u['id'];pub=q.get('pub') and q['st'] in('compared','with-scholar','scholar') and k in T;f=i//60
     for a in m['ayat'][:5]:A[a].append(k)
-    I[k]=[u['no'] or '',u['p'][0],u['p'][1],u['s'],f,m['ayat'][:2]]+([T[k]['b']] if pub else [])
+    # last: 0 not translated · 1 translated, waits to be compared and let out · 2 let out · 3 let out and passed by a scholar
+    I[k]=[u['no'] or '',u['p'][0],u['p'][1],u['s'],f,m['ayat'][:2],(3 if q['st']=='scholar' else 2) if pub else int(k in T)]
     x={'ar':u['ar'],'q':[z['at'][0][0] if z['how'] in('both','quran','eye','text') and z['at'] else 0 for z in m['q']]}
-    if pub:x.update(th=T[k]['t'],d=T[k]['d'],w=T[k]['w'],st=q['st'])
+    if pub:x['th']=T[k]['t']
     P[f][k]=x
+  for u in L(BS[1]+'source.jsonl'):
+    q=Q[u['id']];k=u['id'];pub=q.get('pub') and q['st'] in('compared','with-scholar','scholar') and k in T
+    I[k]=['',u['p'][0],u['p'][1],u['s'],'t',u['ayat'],(3 if q['st']=='scholar' else 2) if pub else int(k in T),u['src'],u['at']];P['t'][k]={'ar':u['ar'],'q':[],'u':u['u'],**({'th':T[k]['t']} if pub else {})}
   os.makedirs(os.path.join(R,'data/book'),exist_ok=True)
-  W_('data/book.json',{'v':1,'by':'อัลกิรมานีย์','died':'เสียชีวิตราว ฮ.ศ. 505','bk':'البرهان في توجيه متشابه القرآن','a':dict(A),'i':I})
+  W_('data/book.json',{'v':2,'src':{'km':['อัลกิรมานีย์','البرهان في توجيه متشابه القرآن','دار الفضيلة'],'ik':['ตัฟซีรอิบนุกะษีร','تفسير القرآن العظيم','دار طيبة'],'rz':['ตัฟซีรอัรรอซีย์','مفاتيح الغيب','دار إحياء التراث العربي']},'a':dict(A),'i':I})
   for f,x in P.items():W_(f'data/book/{f}.json',x)
 def mark(ids,st,by):
   """compared: set beside the Arabic by someone other than who wrote it · scholar: only with the scholar's name · publish: the owner's word"""
@@ -340,7 +349,7 @@ def mark(ids,st,by):
         q['pub']=by
       else:q['st']=st;q.setdefault('by',{})[st]=by
       n+=1
-  W_(B+'translation-queue.jsonl',Q,True);site(None,Q);print(n,'marked',st,'by',by)
+  keep(Q);site(None,Q);print(n,'marked',st,'by',by)
 if __name__=='__main__':
   a=sys.argv[1:]
   if a[:1]==['prep'] and len(a)>1:prep(a[1]);site()
