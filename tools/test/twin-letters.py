@@ -1,6 +1,7 @@
 """Letters lit in the browser: the shapes stay as they were, in every colour and width; the Thai that answers them; hiding a letter; the group and its meanings; there and back. python3 tools/test/twin-letters.py"""
 from h import *
-import io
+import io,os
+from unicodedata import normalize as NF
 from PIL import Image,ImageChops,ImageFilter
 ev=lambda g,x:g.evaluate(x);W=lambda g,m=300:g.wait_for_timeout(m)
 def go(g,a,b=None):g.evaluate("([a,b])=>TWN.open(a,b)",[a,b]);g.wait_for_function("k=>document.querySelector('.xstage [data-v=\"'+k+'\"] .xth')",arg=a,timeout=20000);W(g,500)
@@ -31,7 +32,7 @@ go(g,'6:151','17:31');g.click('[data-r=hide]');W(g,600);t('one letter is hidden,
 go(g,'26:154','26:186');g.click('[data-r=hide]');W(g,500);t('a letter that is only on one side does not give itself away',ev(g,"!document.querySelector('[data-ink=hid]')&&document.querySelectorAll('.xhid .plain .k2').length==2&&!document.querySelector('.xhid .xp')"))
 go(g,'2:61','3:112');g.click('[data-r=gm]');W(g,200);t('meanings put away with one key',ev(g,"[...document.querySelectorAll('.xgc i,.xth1')].every(e=>!e.offsetWidth)&&document.querySelectorAll('.xgr [data-r=gm]').length==1"));g.click('[data-r=gm]');W(g,200)
 t('every phrase is the notebook\'s own',ev(g,"""(async()=>{const M={};for(let i=0;i<31;i++){const q=await fetch('data/q'+i+'.json').then(r=>r.json());for(const p in q)for(const a of q[p])M[a.k]=a.th.replace(/ *\\[\\d+\\]/g,'')}return[...document.querySelectorAll('.xgf button')].every(b=>{const s=b.querySelector('.xth1');return s.querySelector('em')||M[b.dataset.k].replace(/[\\u200b\\u2060]/g,'').includes(s.textContent.replace(/[\\u200b\\u2060]/g,''))})})()"""))
-t('2:61 3:112 3:21 4:155 one set, the whole phrase of each',ev(g,"[...document.querySelectorAll('.xgw')].map((r,i)=>[...r.querySelectorAll('bdi')].map(b=>b.textContent).join(' ').replace(/[\u06da]/g,'')).join('/')")=='وَيَقۡتُلُونَ ٱلنَّبِيِّـۧنَ بِغَيۡرِ ٱلۡحَقِّ …/وَيَقۡتُلُونَ ٱلۡأَنۢبِيَآءَ بِغَيۡرِ حَقّٖ …/وَيَقۡتُلُونَ ٱلنَّبِيِّـۧنَ بِغَيۡرِ حَقّٖ …/وَقَتۡلِهِمُ ٱلۡأَنۢبِيَآءَ بِغَيۡرِ حَقّٖ …')
+t('2:61 3:112 3:21 4:155 one set, the whole phrase of each',NF('NFC',ev(g,"[...document.querySelectorAll('.xgw')].map((r,i)=>[...r.querySelectorAll('bdi')].map(b=>b.textContent).join(' ').replace(/[\u06da]/g,'')).join('/')"))==NF('NFC','وَيَقۡتُلُونَ ٱلنَّبِيِّـۧنَ بِغَيۡرِ ٱلۡحَقِّ …/وَيَقۡتُلُونَ ٱلۡأَنۢبِيَآءَ بِغَيۡرِ حَقّٖ …/وَيَقۡتُلُونَ ٱلنَّبِيِّـۧنَ بِغَيۡرِ حَقّٖ …/وَقَتۡلِهِمُ ٱلۡأَنۢبِيَآءَ بِغَيۡرِ حَقّٖ …'))
 OVER="[...document.querySelectorAll('.xgw')].flatMap(r=>{const B=[...r.querySelectorAll('bdi')].map(b=>{const g=document.createRange();g.selectNodeContents(b);return g.getBoundingClientRect()});return B.slice(1).filter((q,i)=>Math.abs(q.top-B[i].top)<9&&q.right>B[i].left+1)}).length"
 t('words answer each other in straight columns',ev(g,"(()=>{const R=[...document.querySelectorAll('.xgw')].map(r=>[...r.querySelectorAll('.xgc')].map(b=>{const q=b.getBoundingClientRect();return(q.left+q.right)/2}));return R.every(r=>r.every((x,i)=>Math.abs(x-R[0][i])<2))})()"))
 go(g,'4:155','3:181');t('no word runs into the next',ev(g,OVER)==0);go(g,'2:61','3:112')
@@ -39,4 +40,14 @@ ev(g,"(()=>{const e=document.querySelectorAll('.xgf button')[3];twb.scrollTop+=e
 c.close()
 # a browser that cannot light letters: whole words as before
 c=ctx(390,844);c.add_init_script("const was=CSS.supports.bind(CSS);CSS.supports=(a,b)=>/background-clip/.test(a)?false:was(a,b)");g=page(c,'#a6-151');g.wait_for_function("window.TWN");go(g,'6:151','17:31');t('without it: the whole word is lit',ev(g,"!twn.classList.contains('xhl')&&getComputedStyle(document.querySelector('.plain .xp')).color==getComputedStyle(document.querySelector('.plain .k2')).color"));g.click('[data-r=hide]');W(g);t('and the whole word is hidden',ev(g,"getComputedStyle(document.querySelector('.xhid .plain .k4')).color")=='rgba(0, 0, 0, 0)');c.close()
+# groups of every make, a sample of the whole Quran: the room opens, nothing runs over, nothing is wider than the room
+import json,random
+T=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../data/twin.json')))['r'];random.seed(3);K=random.sample([(k,v[0][0]) for k,v in T.items() if sum(r[1] in 'onfp' for r in v)>1],90)
+for w in(390,820):
+  c=ctx(w,844);g=page(c,'#a6-151');g.wait_for_function("window.TWN");B=[]
+  for a,b in K:
+    try:go(g,a,b)
+    except Exception:B.append((a,'does not open'));continue
+    r=ev(g,"["+OVER+",twb.scrollWidth-twb.clientWidth]");r!=[0,0] and B.append((a,r))
+  t(f'{w}: {len(K)} groups open, no word over another',not B,B);c.close()
 done()
