@@ -3,11 +3,12 @@
 (function(g){
 /* the word as it is pronounced alone: pause signs, tajweed signs and the small differences that come from the word next to it are left out */
 const clean=s=>s.replace(/[\u06d6-\u06de\u06e9\u06e2\u06ed\u06df\u06e0\u06e1\u0652\u0653\u0640\s]/g,'').replace(/^(.[\u064b-\u0650\u0670]*)\u0651/,'$1').replace(/[\u0657\u08f0]/g,'\u064b').replace(/[\u065e\u08f1]/g,'\u064c').replace(/[\u0656\u08f2]/g,'\u064d').replace(/\u06e5/g,'').replace(/\u06e6/g,'');
-const bare=s=>s.replace(/\u0670/g,'').replace(/[^\u0621-\u064a\u0671]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'');
+/* the small yeh of إِبۡرَٰهِـۧمَ is the letter yeh: one word, written in two ways in the mushaf */
+const bare=s=>s.replace(/\u06e7/g,'ي').replace(/\u0670/g,'').replace(/[^\u0621-\u064a\u0671]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'');
 /* the last vowel may only be there to join the next word (هُمُ for هُمۡ): one without and one with it are the same word */
 const V=/[\u064b-\u0650]$/,sameV=(a,b)=>a==b||a.replace(V,'')==b.replace(V,'')&&(!V.test(a)||!V.test(b));
 /* spelling only: the small alif and the written one sound alike */
-const say=s=>s.replace(/\u064e?\u0670/g,'\u064eا').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي');
+const say=s=>s.replace(/\u06e7/g,'ي').replace(/\u064e?\u0670/g,'\u064eا').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي');
 const stem=b=>{const k=b.replace(/^[وف](?=...)/,'');const z=k.replace(/(كما|هما|كم|هم|هن|كن|نا|ها|ك|ه)$/,'');return z.length>2?z:k};
 const tok=w=>{const c=clean(w[0]),b=bare(w[0]);return{c,b,y:say(c),r:w[2]||'',k:b.replace(/^[وف](?=...)/,''),z:stem(b)}};
 /* 3 same word · 2.6 same letters, other vowels · 1.5 same root, or the same word but for a و / ف before it or a pronoun after it · 0 not the same */
